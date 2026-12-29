@@ -27,7 +27,7 @@ public:
     int m_testState;                    // +0x80
     float m_turnYaw;                  // +0x84
 };
-static inline unsigned int padTriggerU(const BedPad *p) { return p->m_trigger; }
+static inline unsigned int padTriggerU(const BedPad *pad) { return pad->m_trigger; }
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 extern "C" unsigned long long *noiseDrawQuad(MagLifeNoise *, unsigned long long *, NoiseDrawParam *, int, int, int, int);
 extern "C" int rand(void);
@@ -60,7 +60,7 @@ MagLifeWindow::MagLifeWindow()
     m_cursorY = 0;
 }
 
-extern "C" unsigned long long *noiseDrawQuad(MagLifeNoise *self, unsigned long long *prim, NoiseDrawParam *param, int w, int h, int alpha, int flag)
+extern "C" unsigned long long *noiseDrawQuad(MagLifeNoise *self, unsigned long long *prim, NoiseDrawParam *param, int texW, int texH, int alpha, int flag)
 {
     if (flag != 0) {
         prim = func_0021B550(prim, 0x42, ((unsigned long long)alpha << 32) | 0x64);
@@ -68,30 +68,30 @@ extern "C" unsigned long long *noiseDrawQuad(MagLifeNoise *self, unsigned long l
         prim = func_0021B550(prim, 0x42, ((unsigned long long)alpha << 32) | 0x61);
     }
     prim = func_0021B4D0(prim, 4, 0x10, 0);
-    int u0 = rand() % w;
-    int v0 = rand() % h;
-    float r = (float)rand() / 2147483520.0f;
-    w /= 2;
-    h /= 2;
+    int texU0 = rand() % texW;
+    int texV0 = rand() % texH;
+    float randScale = (float)rand() / 2147483520.0f;
+    texW /= 2;
+    texH /= 2;
     ((MagSceneFocusGif *)prim)->m_tag0 = 0x6400000000008001ULL;
     ((MagSceneFocusGif *)prim)->m_tag1 = 0x5353F0ULL;
     ((MagSceneFocusGif *)prim)->m_prim = 0x156ULL;
-    h += (int)(r * (float)h);
-    w += (int)(r * (float)w);
-    ((MagSceneFocusGif *)prim)->m_v0 = (unsigned long long)u0 | ((unsigned long long)v0 << 16);
-    ((MagSceneFocusGif *)prim)->m_v2 = (unsigned long long)(u0 + w * 8) | ((unsigned long long)(v0 + h * 8) << 16);
-    unsigned long long z = 0x7FFE0ULL << 32;
-    ((MagSceneFocusGif *)prim)->m_v1 = (unsigned long long)(param->m_x << 4) | ((unsigned long long)(param->m_y << 4) << 16) | z;
-    ((MagSceneFocusGif *)prim)->m_v3 = (unsigned long long)((param->m_x + param->m_width) << 4) | ((unsigned long long)((param->m_y + param->m_height) << 4) << 16) | z;
+    texH += (int)(randScale * (float)texH);
+    texW += (int)(randScale * (float)texW);
+    ((MagSceneFocusGif *)prim)->m_v0 = (unsigned long long)texU0 | ((unsigned long long)texV0 << 16);
+    ((MagSceneFocusGif *)prim)->m_v2 = (unsigned long long)(texU0 + texW * 8) | ((unsigned long long)(texV0 + texH * 8) << 16);
+    unsigned long long depthZ = 0x7FFE0ULL << 32;
+    ((MagSceneFocusGif *)prim)->m_v1 = (unsigned long long)(param->m_x << 4) | ((unsigned long long)(param->m_y << 4) << 16) | depthZ;
+    ((MagSceneFocusGif *)prim)->m_v3 = (unsigned long long)((param->m_x + param->m_width) << 4) | ((unsigned long long)((param->m_y + param->m_height) << 4) << 16) | depthZ;
     return (unsigned long long *)((MagSceneFocusGif *)prim + 1);
 }
 
-static inline int clamp0(int n)
+static inline int clamp0(int count)
 {
-    if (n < 0) {
-        n = 0;
+    if (count < 0) {
+        count = 0;
     }
-    return n;
+    return count;
 }
 
 extern "C" unsigned long long *noiseDraw(MagLifeNoise *self, unsigned long long *prim, NoiseDrawParam *param)
@@ -115,9 +115,9 @@ MagLifeNoise::MagLifeNoise()
     m_tex = m_level = 0;
 }
 
-extern "C" void noiseSetLevel(MagLifeNoise *arg0, int arg1)
+extern "C" void noiseSetLevel(MagLifeNoise *self, int level)
 {
-    arg0->m_level = arg1;
+    self->m_level = level;
 }
 
 
@@ -136,8 +136,8 @@ extern "C" void MagLifeNoise__vfunc_06(MagLifeNoise *self, I3dRenderStage *theSt
 #endif
         param.unk08 = 0;
         param.unk0C = 0;
-        Arg223558 q = { 1.0f, &self->m_tex, 1, 0, 0, 0 };
-        I3dRenderNode *tex = func_00223558(theStage, &q);
+        Arg223558 renderArg = { 1.0f, &self->m_tex, 1, 0, 0, 0 };
+        I3dRenderNode *tex = func_00223558(theStage, &renderArg);
         func_00223228(theStage, tex);
         unsigned long long *ctx = func_00223298(theStage, 895.0f);
         func_002232F0(theStage, noiseDraw(self, func_0021B4F8(ctx, func_0021B260(tex, 0)), &param));
@@ -181,10 +181,10 @@ extern "C" void live__11MagLifeTest(MagLifeTest *self)
     float rot = 0.0f;
     float turn = 0.0f;
     if (self->m_actor->getBlendStep() < 0) {
-        float t = self->m_actor->getMotionFrame();
-        if (t >= 0.0f) {
+        float frame = self->m_actor->getMotionFrame();
+        if (frame >= 0.0f) {
             DogVector abs;
-            self->m_actor->getAuxMove(2.0f * t, 2.0f * (t + self->m_actor->m_motion_now.m_main.m_speed / 0.016666694f), delta, &turn, &abs);
+            self->m_actor->getAuxMove(2.0f * frame, 2.0f * (frame + self->m_actor->m_motion_now.m_main.m_speed / 0.016666694f), delta, &turn, &abs);
             rot = abs.m_y;
         }
         delta.m_y = 0.0f;
