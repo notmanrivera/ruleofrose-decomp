@@ -94,6 +94,19 @@ stops the console. So not now: a scene ends, the target is copied, and the copy 
 `gs_fast.cg` has no whole numbers: a texture times a colour, fog, test and blending as parts of one, and at the end half a step less for each time that the GS
 rounds down. That is on the average right, and 1 to 3 of 255 off here and there.
 
+**What the game draws most** has shaders of its own since task 42 (`gs_lean.cg`): the texture times the colour, with its own alpha, all of the texture, FBA off, and an alpha
+test that only asks "not less". They give the same pictures as `gs_fast.cg` but where a colour is at its most. Without a texture: only what has one colour all over.
+
+| Instructions for a pixel | `gs_fast.cg` | `gs_lean.cg` | when s and t are divided before (one q for a triangle: sprites) |
+|---|---|---|---|
+| plain | 22 | 9 | 6 |
+| fog | 25 | 14 | 11 |
+| alpha test | 35 | 19 | 16 |
+| fog and alpha test | 38 | 24 | 21 |
+| mixed with the picture | 22 | 14 | 11 |
+| the same, fog and alpha test | 39 | 28 | 25 |
+| one colour, no texture | 20 | 5 | |
+
 VitaGX measured, on a Vita, 18 frames a second for a scene of 960 x 544 where every lit pixel took some 150 instructions. By that
 chapter 4's 480,000 pixels a frame would take some 45 ms with the exact filter and 10 with the chip's (G). Hence the fast one by default.
 **Next, if a console says that pixels are the limit:** the perspective is a division in the shader, and a texture read whose place is worked out there cannot

@@ -27,7 +27,8 @@ SEEDS = "4000"
 
 
 def programs():
-    yield "gs_v", "gs_v.cg", {}
+    yield "gs_v", "gs_v.cg", {"AHEAD": 0}
+    yield "gs_v_ahead", "gs_v.cg", {"AHEAD": 1}
     yield "show_v", "show_v.cg", {}
     for look in range(2):
         yield "show_f%d" % look, "show_f.cg", {"LOOK": look}
@@ -35,6 +36,8 @@ def programs():
         yield "gs_f%d%d%d%d" % (out, fog, kill, tex), "gs_f.cg", {"OUT": out, "FOG": fog, "KILL": kill, "TEX": tex}
     for out, fog, kill in itertools.product(range(2), repeat=3):
         yield "gs_fast%d%d%d" % (out, fog, kill), "gs_fast.cg", {"OUT": out, "FOG": fog, "KILL": kill}
+    for out, fog, kill, tex in itertools.product(range(2), range(2), range(2), range(3)):
+        yield "gs_lean%d%d%d%d" % (out, fog, kill, tex), "gs_lean.cg", {"OUT": out, "FOG": fog, "KILL": kill, "TEX": tex}
 
 
 def run(args):
@@ -117,6 +120,9 @@ def main():
     out += ["// [what goes out][fog][alpha test], see gs_fast.cg."]
     out += table("uint32_t *const kFast", "k_%s", [n for n in names if n.startswith("gs_fast")], (2, 2, 2))
     out += table("uint8_t kFastSteps", "%(steps)d", [n for n in names if n.startswith("gs_fast")], (2, 2, 2), count)
+    out += ["// [what goes out][fog][alpha test][texture], see gs_lean.cg."]
+    out += table("uint32_t *const kLean", "k_%s", [n for n in names if n.startswith("gs_lean")], (2, 2, 2, 3))
+    out += table("uint8_t kLeanSteps", "%(steps)d", [n for n in names if n.startswith("gs_lean")], (2, 2, 2, 3), count)
     out += [""]
     text = "\n".join(out)
     path = os.path.join(HERE, "shaders.h")
