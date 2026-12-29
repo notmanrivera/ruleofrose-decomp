@@ -1019,6 +1019,65 @@ static void list_alpha_nobody()
     }
 }
 
+// The kinds of draws that the game's hill gave a Vita's chip the most work with (notes/VITA_GXM.md), over and over, for the
+// instructions that `card` counts at its end. `picture`: 0 has no hole and no glass, 1 has holes, 4 is glass all over.
+static void hill(int picture)
+{
+    ground(Z16S);
+    const auto wall = [](Kind k, int count, uint32_t colour) {
+        k.depth_psm = Z16S;
+        k.ztst = 2;
+        k.zwrite = true;
+        const int aref = k.aref;
+        for (int n = 0; n < count; n++) {
+            k.aref = aref + (n & 1);    // a draw each: of one draw with two halves all of the first comes before the second, in the GS triangle by triangle
+            const float x = (float)(n * 37 % 200), y = (float)(n * 23 % 100), q0 = 0.6f + (float)(n % 5) * 0.1f, q1 = q0 + 0.2f;
+            const uint32_t z = 9000 + (uint32_t)n * 97;
+            const int w = (1 << kPictures[k.picture].log2) - 1;
+            Corner c[4] = {{x, y, z, 0.25f, 0.25f, q0, colour, 200}, {x + 300, y, z, (float)w, 0.25f, q0, colour + 0x000808, 220},
+                           {x, y + 300, z + 50, 0.25f, (float)w, q1, colour + 0x080000, 140}, {x + 300, y + 300, z + 50, (float)w, (float)w, q1, colour, 180}};
+            shape(k, 4, c, 4);
+        }
+    };
+    Kind k = textured(picture, true);
+    k.blend = 101;
+    k.fog = true;
+    k.atst = 5;
+    k.aref = 64;
+    k.afail = 1;
+    wall(k, 10, 0x80605040);        // quick, fog, alpha test (AFAIL)
+    k.filter = false;
+    wall(k, 5, 0x80506050);         // and nearest
+    k.filter = true;
+    k.fog = false;
+    k.wms = k.wmt = 2;              // a region
+    k.minu = k.minv = 8;
+    k.maxu = k.maxv = 40;
+    wall(k, 3, 0x80505060);
+    k = textured(picture, true);
+    k.blend = 101;
+    k.tcc = 0;                      // no alpha of its own
+    k.atst = 6;
+    k.fog = true;
+    wall(k, 2, 0x80706050);
+    k.fog = false;
+    wall(k, 2, 0x40706050);
+    k = Kind();                     // the picture laid over itself: a small target, and back over the whole
+    k.frame = SMALL;
+    k.picture = -2;
+    k.tex0 = FRAME | (uint64_t)8 << 14 | (uint64_t)CT24 << 20 | (uint64_t)9 << 26 | (uint64_t)9 << 30;
+    k.filter = true;
+    rectangle(k, 0, 0, W, H, 0x80808080, 0, W, H);
+    k.frame = FRAME;
+    k.tex0 = SMALL | (uint64_t)8 << 14 | (uint64_t)CT24 << 20 | (uint64_t)9 << 26 | (uint64_t)9 << 30;
+    k.blend = 101;
+    k.atst = 6;
+    rectangle(k, 0, 0, W, 240, 0x40808080, 0, 511, 239);
+}
+static void list_hill() { hill(0); }
+static void list_hill_holes() { hill(1); }
+static void list_hill_glass() { hill(4); }
+
 struct List {
     const char *name;
     void (*draw)();
@@ -1042,7 +1101,8 @@ static const List kLists[] = {
     {"alpha-factor", list_alpha_factor, Z24, 3, 3}, {"alpha-date", list_alpha_date, Z24, 3, 3}, {"alpha-texture", list_alpha_texture, Z24, 6, 6},
     {"alpha-itself", list_alpha_itself, Z24, 7, 7}, {"alpha-memory", list_alpha_memory, Z24, 3, 3}, {"alpha-part", list_alpha_part, Z24, 3, 3},
     {"alpha-behind", list_alpha_behind, Z24, 3, 3}, {"alpha-tested", list_alpha_tested, Z24, 3, 3}, {"alpha-nobody", list_alpha_nobody, Z16S, 3, 3},
-    {"by-hand", list_by_hand, Z24, 24, 35}, {"again", list_again, Z24, 8, 18}, {"left-over", list_sixteen, Z24, 26, 40}, {"room", list_room, Z16S, 48, 80}};
+    {"by-hand", list_by_hand, Z24, 24, 35}, {"again", list_again, Z24, 8, 18}, {"left-over", list_sixteen, Z24, 26, 40}, {"room", list_room, Z16S, 48, 80},
+    {"hill", list_hill, Z16S, 20, 80}, {"hill-holes", list_hill_holes, Z16S, 20, 160}, {"hill-glass", list_hill_glass, Z16S, 20, 80}};
 
 // ------------------------------------------------------------ comparing
 
@@ -1198,6 +1258,7 @@ int main(int argc, char **argv)
     tell("%u draws, %u passes, %u scenes, %u copies, %u textures, %u loads, %u stores, %u reads, %u thousand pixels", n.draws, n.passes, n.scenes, n.copies,
          n.textures, n.loads, n.stores, n.reads, n.pixels / 100);
     tell("%u passes%s for the alpha alone, %u of them for nothing%s", n.alphas, n.memory_most ? "" : " on a PS Vita", n.spared, n.memory_most ? ": left out" : "");
+    tell("%.1f million instructions%s for the pixels", n.work / 1000.0, n.memory_most ? "" : " on a PS Vita, without the alpha's own passes,");
     if (n.memory_most)
         tell("ms: orders %u, textures and loads %u, stores and reads %u, of these %u waiting; memory %u of %u MB", n.drawing / 1000, n.loading / 1000, n.storing / 1000,
              n.waited / 1000, n.memory >> 10, n.memory_most >> 10);

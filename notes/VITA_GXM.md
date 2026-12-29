@@ -68,6 +68,7 @@ the factor is the alpha that is written, or one.
 | the picture's factor is 0 or 1 (`Cs * F + Cd`, the usual glow) | one draw; our own factor is in the shader |
 | it is F or 1 - F (`(Cs - Cd) * As + Cd`, the usual glass) | the shader puts F, not the GS's alpha, in alpha. When the frame's alpha is written too, a second draw with only alpha, and depth equal to what is there |
 | `Cd - Cs * F` | the chip can subtract that way round: one draw. OpenGL's side does so too since task 40 |
+| `(Cd - Cs) * F + Cd`, F a number: half of the film grain | two draws since task 43: less Cs * F / (1 + F), then times 1 + F. For one sprite that writes no depth; else it reads the picture |
 | the picture's alpha as F, `date`, `pabe`, F over 1 for the picture | `reads_picture()` |
 
 **The pass for the alpha** is nearly half of the game's passes (road: 1035 for 570 draws), and nearly always for nothing: the film grain writes all of the picture's alpha
@@ -94,18 +95,23 @@ stops the console. So not now: a scene ends, the target is copied, and the copy 
 `gs_fast.cg` has no whole numbers: a texture times a colour, fog, test and blending as parts of one, and at the end half a step less for each time that the GS
 rounds down. That is on the average right, and 1 to 3 of 255 off here and there.
 
-**What the game draws most** has shaders of its own since task 42 (`gs_lean.cg`): the texture times the colour, with its own alpha, all of the texture, FBA off, and an alpha
-test that only asks "not less". They give the same pictures as `gs_fast.cg` but where a colour is at its most. Without a texture: only what has one colour all over.
+**What the game draws most** has shaders of its own since task 42 (`gs_lean.cg`): the texture times the colour, FBA off, and an alpha test that only asks "not less" or
+"less". Since task 43 also what fails such a test (AFAIL: the same test the other way round), a texture without an alpha of its own (read as 1), a region of it, one texel by the chip's own
+filter, and wrapping on a picture that was drawn. Without a texture: only what has one colour all over, which is then worked out before.
 
-| Instructions for a pixel | `gs_fast.cg` | `gs_lean.cg` | when s and t are divided before (one q for a triangle: sprites) |
-|---|---|---|---|
-| plain | 22 | 9 | 6 |
-| fog | 25 | 14 | 11 |
-| alpha test | 35 | 19 | 16 |
-| fog and alpha test | 38 | 24 | 21 |
-| mixed with the picture | 22 | 14 | 11 |
-| the same, fog and alpha test | 39 | 28 | 25 |
-| one colour, no texture | 20 | 5 | |
+| Instructions for a pixel | `gs_fast.cg` | `gs_lean.cg` | s and t divided before (one q for a triangle: sprites) | a region: more |
+|---|---|---|---|---|
+| plain | 22 | 9 | 6 | 2, 3 |
+| fog | 25 | 12 | 9 | 2, 3 |
+| alpha test | 35 | 19 | 16 | 2, 3 |
+| fog and alpha test | 38 | 22 | 19 | 2, 3 |
+| mixed by a number, or by our own alpha: `(Cs - Cd) * F + Cd` | 22 to 39 | as above | as above | |
+| mixed otherwise (`Cs * As + Cd`, alphas over 128) | 22 to 39 | 14, 15, 25, 26 | 11, 12, 22, 23 | 2, 3 |
+| one colour, no texture | 20 | 5 | | |
+
+**What a draw can do without** (`gl_less` in `gsgl_alpha.h`, for the chip and for OpenGL): which alphas a texture has is looked up once, when it is made. With the corners' that says before the draw
+whether an alpha test lets all of it pass or nothing, whether what fails it could be seen (it is not where it is blended with an alpha of 0), and whether blending only covers. A test is ten instructions and a second half a
+whole draw, and a chip that draws in tiles can skip what is hidden only where nothing is tested or mixed (G). The picture is the same to the bit: list `tests`, with and without (`--without 64`).
 
 VitaGX measured, on a Vita, 18 frames a second for a scene of 960 x 544 where every lit pixel took some 150 instructions. By that
 chapter 4's 480,000 pixels a frame would take some 45 ms with the exact filter and 10 with the chip's (G). Hence the fast one by default.
@@ -220,6 +226,7 @@ Vita the words go in `ux0:data/ruleofrose/card-options.txt`. In Vita3K:
 | 8, all of it written again | `alpha-part`, `glass` |
 | 16, for certain | `alpha-behind`, `alpha-tested` |
 | 32, what is left at the end or for the processor | `alpha-memory`, `glass` and most others |
+| 64, what a draw can do without | none: it must be the same picture |
 
 `alpha-nobody` ends as the game does, and must lose every such pass but the last.
 
@@ -246,7 +253,8 @@ With `--folder`, as on a Vita, each minute has these beside `pulse:` (`card_repo
 card: 1800 pictures drawn, shown 3600 times; in each drawn one 300 draws in 320 passes, 40000 vertices, 480 thousand pixels; 0.50 new textures of 2 thousand texels in all; 0.00 loads, 0.00 stores, 0.00 reads
 card: 6.00 scenes, 3.00 another target, 2.00 reading the picture, 1.00 the end; draws that read the picture (A B C D), 2.00 with 1001
 card: 250 passes in each are for the alpha alone, 240 of them for nothing: left out
-card: 12.0 million instructions for the pixels in each; of these, and for how many thousand pixels; 7.0 for 250: short, fog, alpha test; 3.0 for 45: usual, fog (FBA); 2.0 for 80: quick (a region)
+card: alpha tests, thousands of pixels in each and in how many draws; failing keeps nothing: need no test 300 in 200.0, stay 20 in 10.0; failing keeps colour and alpha: what fails is not seen 90 in 40.0, stay 100 in 50.0
+card: 12.0 million instructions for the pixels in each; of these, and for how many thousand pixels; 7.0 for 250: short, fog, alpha test; 3.0 for 45: usual, fog (FBA); 2.0 for 80: quick (TFX)
 card: ms in each: orders 4.0, textures and loads 0.1, stores and reads 0.0, of these 0.0 waiting; the window waited 0.0; the chip ended 9.0 after its last order; memory 39 of 92 MB
 ```
 
@@ -268,7 +276,8 @@ The last line is how much there was: what is copied out of the DMA's chains; the
 (`host/picture.h`); how much of them went into the GS's memory after all, because something read there; and what the game moved in that memory to make room.
 
 The line of instructions (`gsgl_chip.h`) says at what the chip works: its programs with the most of them, whose family is `short` (`gs_lean.cg`), `quick` (`gs_fast.cg`) or `usual` (`gs_f.cg`), and in
-brackets every reason why it is not a shorter one. A PC with `card=1` says what a Vita would take, but for the passes for the alpha alone. All these lines come with `--folder`, or with `ROR_PULSE=1` in the environment.
+brackets every reason why it is not a shorter one. The line before it is about the alpha tests, by what each keeps when it fails (AFAIL), before anything was left out: how many draw nothing, need no test after all,
+have a second half that nobody sees, or stay as they are. A PC with `card=1` says what a Vita would take, but for the passes for the alpha alone. All these lines come with `--folder`, or with `ROR_PULSE=1` in the environment.
 
 (Made-up numbers.) **How to read them.** All the numbers are for a picture that was drawn; the game shows most of them for two vsyncs. "The chip ended 9.0 after its last order" is measured every 64th picture. Near 0: the processor is what is slow. Several ms: the chip is, and dividing
 the fourth line's number by that time says how many instructions a second it does. "Orders" is what our own code takes on the thread that draws. The pixels are the triangles' areas, once
