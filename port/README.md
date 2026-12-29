@@ -603,7 +603,8 @@ where a missing argument moves the others in fewer cases.
 `tests/arith.sh BUILD_DIR` compares the runtime's arithmetic (vector units, the
 bridge's EE, UNPACK, the GS) with `tests/arith.sums`, which every processor must
 give; first `cmake --build BUILD_DIR --target arith arith-plain`. After a change
-that is meant to alter a result, `--write` makes the new sums.
+that is meant to alter a result, `--write` makes the new sums. For a PS Vita it is a
+package that compares by itself, `rorarith.vpk` (`notes/VITA_TEST.md`).
 
 `cmake --build BUILD_DIR --target card && BUILD_DIR/card` draws lists of made-up GS
 commands twice, by the processor and by the graphics card, and counts the pixels that

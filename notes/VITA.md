@@ -186,7 +186,7 @@ The tests need no Vita.
 | 1 | The PS2's memory anywhere, pointers corrected | On Linux, put it at 0x81000000 and play one `--press` list: the same screenshots as today, byte for byte. Then at 0x84000000 |
 | 2 | No written code: no jumps in the PS2's text | the same list with that memory not executable |
 | 3 | i3d's last 58 functions in C++, the bridge off | the list with `--stop-at-first-stub`; `call_check.py --aapcs` |
-| 4 | Build with vitasdk, headless (it compiles and links; see section 3) | in CI; `layout_check` and `tests/arith.sh`'s sums, run in an emulator such as Vita3K if one will do (not tried) |
+| 4 | Build with vitasdk, headless (it compiles and links; see section 3) | in CI; `layout_check` and `tests/arith.sh`'s sums, as a package of its own (`rorarith.vpk`, `notes/VITA_TEST.md`): all right in Vita3K |
 | 5 | The list at `func_0021FE68` | the GS draws from the list: same pictures |
 | 6 | The renderer, on the PC in OpenGL: world, lights, fog, characters, then the second door, then what reads back | next to the software GS: a picture of the difference per scene, and a limit for it |
 | 7 | The same behind the Vita's library; sound, pad, files | what an emulator allows; the rest needs the console |

@@ -180,3 +180,21 @@ on the screen, and send `card.txt` as it is, for it is written line by line. If 
 **If the last line of `card.txt` says "all: right"**, the game itself can try the chip: put `--improve card` in `options.txt`, or
 "Lighter drawing" in the options, and start it again. Play for three minutes at least, then send `messages.txt`: its lines that begin with `card:` say how fast
 the chip is and what slows it.
+
+## The arithmetic test
+
+A third package, **`rorarith.vpk`** (`cmake --build build/port-vita --target rorarith.vpk`), asks: does the console calculate as the PC does?
+It needs no disc, holds nothing of the game and shows only colours.
+
+1. Install it like the others. Its bubble is **Rule of Rose (port): arithmetic test**.
+2. Open it and wait. The screen is blue, and a white bar at the bottom grows. A few minutes at most **(G)**.
+3. **Green: all is right. Red: something is not.** Press any button, and it closes.
+4. Copy from the Vita to the computer: `ux0:data/ruleofrose/arith.txt`, and send it, green or red.
+
+If the bar stands still for more than five minutes, or the console says that an error happened: send `arith.txt` as it is, for its last line
+says where it stopped.
+
+**For who reads `arith.txt`.** The third line matters even if the rest is green: "towards zero: yes, after a call of the system: yes" is what a console
+should say. Vita3K 0.2.1 says NO to the second: it forgets how to round, and to flush denormals, in any call of the system, although the register still says it. The test
+writes the register again after its own calls, so that it says something in Vita3K too; the game's program does not. If a console says NO there, `FloatMode` in
+`port/src/host/vu.cpp` has to hold across `malloc`, large `memcpy` and `errno`. The second line has the register as the system gives it to a thread.

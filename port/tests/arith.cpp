@@ -5,6 +5,8 @@
 //   arith            every value, in hexadecimal, a line per case
 //   arith --sums     a line per instruction: how many values, and their checksum
 // tests/arith.sh compares the sums with arith.sums, all but the C library's (libm).
+// On a Vita it is a package of its own (rorarith.vpk) that does that by itself: it writes
+// ux0:data/ruleofrose/arith.txt, and the screen is green if all is right, red if not.
 #include "arith.h"
 
 #include "enhance.h"
@@ -20,6 +22,106 @@
 #include <string.h>
 
 #include <initializer_list>
+#ifdef __vita__
+#include <psp2/ctrl.h>
+#include <psp2/display.h>
+#include <psp2/kernel/processmgr.h>
+#include <psp2/kernel/sysmem.h>
+#include <psp2/kernel/threadmgr.h>
+#include <psp2/power.h>
+#include <sys/stat.h>
+
+#include <string>
+#include <thread>
+#include <vector>
+#endif
+
+// ------------------------------------------------------------ on a PS Vita
+
+#ifdef __vita__
+// Vita3K forgets the rounding and the flushing of denormals in any call of the system,
+// until the register is written again, which still says them all the time (0.2.1: seen
+// with a lock, a file and the clock). So the calls that a test makes in the middle, for
+// a new group, for memory, for a thread's own variables, for errno and for a copy of
+// 16 KB (the system's own there), write it again. A console should not need it: the first
+// lines of arith.txt say. (CMakeLists.txt has the linker send them here.)
+struct Rounding {
+    unsigned mode = __builtin_arm_get_fpscr();
+    ~Rounding() { __builtin_arm_set_fpscr(mode); }
+};
+extern "C" {
+void *__real_malloc(size_t);
+void __real_free(void *);
+void *__wrap_malloc(size_t n) { const Rounding kept; return __real_malloc(n); }
+void __wrap_free(void *p) { const Rounding kept; __real_free(p); }
+void *__real_memcpy(void *, const void *, size_t);
+void *__wrap_memcpy(void *to, const void *from, size_t n) { const Rounding kept; return __real_memcpy(to, from, n); }
+int *__real___errno();
+int *__wrap___errno() { const Rounding kept; return __real___errno(); }
+void *__real___emutls_get_address(void *);
+void *__wrap___emutls_get_address(void *v) { const Rounding kept; return __real___emutls_get_address(v); }
+}
+static FILE *g_report;
+static std::vector<std::string> g_wanted;       // arith.sums, which the package has
+static size_t g_right, g_wrong;
+
+static void tell(const char *fmt, ...)
+{
+    va_list a;
+    va_start(a, fmt);
+    vfprintf(g_report, fmt, a);
+    va_end(a);
+    fputc('\n', g_report);
+    fflush(g_report);           // what is there if the program stops
+}
+// The screen all in one colour, but for a bar that grows with the groups done.
+static void screen(uint32_t colour, size_t done, size_t of)
+{
+    static uint32_t *pixels;
+    const int w = 960, h = 544;
+    if (!pixels) {
+        const SceUID block = sceKernelAllocMemBlock("arith's screen", SCE_KERNEL_MEMBLOCK_TYPE_USER_CDRAM_RW, (4 * w * h + 0x3FFFF) & ~0x3FFFF, nullptr);
+        void *at = nullptr;
+        if (block < 0 || sceKernelGetMemBlockBase(block, &at) < 0)
+            return;
+        pixels = (uint32_t *)at;
+    }
+    const int bar = of ? (int)(w * done / of) : 0;
+    for (int k = 0; k < w * h; k++)
+        pixels[k] = k / w >= h - 40 && k % w < bar ? 0xFFFFFFFF : colour;
+    SceDisplayFrameBuf f = {};
+    f.size = sizeof f;
+    f.base = pixels;
+    f.pitch = f.width = w;
+    f.height = h;
+    f.pixelformat = SCE_DISPLAY_PIXELFORMAT_A8B8G8R8;
+    sceDisplaySetFrameBuf(&f, SCE_DISPLAY_SETBUF_NEXTFRAME);
+}
+static const uint32_t kBusy = 0xFF603010, kGreen = 0xFF20A020, kRed = 0xFF2020C0;
+
+static void compare(const char *line)           // with the line of arith.sums of the same name
+{
+    const std::string got = line, name = got.substr(0, got.find(' ') + 1);
+    if (name.find("libm.") != std::string::npos)
+        return;                                 // the system's own, not ours
+    bool known = false;
+    for (const std::string &w : g_wanted)
+        if (!w.compare(0, name.size(), name)) {
+            known = true;
+            if (w == got) {
+                g_right++;
+            } else {
+                g_wrong++;
+                tell("differs: %s, expected %s", got.c_str(), w.c_str() + name.size());
+            }
+        }
+    if (!known) {
+        g_wrong++;
+        tell("not in arith.sums: %s", got.c_str());
+    }
+    screen(g_wrong ? kRed : kBusy, g_right + g_wrong, g_wanted.size());
+}
+#endif
 
 // ------------------------------------------------------------ printing
 
@@ -33,12 +135,22 @@ static void close_group()
 {
     if (g_open && !g_sums)
         putchar('\n');
-    if (g_name[0])
+    if (g_name[0]) {
+#ifdef __vita__
+        char line[160];
+        snprintf(line, sizeof line, "%s %u %08X%08X", g_name, (unsigned)g_values, (unsigned)(g_sum >> 32), (unsigned)g_sum);
+        compare(line);
+#else
         printf("%s %u %08X%08X\n", g_name, (unsigned)g_values, (unsigned)(g_sum >> 32), (unsigned)g_sum);
+#endif
+    }
     g_open = false;
 }
 void group(const char *name, const char *what)
 {
+#ifdef __vita__
+    const Rounding kept;
+#endif
     close_group();
     snprintf(g_name, sizeof g_name, "%s.%s", name, what);
     g_sum = 0xCBF29CE484222325ull;
@@ -77,14 +189,27 @@ void log(const char *fmt, ...)          // the vector units' own check speaks th
 {
     va_list a;
     va_start(a, fmt);
+#ifdef __vita__
+    const Rounding kept;
+    if (g_told < 20) {
+        char line[256];
+        vsnprintf(line, sizeof line, fmt, a);
+        tell("%s: %s", g_name, line);
+    }
+#else
     vfprintf(stderr, fmt, a);
-    va_end(a);
     fputc('\n', stderr);
+#endif
+    va_end(a);
     g_told++;
 }
 void finish(int code, const char *why)
 {
+#ifdef __vita__
+    tell("%s", why);
+#else
     fprintf(stderr, "%s\n", why);
+#endif
     exit(code);
 }
 const char *guest_symbol(uint32_t, uint32_t *) { return nullptr; }
@@ -165,6 +290,10 @@ static void test_simd()
         floats();
     }
     // As the GS uses them, whose threads round to the nearest.
+#ifdef __arm__
+    const unsigned before = __builtin_arm_get_fpscr();
+    __builtin_arm_set_fpscr(0);         // a Vita's threads may start with denormals flushed
+#endif
     group("simd", "nearest");
     {
         Random r(7);
@@ -188,6 +317,9 @@ static void test_simd()
             show(_mm_sub_pd(_mm_mul_pd(pd(z), _mm_set1_pd(0.3)), _mm_set1_pd(1000.7)));
         }
     }
+#ifdef __arm__
+    __builtin_arm_set_fpscr(before);
+#endif
     EACH("min_epi32", _mm_min_epi32(si(a), si(b)))
     EACH("max_epi32", _mm_max_epi32(si(a), si(b)))
     EACH("min_epi16", _mm_min_epi16(si(a), si(b)))
@@ -596,6 +728,11 @@ static void draws(const char *name, const Look &look, int count)
 
 static void test_gs()
 {
+#ifdef __vita__
+    // Vita3K starts every thread with denormals flushed, and the draws of any bits at all
+    // have some. (The program's threads keep what the system gives them: the game has none.)
+    __builtin_arm_set_fpscr(0);
+#endif
     static const struct { const char *name; Look look; } kinds[] = {
         {"plain", {-1, CT32, Z24, 3, false, false, false, false}},
         {"plain16", {-1, CT16, Z16, 3, false, false, false, false}},
@@ -698,6 +835,70 @@ static void test_ps2_math()
     }
 }
 
+static const struct { const char *name; void (*test)(); } kTests[] = {
+    {"simd", test_simd}, {"vu", test_vu}, {"ee", test_ee}, {"vif", test_unpack}, {"gs", test_gs}, {"libm", test_libm}, {"ps2math", test_ps2_math}};
+
+#ifdef __vita__
+int main()
+{
+    scePowerSetArmClockFrequency(444);
+    mkdir("ux0:data", 0777);
+    mkdir("ux0:data/ruleofrose", 0777);
+    g_report = fopen("ux0:data/ruleofrose/arith.txt", "w");
+    if (!g_report)
+        g_report = stderr;
+    tell("made %s %s", __DATE__, __TIME__);
+    unsigned thread = 0;
+    std::thread([&thread] { thread = __builtin_arm_get_fpscr(); }).join();
+    tell("fpscr at the start: %08X, in a new thread %08X", (unsigned)__builtin_arm_get_fpscr(), thread);
+    {
+        FloatMode mode;
+        const volatile float one = 1, little = 1e-7f;       // 1.0000001 to the nearest
+        const bool here = one + little == 1;
+        sceKernelDelayThread(100);
+        sceKernelGetProcessTimeWide();
+        const bool after = one + little == 1;
+        tell("towards zero: %s, after a call of the system: %s", here ? "yes" : "NO", after ? "yes" : "NO");
+    }
+    if (FILE *f = fopen("app0:arith.sums", "r")) {
+        char line[160];
+        while (fgets(line, sizeof line, f)) {
+            line[strcspn(line, "\r\n")] = 0;
+            if (line[0])
+                g_wanted.push_back(line);
+        }
+        fclose(f);
+    }
+    g_sums = true;
+    for (const auto &t : kTests) {
+        const uint64_t from = sceKernelGetProcessTimeWide();
+        const size_t right = g_right, wrong = g_wrong;
+        tell("%s ...", t.name);         // the last line, if it stops here
+        t.test();
+        close_group();
+        g_name[0] = 0;
+        tell("%s: %u right, %u not, %u ms", t.name, (unsigned)(g_right - right), (unsigned)(g_wrong - wrong), (unsigned)((sceKernelGetProcessTimeWide() - from) / 1000));
+    }
+    if (g_told)
+        tell("the vector units' two ways differed %d times", g_told);
+    const bool all = !g_wrong && !g_told && g_right && g_right == g_wanted.size();
+    if (all)
+        tell("all: right, %u groups", (unsigned)g_right);
+    else
+        tell("all: %u of %u groups right", (unsigned)g_right, (unsigned)g_wanted.size());
+    fclose(g_report);
+    screen(all ? kGreen : kRed, 0, 0);
+    // To be seen: until a button is pressed, or for two minutes.
+    for (int k = 0; k < 1200; k++) {
+        SceCtrlData pad = {};
+        sceCtrlPeekBufferPositive(0, &pad, 1);
+        if (k > 10 && pad.buttons & 0xFFFF)
+            break;
+        sceKernelDelayThread(100000);
+    }
+    sceKernelExitProcess(all ? 0 : 1);
+}
+#else
 int main(int argc, char **argv)
 {
     const char *only = nullptr;
@@ -707,9 +908,7 @@ int main(int argc, char **argv)
         else
             only = argv[k];         // simd, vu, ee, vif, gs, libm or ps2math
     }
-    static const struct { const char *name; void (*test)(); } tests[] = {
-        {"simd", test_simd}, {"vu", test_vu}, {"ee", test_ee}, {"vif", test_unpack}, {"gs", test_gs}, {"libm", test_libm}, {"ps2math", test_ps2_math}};
-    for (const auto &t : tests)
+    for (const auto &t : kTests)
         if (!only || !strcmp(only, t.name))
             t.test();
     close_group();
@@ -717,3 +916,4 @@ int main(int argc, char **argv)
         fprintf(stderr, "arith: run() and run_plain() disagree\n");
     return g_told ? 1 : 0;
 }
+#endif

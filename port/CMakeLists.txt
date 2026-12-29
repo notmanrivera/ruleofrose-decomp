@@ -484,7 +484,7 @@ endif()
 # host/simd.h's own operations where there is SSE too.
 find_package(Threads REQUIRED)
 set(ROR_TESTS arith)
-if(NOT WIN32)       # <windows.h> brings the compiler's SSE header along
+if(NOT WIN32 AND NOT VITA)      # <windows.h> brings the compiler's SSE header along
     list(APPEND ROR_TESTS arith-plain)
 endif()
 foreach(ROR_TEST ${ROR_TESTS})
@@ -502,6 +502,16 @@ foreach(ROR_TEST ${ROR_TESTS})
 endforeach()
 if(TARGET arith-plain)
     target_compile_definitions(arith-plain PRIVATE ROR_PLAIN_SIMD)
+endif()
+# On a Vita: rorarith.vpk, a package to install that compares by itself. All of
+# pthread, as for rorpc above: without it the first std::thread stops the program.
+if(VITA)
+    target_link_libraries(arith PRIVATE -Wl,--whole-archive pthread -Wl,--no-whole-archive SceCtrl_stub SceDisplay_stub ScePower_stub
+        -Wl,--wrap=malloc,--wrap=free,--wrap=memcpy,--wrap=__errno,--wrap=__emutls_get_address)      # see tests/arith.cpp
+    vita_create_self(arith.bin arith)
+    vita_create_vpk(rorarith.vpk RORP00003 arith.bin VERSION 01.00 NAME "Rule of Rose (port): arithmetic test"
+        FILE ${ROR_GEN}/icon0.png sce_sys/icon0.png
+        FILE ${CMAKE_CURRENT_SOURCE_DIR}/tests/arith.sums arith.sums)
 endif()
 
 # `cmake --build DIR --target card && DIR/card`: lists of GS commands drawn by the
