@@ -227,6 +227,8 @@ void gl_load(int target, int w, int h, const void *pixels, int x, int y)
 {
     Order &o = order(LOAD, {target, w, h, x, y});
     memcpy(room(o, (size_t)w * h), pixels, (size_t)w * h * 4);
+    if (g_lot->pixels.size() > kPixels)     // a film without a window: nothing else hands them over
+        hand_over();
 }
 
 void gl_store(int target, int w, int h, void *pixels)
