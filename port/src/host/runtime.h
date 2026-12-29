@@ -386,6 +386,7 @@ void gfx_reset();
 void gfx_queue(size_t bytes);                           // before any drawing: so much may wait between two threads, and half stays ready for more
 void gfx_report();
 void dma_chain(int channel, uint32_t tag, bool tte);    // 1 VIF1, 2 GIF
+void dma_waited();                                      // the game waits for a channel or for the GS
 unsigned gfx_swaps();                                   // how many
 void gfx_swap(uint64_t dispfb, uint64_t display);       // a new frame, to be shown there
 void gfx_skip_drawing(bool skip);                        // from here on, no primitives and no VU1 programs

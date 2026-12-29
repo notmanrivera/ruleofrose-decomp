@@ -41,6 +41,7 @@ void sceDmaSend(void *channel, void *tag)
 int sceDmaSync(void *, int, int)
 {
     ROR_SDK("libdma");
+    dma_waited();
     return 0;
 }
 

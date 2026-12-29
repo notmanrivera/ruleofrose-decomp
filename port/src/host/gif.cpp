@@ -955,6 +955,61 @@ private:
     unsigned m_in = 0, m_out = 0;
 };
 
+// With ROR_DMA_CHECK in the environment: what does the game write over, of a chain that it has sent, and when? The PS2
+// reads a chain where it lies, so the game must leave it alone until it has waited for the channel. Read in place here
+// too it would have to stay longer: until our thread has come to it.
+static struct {
+    struct Piece { uint32_t from, words; size_t at; int kind; };         // 0 tags, 1 data in the chain, 2 by reference, 3 pictures
+    std::vector<Piece> piece;
+    std::vector<uint32_t> was;
+    bool waited;                            // the game has, since the chain was sent
+    uint32_t chains, touched[2][4];         // quadwords: before it waited, before the next chain
+    uint64_t all[4];
+    void add(uint32_t from, const uint32_t *p, uint32_t words, int kind)
+    {
+        piece.push_back(Piece{from, words, was.size(), kind});
+        was.insert(was.end(), p, p + words);
+        all[kind] += words / 4;
+    }
+    void look(int when)
+    {
+        for (const Piece &p : piece) {
+            const uint32_t *const now = guest(p.from);
+            for (uint32_t k = 0; k + 4 <= p.words; k += 4)
+                if (memcmp(now + k, was.data() + p.at + k, 16)) {
+                    static int told;
+                    if (told++ < 20)
+                        log("DMA check: %08X written %s", p.from + 4 * k, when ? "after the wait, before the next chain" : "before any wait");
+                    touched[when][p.kind]++;
+                }
+        }
+    }
+    void next()                             // the game sends another
+    {
+        look(1);
+        piece.clear();
+        was.clear();
+        waited = false;
+        if (++chains % 600)
+            return;
+        log("DMA check: %u chains; quadwords of tags, of data in the chain, by reference, of pictures: sent %llu, %llu, %llu, %llu; written again before any wait %u, %u, %u, %u; "
+            "before the next chain %u, %u, %u, %u", chains, (unsigned long long)all[0], (unsigned long long)all[1], (unsigned long long)all[2], (unsigned long long)all[3],
+            touched[0][0], touched[0][1], touched[0][2], touched[0][3], touched[1][0], touched[1][1], touched[1][2], touched[1][3]);
+    }
+} g_check;
+static bool checking()
+{
+    static const bool on = getenv("ROR_DMA_CHECK") != nullptr;
+    return on;
+}
+void dma_waited()
+{
+    if (g_check.waited || !checking())
+        return;
+    g_check.waited = true;
+    g_check.look(0);
+}
+
 // A source chain on VIF1's channel (1) or the GIF's (2), from its first tag: all that it sends, into `job`.
 static void read_chain(Job &job, int channel, uint32_t tag, bool tte)
 {
@@ -962,6 +1017,9 @@ static void read_chain(Job &job, int channel, uint32_t tag, bool tte)
     static size_t usual[3];
     Pieces pieces(job.data, usual[channel] + usual[channel] / 8 + 64);
     uint32_t stack[2], count = 0;
+    const bool check = channel == 1 && checking();
+    if (check)
+        g_check.next();
     int depth = 0;
     for (int n = 0; n < 1000000; n++) {
         const uint32_t *t = guest(tag);
@@ -997,6 +1055,8 @@ static void read_chain(Job &job, int channel, uint32_t tag, bool tte)
             break;
         case 7: last = true; break;                                     // end
         }
+        if (check)
+            g_check.add(tag, t, 4, 0);
         if (tte)
             pieces.add(t[2], t[3]);
         if (qwc) {
@@ -1008,6 +1068,8 @@ static void read_chain(Job &job, int channel, uint32_t tag, bool tte)
             // Its own tag has the end of what sends_image looks for: only then is it worth to have all before it.
             if (id == 3 && channel == 1 && tte && !t[2] && t[3] == (0x50000000 | qwc) && sends_image(pieces.end(), pieces.size(), qwc)) {
                 const Spend time(SPENT_LOOK);
+                if (check)
+                    g_check.add(from, p, 4 * qwc, 3);
                 bool made;
                 job.packets.push_back(Packet{0, (uint32_t)pieces.size(), qwc, from, (int32_t)job.pictures.size()});
                 job.pictures.push_back(g_pictures.of(p, qwc, 4 * Stage::limit, made));
@@ -1024,6 +1086,8 @@ static void read_chain(Job &job, int channel, uint32_t tag, bool tte)
             if (id == 3 || id == 4)
                 job.packets.push_back(Packet{0, (uint32_t)pieces.size(), qwc, from});
             pieces.add(p, 4 * qwc);
+            if (check)
+                g_check.add(from, p, 4 * qwc, id == 0 || id == 3 || id == 4 ? 2 : 1);
             count++;
         }
         if (last)

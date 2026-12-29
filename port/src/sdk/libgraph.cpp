@@ -146,6 +146,7 @@ int sceGsSwapDBuff(sceGsDBuff *db, int id)
 int sceGsSyncPath(int, unsigned short)
 {
     ROR_SDK("libgraph");
+    dma_waited();
     return 0;
 }
 
