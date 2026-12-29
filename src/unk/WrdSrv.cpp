@@ -23,7 +23,7 @@ extern const int s_wrdEdgeOrderTable[8][6];
 extern BedMemory g_bedMemory;
 extern void *_vt$6WrdSrv[];
 extern "C" int memcmp(const void *, const void *, unsigned int);
-inline void *operator new(unsigned int, void *p) { return p; }   // as mag/magloader.cpp
+inline void *operator new(unsigned int, void *place) { return place; }   // as mag/magloader.cpp
 
 extern "C" void sctLayerFree(SctLayer *self);
 extern "C" int sctLayerCalcSize(SctLayerHeader *hdr);
@@ -225,10 +225,10 @@ extern "C" SctCell *sctGroupFindCellNear(SctLayer *self, int groupId, const floa
 
     for (i = 0; i < grp->m_cellNum; i++) {
         if (sctLayerIsOnCell(self, cell, pos, tolY, margin) != 0) {
-            float dx = pos[0] - cell->m_center[0];
-            float dy = pos[1] - cell->m_center[1];
-            float dz = pos[2] - cell->m_center[2];
-            float dist = dx * dx + dy * dy + dz * dz;
+            float deltaX = pos[0] - cell->m_center[0];
+            float deltaY = pos[1] - cell->m_center[1];
+            float deltaZ = pos[2] - cell->m_center[2];
+            float dist = deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ;
             if (best == 0 || dist < bestDist) {
                 bestDist = dist;
                 best = cell;
@@ -241,12 +241,12 @@ extern "C" SctCell *sctGroupFindCellNear(SctLayer *self, int groupId, const floa
 
 extern "C" int sctLayerIsOnCell(SctLayer *self, SctCell *cell, const float *pos, float tolY, float margin)
 {
-    float h = sctLayerGetHeight(margin, self, cell->m_id, pos);
-    if (h == 100000.0f) {
+    float height = sctLayerGetHeight(margin, self, cell->m_id, pos);
+    if (height == 100000.0f) {
         return 0;
     }
-    h -= pos[1];
-    return (-tolY <= h && h <= tolY);
+    height -= pos[1];
+    return (-tolY <= height && height <= tolY);
 }
 
 struct SctRect {
@@ -258,57 +258,57 @@ struct SctRect {
 
 static inline SctRect expandCellRect(const SctCell *cell, float margin)
 {
-    SctRect r;
-    r.minX = cell->m_rect[0] - margin;
-    r.minZ = cell->m_rect[1] - margin;
-    r.maxX = cell->m_rect[2] + margin;
-    r.maxZ = cell->m_rect[3] + margin;
-    return r;
+    SctRect rect;
+    rect.minX = cell->m_rect[0] - margin;
+    rect.minZ = cell->m_rect[1] - margin;
+    rect.maxX = cell->m_rect[2] + margin;
+    rect.maxZ = cell->m_rect[3] + margin;
+    return rect;
 }
 
 extern "C" int sctLayerIsInCell(SctLayer *self, int cellId, const float *pos, float margin)
 {
     SctCell *cell = &self->m_cells[cellId];
-    SctRect r = expandCellRect(cell, margin);
+    SctRect rect = expandCellRect(cell, margin);
 
-    if (!(r.minX <= pos[0] && pos[0] <= r.maxX && r.minZ <= pos[2] && pos[2] <= r.maxZ)) {
+    if (!(rect.minX <= pos[0] && pos[0] <= rect.maxX && rect.minZ <= pos[2] && pos[2] <= rect.maxZ)) {
         return 0;
     }
-    float x0 = 0.0f;
-    float x1 = 0.0f;
-    float z0 = 0.0f;
-    float z1 = 0.0f;
+    float startX = 0.0f;
+    float endX = 0.0f;
+    float startZ = 0.0f;
+    float endZ = 0.0f;
     unsigned int cut = cell->m_flags & 0xF0;
 
     switch (cut) {
     case 0x00:
         return 1;
     case 0x10:
-        x0 = r.minX;
-        x1 = r.maxX;
-        z0 = r.minZ;
-        z1 = r.maxZ;
+        startX = rect.minX;
+        endX = rect.maxX;
+        startZ = rect.minZ;
+        endZ = rect.maxZ;
         break;
     case 0x20:
-        x0 = r.maxX;
-        x1 = r.minX;
-        z0 = r.minZ;
-        z1 = r.maxZ;
+        startX = rect.maxX;
+        endX = rect.minX;
+        startZ = rect.minZ;
+        endZ = rect.maxZ;
         break;
     case 0x40:
-        x0 = r.minX;
-        x1 = r.maxX;
-        z0 = r.maxZ;
-        z1 = r.minZ;
+        startX = rect.minX;
+        endX = rect.maxX;
+        startZ = rect.maxZ;
+        endZ = rect.minZ;
         break;
     case 0x80:
-        x0 = r.maxX;
-        x1 = r.minX;
-        z0 = r.maxZ;
-        z1 = r.minZ;
+        startX = rect.maxX;
+        endX = rect.minX;
+        startZ = rect.maxZ;
+        endZ = rect.minZ;
         break;
     }
-    return (1.0f - (pos[0] - x0) / (x1 - x0)) <= (pos[2] - z0) / (z1 - z0);
+    return (1.0f - (pos[0] - startX) / (endX - startX)) <= (pos[2] - startZ) / (endZ - startZ);
 }
 
 extern "C" int sctLayerFindGroup(SctLayer *self, const float *pos, int startGroup, float margin)
@@ -351,10 +351,10 @@ extern "C" int sctLayerSearchGroups(SctLayer *self, int startGroup, int endGroup
     count[0] = 1;
 
     do {
-        int n = 0;
+        int groupIdx = 0;
         if (counts[current] > 0) {
             do {
-                node = &self->m_groups[lists[current][n]];
+                node = &self->m_groups[lists[current][groupIdx]];
                 if (node->m_id != startGroup && node->m_dist < limit) {
                     for (int edge = 0; node->m_neighbor[edge] != -1; edge++) {
                         SctGroup *other = &self->m_groups[node->m_neighbor[edge]];
@@ -390,8 +390,8 @@ extern "C" int sctLayerSearchGroups(SctLayer *self, int startGroup, int endGroup
                         }
                     }
                 }
-                n++;
-            } while (n < counts[current]);
+                groupIdx++;
+            } while (groupIdx < counts[current]);
         }
         counts[current] = 0;
         current ^= 1;
@@ -463,15 +463,15 @@ extern "C" void sctLayerSearchCells(SctLayer *self, SctCellSearchArg *arg)
     SctCellSearchState state;
     self->m_cells[arg->m_startCellId].m_edgeOrder = edgeOrder;
     state.m_in.m_count = 1;
-    SctGroup **gp = &arg->m_groupPath->m_groups[1];
+    SctGroup **groupPtr = &arg->m_groupPath->m_groups[1];
     state.m_in.m_ids.m_cells[0] = arg->m_startCellId;
 
     int found = 1;
     int i = 1;
     while (i < arg->m_groupPath->m_count) {
         i++;
-        state.m_groupId = (*gp)->m_id;
-        gp++;
+        state.m_groupId = (*groupPtr)->m_id;
+        groupPtr++;
         if (sctLayerSearchToGroup(self, &state) == 0) {
             found = 0;
             break;
@@ -512,10 +512,10 @@ extern "C" int sctLayerSearchToGroup(SctLayer *self, SctCellSearchState *state)
 
     int current = 0;
     do {
-        int n = 0;
+        int nodeIdx = 0;
         if (counts[current] > 0) {
             do {
-                SctCell *node = &self->m_cells[lists[current][n]];
+                SctCell *node = &self->m_cells[lists[current][nodeIdx]];
                 const int *edges = node->m_edgeOrder;
                 if (*edges != -1) {
                     do {
@@ -571,8 +571,8 @@ update_node:
                         edges++;
                     } while (*edges != -1);
                 }
-                n++;
-            } while (n < counts[current]);
+                nodeIdx++;
+            } while (nodeIdx < counts[current]);
         }
         counts[current] = 0;
         current ^= 1;
@@ -590,7 +590,7 @@ extern "C" int sctLayerSearchToCell(SctLayer *self, SctCellSearchState *theState
     int list[2][32];
     int num[2];
     int i;
-    int n;
+    int cellIdx;
     SctCell *cell;
 
     int *pNum = num;
@@ -602,8 +602,8 @@ extern "C" int sctLayerSearchToCell(SctLayer *self, SctCellSearchState *theState
     int cur = 0;
     int reached = 0;
     do {
-        for (n = 0; n < num[cur]; n++) {
-            cell = &self->m_cells[list[cur][n]];
+        for (cellIdx = 0; cellIdx < num[cur]; cellIdx++) {
+            cell = &self->m_cells[list[cur][cellIdx]];
             if (cell->m_id == theState->m_endCellId) {
                 reached = 1;
                 continue;
@@ -666,9 +666,9 @@ extern "C" int sctLayerSearchToCell(SctLayer *self, SctCellSearchState *theState
         theState->m_endCellId = best->m_id;
     } else {
         cell = &self->m_cells[theState->m_in.m_ids.m_cells[0]];
-        for (n = 1; n < theState->m_in.m_count; n++) {
-            if (self->m_cells[theState->m_in.m_ids.m_cells[n]].m_dist < cell->m_dist) {
-                cell = &self->m_cells[theState->m_in.m_ids.m_cells[n]];
+        for (cellIdx = 1; cellIdx < theState->m_in.m_count; cellIdx++) {
+            if (self->m_cells[theState->m_in.m_ids.m_cells[cellIdx]].m_dist < cell->m_dist) {
+                cell = &self->m_cells[theState->m_in.m_ids.m_cells[cellIdx]];
             }
         }
         theState->m_endCellId = cell->m_id;
@@ -713,9 +713,9 @@ extern "C" int sctLayerFindNeighbor(SctLayer *self, int cellId, const float *pos
     int i;
 
     for (i = 0; i < 8; i++) {
-        int nb = cell->m_neighbor[i];
-        if (nb != -1) {
-            if (sctLayerIsOnCell(self, &self->m_cells[nb], pos, tolY, 0.0f) != 0) {
+        int neighborId = cell->m_neighbor[i];
+        if (neighborId != -1) {
+            if (sctLayerIsOnCell(self, &self->m_cells[neighborId], pos, tolY, 0.0f) != 0) {
                 return cell->m_neighbor[i];
             }
         }
@@ -750,14 +750,14 @@ extern "C" void sctLayerClearMarks(SctLayer *self, SctGroupPath *path)
             cell++;
         }
     } else {
-        register SctGroup **gp PS2_REG("$4") = path->m_groups;
+        register SctGroup **groupPtr PS2_REG("$4") = path->m_groups;
         for (i = 0; i < path->m_count; i++) {
-            register SctCell *cell PS2_REG("$6") = (*gp)->m_cells;
-            for (j = 0; j < (*gp)->m_cellNum; j++) {
+            register SctCell *cell PS2_REG("$6") = (*groupPtr)->m_cells;
+            for (j = 0; j < (*groupPtr)->m_cellNum; j++) {
                 cell->m_searchFlg &= 0x7FFFFFFF;
                 cell++;
             }
-            gp++;
+            groupPtr++;
         }
     }
 }
@@ -776,10 +776,10 @@ struct SctRayTable {
 
 extern const SctRayTable c_sctRayTable;
 
-extern "C" int sctLayerIsLineClear(SctLayer *self, const float *arg1, const float *arg2, float tolY)
+extern "C" int sctLayerIsLineClear(SctLayer *self, const float *startPos, const float *endPos, float tolY)
 {
-    SctCell *node = sctLayerFindCell(self, arg1, 0, tolY);
-    SctCell *end = sctLayerFindCell(self, arg2, 0, tolY);
+    SctCell *node = sctLayerFindCell(self, startPos, 0, tolY);
+    SctCell *end = sctLayerFindCell(self, endPos, 0, tolY);
 
     if (node == 0 || end == 0) {
         return 0;
@@ -789,26 +789,26 @@ extern "C" int sctLayerIsLineClear(SctLayer *self, const float *arg1, const floa
     int order[2];
     float delta[4];
 
-    float ex = arg2[0];
-    float x = arg1[0];
-    float ez = arg2[2];
-    float z = arg1[2];
-    delta[0] = ex - x;
-    delta[2] = ez - z;
+    float endX = endPos[0];
+    float startX = startPos[0];
+    float endZ = endPos[2];
+    float startZ = startPos[2];
+    delta[0] = endX - startX;
+    delta[2] = endZ - startZ;
 
-    order[0] = (x <= ex) ? 1 : 3;
-    order[1] = (z <= ez) ? 0 : 2;
+    order[0] = (startX <= endX) ? 1 : 3;
+    order[1] = (startZ <= endZ) ? 0 : 2;
 
-    float dz = delta[2];
-    if (dz < 0.0f) {
-        dz = -dz;
+    float absDeltaZ = delta[2];
+    if (absDeltaZ < 0.0f) {
+        absDeltaZ = -absDeltaZ;
     }
     int i;
     if (delta[0] < 0.0f) {
-        if (-delta[0] < dz) {
+        if (-delta[0] < absDeltaZ) {
             goto swap_order;
         }
-    } else if (delta[0] < dz) {
+    } else if (delta[0] < absDeltaZ) {
 swap_order:
         i = order[0];
         order[0] = order[1];
@@ -822,14 +822,14 @@ swap_order:
 
         for (i = 0; i < 2; i++) {
             SctRayEdge *edge = &table.m_edges[order[i]];
-            float f = (node->m_rect[edge->m_boundary] - arg1[edge->m_axis]) / delta[edge->m_axis];
-            if (f >= 1.0f) {
+            float edgeHit = (node->m_rect[edge->m_boundary] - startPos[edge->m_axis]) / delta[edge->m_axis];
+            if (edgeHit >= 1.0f) {
                 i = 2;
                 break;
             }
             int other = edge->m_other;
-            f = arg1[other] + delta[other] * f;
-            if (node->m_rect[edge->m_low] <= f && f <= node->m_rect[edge->m_high]) {
+            edgeHit = startPos[other] + delta[other] * edgeHit;
+            if (node->m_rect[edge->m_low] <= edgeHit && edgeHit <= node->m_rect[edge->m_high]) {
                 break;
             }
         }
@@ -1064,23 +1064,23 @@ extern "C" WrdRoom *wrdFindRoom(WrdSrv *self, const char *name)
     return 0;
 }
 
-extern "C" void wrdRoomToWorld(WrdSrv *self, float *out, int roomId, const float *in)
+extern "C" void wrdRoomToWorld(WrdSrv *self, float *out, int roomId, const float *localPos)
 {
     if (self->m_data != 0) {
         WrdRoom *room = wrdGetRoom(self, roomId);
-        out[0] = room->m_origin[0] + in[0];
-        out[1] = room->m_origin[1] + in[1];
-        out[2] = room->m_origin[2] + in[2];
+        out[0] = room->m_origin[0] + localPos[0];
+        out[1] = room->m_origin[1] + localPos[1];
+        out[2] = room->m_origin[2] + localPos[2];
     }
 }
 
-extern "C" void wrdWorldToRoom(WrdSrv *self, float *out, const float *in, int roomId)
+extern "C" void wrdWorldToRoom(WrdSrv *self, float *out, const float *worldPos, int roomId)
 {
     if (self->m_data != 0) {
         WrdRoom *room = wrdGetRoom(self, roomId);
-        out[0] = in[0] - room->m_origin[0];
-        out[1] = in[1] - room->m_origin[1];
-        out[2] = in[2] - room->m_origin[2];
+        out[0] = worldPos[0] - room->m_origin[0];
+        out[1] = worldPos[1] - room->m_origin[1];
+        out[2] = worldPos[2] - room->m_origin[2];
     }
 }
 
@@ -1115,8 +1115,8 @@ extern "C" int wrdFindRoomPath(WrdSrv *self, int theStart, int theEnd, WrdRoomPa
     list[cur][0] = theEnd;
     pNum[cur] = 1;
     while (num[cur] > 0) {
-        for (int n = 0; n < num[cur]; n++) {
-            room = wrdGetRoom(self, list[cur][n]);
+        for (int roomIdx = 0; roomIdx < num[cur]; roomIdx++) {
+            room = wrdGetRoom(self, list[cur][roomIdx]);
             if (room->m_id != theStart && room->m_state->m_dist < limit) {
                 for (int k = 0; k < room->m_neighborNum; k++) {
                     WrdRoom *next = wrdGetRoom(self, room->m_neighbors[k]);
@@ -1168,12 +1168,12 @@ extern "C" int wrdFindRoomPath(WrdSrv *self, int theStart, int theEnd, WrdRoomPa
 
 extern "C" void wrdClearMarks(WrdSrv *self)
 {
-    WrdRoomState *st = self->m_states;
+    WrdRoomState *roomState = self->m_states;
     int i;
 
     for (i = 0; i < self->m_data->m_roomNum; i++) {
-        st->m_flags &= ~1;
-        st++;
+        roomState->m_flags &= ~1;
+        roomState++;
     }
 }
 
