@@ -979,6 +979,12 @@ void hurry_draw(SDL_Renderer *r, int w, int h, const char *label)
     SDL_RenderTexture(r, g_hurry_cap.t, nullptr, &to);
 }
 
+bool anything_over(const char *sign, const char *hurry)
+{
+    return sign || hurry || g_sign_cap.light > 0.0f || g_hurry_cap.light > 0.0f || !g_heard.empty()
+        || g_vsyncs < g_notice_end || g_vsyncs < g_goal_end || g_vsyncs < g_marks_end || g_vsyncs < g_prints_end;
+}
+
 }  // namespace ror
 
 extern "C" void ror_prints(const RorDot *dots, int num)

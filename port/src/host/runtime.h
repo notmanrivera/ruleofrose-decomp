@@ -285,6 +285,7 @@ void captions_draw(SDL_Renderer *r, int w, int h);
 void notice_draw(SDL_Renderer *r, int w, int h);
 void prints_draw(SDL_Renderer *r, int w, int h);
 void marks_draw(SDL_Renderer *r, int w, int h);
+bool anything_over(const char *sign, const char *hurry);    // would one of those above but the photo mode's draw now? With the two signs' labels
 void enhance_help(FILE *f);
 
 // Files: cdrom0:\X;1 and host0: paths, served from --iso or --disc.

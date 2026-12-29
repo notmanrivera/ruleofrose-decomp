@@ -207,7 +207,7 @@ static SDL_Texture *card_texture(const GsPicture &p)
 // The chip's picture on the display, with what g_plain has over it: clear where nothing is, and
 // its colours are already times its alpha.
 static int g_on_display = -1;                           // the slot there
-static bool show_card(int slot, bool options)
+static bool show_card(int slot, bool options, bool bare)
 {
     static bool stopped;
     static std::vector<uint32_t> behind, mixed;         // under the options, while the game stands still
@@ -235,7 +235,7 @@ static bool show_card(int slot, bool options)
     }
     stopped = false;
     // Shown again: it has them already. The memory is slow to read: only where something is.
-    if (slot != g_on_display)
+    if (slot != g_on_display && !bare)
         for (size_t k = 0; k < all; k += 2) {
             if (!*(const uint64_t *)(const void *)(drawn + k))
                 continue;
@@ -248,6 +248,7 @@ static bool show_card(int slot, bool options)
 }
 #endif
 
+static int g_shown_steps;           // of start.cpp's trail
 static void present(const GsPicture &p, bool options = false)
 {
     if (!g_renderer)
@@ -256,6 +257,10 @@ static void present(const GsPicture &p, bool options = false)
     const int w = p.width, h = p.height;
 #ifdef __vita__
     const bool chip = p.card && g_plain;        // the picture is not drawn here
+    if (chip && !options && !p.sheet && !input_photo() && g_shown_steps == 2 && !anything_over(input_sign(), input_hurry_sign())) {
+        show_card(p.slot, false, true);         // nor anything over it: the window's 2 MB are neither cleared nor looked through
+        return;
+    }
 #else
     const bool chip = false;
 #endif
@@ -320,13 +325,13 @@ static void present(const GsPicture &p, bool options = false)
     bool done = SDL_RenderPresent(g_renderer);
 #ifdef __vita__
     if (chip) {
-        done = show_card(p.slot, options);
+        done = show_card(p.slot, options, false);
     } else if (g_plain) {
         done = screen_show(g_plain->pixels);
         g_on_display = -1;
     }
 #endif
-    static int steps;           // of start.cpp's trail
+    int &steps = g_shown_steps;
     if (g_opt.folder && steps < 2 && w > 0 && h > 0) {
         if (!done)
             log("the picture could not be shown: %s", SDL_GetError());
