@@ -585,6 +585,23 @@ GlVertex between(const GlVertex &a, const GlVertex &b, float f)
         o[k] = p[k] + (q[k] - p[k]) * f;
     return r;
 }
+// The chip cuts a corner's place down to a 16th of a pixel, and goes on as if its colour, depth and texture
+// were of that place. Those of the game's are on 16ths; a corner made here goes there by itself, on the
+// plane of its triangle `t`, with what is right for the new place.
+void on_grid(GlVertex &v, const GlVertex *t)
+{
+    const float grid = 16.0f * (float)g_scale, x = floorf(v.x * grid + 0.01f) / grid, y = floorf(v.y * grid + 0.01f) / grid;
+    const float x1 = t[1].x - t[0].x, y1 = t[1].y - t[0].y, x2 = t[2].x - t[0].x, y2 = t[2].y - t[0].y, all = x1 * y2 - x2 * y1;
+    if (all != 0) {
+        const float dx = (x - v.x) / all, dy = (y - v.y) / all, b = dx * y2 - dy * x2, c = dy * x1 - dx * y1;
+        float *const o = &v.x;
+        const float *const p0 = &t[0].x, *const p1 = &t[1].x, *const p2 = &t[2].x;
+        for (int k = 2; k < 11; k++)
+            o[k] += (p1[k] - p0[k]) * b + (p2[k] - p0[k]) * c;
+    }
+    v.x = x;
+    v.y = y;
+}
 void cut(const GlVertex *t, const Box &box, std::vector<GlVertex> &out)
 {
     GlVertex a[10], b[10];
@@ -602,6 +619,7 @@ void cut(const GlVertex *t, const Box &box, std::vector<GlVertex> &out)
             if ((dp >= 0) != (dq >= 0)) {
                 b[m] = between(p, q, dp / (dp - dq));
                 (side < 2 ? b[m].x : b[m].y) = limit;
+                on_grid(b[m], t);
                 m++;
             }
         }
@@ -627,10 +645,10 @@ void hold_depths(const GlVertex *t, float most, std::vector<GlVertex> &out)
             if ((p.z > most) == (beyond != 0))
                 a[n++] = p;
             if ((p.z > most) != (q.z > most))
-                a[n++] = between(p, q, (most - p.z) / (q.z - p.z));
+                on_grid(a[n++] = between(p, q, (most - p.z) / (q.z - p.z)), t);
         }
         for (int k = 0; k < n; k++)
-            a[k].z = std::min(a[k].z, most);
+            a[k].z = beyond ? most : std::min(a[k].z, most);
         for (int k = 2; k < n; k++)
             for (const int c : {0, k - 1, k})
                 out.push_back(a[c]);

@@ -222,6 +222,13 @@ taken off first. Worked out for every Cs, Cd and F to 128: 50.8 % right before, 
 
 This says that the arithmetic is right **if the chip does what Vita3K does**. It says nothing about speed, about waiting, or about chapter 7.
 
+**What is left on a console, and why** (task 42). Two tests differed more there with the exact filter than in Vita3K.
+- `filter`, 4152 pixels (2211 by more than 2, 760 by more than 8): that is the 1 / 512 of a texel that is added on purpose, so that a whole number stays whole.
+  Vita3K gives 5060, 2433, 719 with it and 168, 99, 37 without.
+- `beyond`, 17090, 5198, 2864: **the chip cuts a corner's place down to a 16th of a pixel**, and draws as if its colour, depth and texture were of that place. The game's corners are
+  on 16ths, but not those that `gsgxm.cpp` makes itself where a triangle goes beyond the largest depth or the scissor. With that done to them on purpose Vita3K gives 17551, 5442, 2976 (rounded to the
+  nearest: 11197, 3293, 1809). Now such a corner is put on a 16th here, with the numbers that its triangle has there: 3350, 1071, 571.
+
 ## 9. What `messages.txt` says
 
 With `--folder`, as on a Vita, each minute has these beside `pulse:` (`card_report` in `start.cpp`; on a PC too, without the last two; the third says there what a Vita would do):
