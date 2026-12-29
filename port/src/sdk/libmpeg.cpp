@@ -80,22 +80,11 @@ int demux_one(void *mp)
     return whole;
 }
 
-// The picture as the IPU leaves it: 32-bit pixels, in columns of 16x16 blocks.
+// The decoder's picture, as the IPU leaves it.
 void write_rgb(const Mpeg2::Frame &f, uint32_t *out)
 {
     const Spend time(SPENT_RGB);
-    const int w = (g_decoder.width() + 15) & ~15, h = (g_decoder.height() + 15) & ~15, stride = g_decoder.strideY();
-    for (int left = 0; left < w; left += 16)
-        for (int y = 0; y < h; y++) {
-            const uint8_t *py = f.plane[0].data() + y * stride + left;
-            const uint8_t *pb = f.plane[1].data() + (y / 2) * (stride / 2) + left / 2;
-            const uint8_t *pr = f.plane[2].data() + (y / 2) * (stride / 2) + left / 2;
-            for (int x = 0; x < 16; x++) {
-                const int l = 298 * (py[x] - 16) + 128, b = pb[x / 2] - 128, r = pr[x / 2] - 128;
-                auto c = [](int v) { return (uint32_t)(v < 0 ? 0 : v > 0xFFFF ? 255 : v >> 8); };
-                *out++ = c(l + 409 * r) | c(l - 100 * b - 208 * r) << 8 | c(l + 516 * b) << 16 | 0x80000000u;
-            }
-        }
+    g_decoder.rgb(f, out);
 }
 
 }  // namespace

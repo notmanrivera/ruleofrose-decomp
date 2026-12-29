@@ -52,5 +52,6 @@ void test_ee();
 void test_unpack();
 void test_gif();
 void test_vu1_routines();
+void test_film();
 
 #endif

@@ -25,6 +25,8 @@ public:
     int width() const { return m_width; }    // 0 before the first sequence header
     int height() const { return m_height; }
     int strideY() const { return m_mbw * 16; }
+    // As the PS2's IPU leaves it: 32-bit pixels, in columns of 16x16 blocks.
+    void rgb(const Frame &f, uint32_t *out) const;
     const char *error() const { return m_error; }
 
 private:
@@ -37,17 +39,21 @@ private:
     void beginPicture();
     const Frame *endPicture();
     void slice(int row);
-    bool block(int cc, int16_t *out, bool intra);
+    struct Block {
+        alignas(16) int16_t coef[64];
+        uint8_t used[8];                // the places of each row that are not zero, or may not be
+    };
+    bool block(int cc, Block &out, int scale, bool intra);
     int motion(int f_code, int pred);
     void predict(int mbx, int mby, int flags, const int mv[2][2]);
-    void addBlock(uint8_t *to, int stride, int16_t *coef, bool intra);
+    void addBlock(uint8_t *to, int stride, const Block &b, bool intra);
 
     uint32_t peek(int n);
     uint32_t bits(int n) { uint32_t v = peek(n); m_bit += n; return v; }
 
-    std::vector<uint8_t> m_buf;
+    std::vector<uint8_t> m_buf, m_unit;     // the unit being read, with zeros after it
     size_t m_pos = 0;           // of the next start code in m_buf
-    size_t m_bit = 0, m_end = 0;  // the unit being read, in bits
+    size_t m_bit = 0, m_end = 0;    // where in it, in bits; its size, in bytes
     int m_width = 0, m_height = 0, m_mbw = 0, m_mbh = 0;
     uint8_t m_intra[64], m_inter[64];
     int m_type = 0, m_fcode[2][2] = {}, m_dcPrecision = 0;

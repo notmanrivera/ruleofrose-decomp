@@ -498,7 +498,7 @@ if(NOT WIN32 AND NOT VITA)      # <windows.h> brings the compiler's SSE header a
     list(APPEND ROR_TESTS arith-plain)
 endif()
 foreach(ROR_TEST ${ROR_TESTS})
-    add_executable(${ROR_TEST} EXCLUDE_FROM_ALL tests/arith.cpp tests/arith_ee.cpp tests/arith_vif.cpp tests/arith_vu1.cpp tests/no_gl.cpp
+    add_executable(${ROR_TEST} EXCLUDE_FROM_ALL tests/arith.cpp tests/arith_ee.cpp tests/arith_vif.cpp tests/arith_film.cpp tests/arith_vu1.cpp tests/no_gl.cpp
         src/host/vu.cpp src/host/vu1.cpp src/host/gs.cpp src/host/stage.cpp $<TARGET_OBJECTS:ror_ps2_math>)
     target_compile_features(${ROR_TEST} PRIVATE cxx_std_17)
     target_include_directories(${ROR_TEST} PRIVATE ${ROR_ROOT}/include src src/host)

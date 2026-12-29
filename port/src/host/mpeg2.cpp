@@ -5,6 +5,10 @@
 
 #include <algorithm>
 
+#ifdef __ARM_NEON
+#include <arm_neon.h>
+#endif
+
 namespace ror {
 
 namespace {
@@ -114,33 +118,50 @@ const Code kCoef1[] = {
     {"11111111", RL(0, 15)}, COMMON_COEFS,
 };
 
+// By the first 8 of the next 16 bits, and by the other 8 where those do not settle it: two reads at most,
+// from few places, for all 65536 would not stay in a small processor's cache.
 const int kBits = 16;
-struct Vlc {
-    std::vector<int16_t> value;
-    std::vector<uint8_t> length;    // 0: no such code
-    template <size_t N> explicit Vlc(const Code (&codes)[N]) : value(1 << kBits), length(1 << kBits)
+class Vlc {
+public:
+    struct Entry { int16_t value; uint8_t length, more; };      // length 0: no such code; more: the table for the rest
+    template <size_t N> explicit Vlc(const Code (&codes)[N]) : m_table(256)
     {
         for (const Code &c : codes) {
-            int n = (int)strlen(c.bits);
+            const int n = (int)strlen(c.bits);
             uint32_t v = 0;
             for (const char *p = c.bits; *p; p++)
-                v = v << 1 | (*p - '0');
-            for (uint32_t i = 0; i < 1u << (kBits - n); i++) {
-                value[v << (kBits - n) | i] = c.value;
-                length[v << (kBits - n) | i] = (uint8_t)n;
+                v = v << 1 | (uint32_t)(*p - '0');
+            v <<= kBits - n;
+            size_t at = v >> 8, count = (size_t)1 << (n < 8 ? 8 - n : 0);
+            if (n > 8) {
+                if (!m_table[at].more) {
+                    m_table[at].more = (uint8_t)(m_table.size() / 256);
+                    m_table.resize(m_table.size() + 256);
+                }
+                at = 256 * (size_t)m_table[at].more + (v & 255);
+                count = (size_t)1 << (kBits - n);
             }
+            for (size_t k = 0; k < count; k++)
+                m_table[at + k] = Entry{c.value, (uint8_t)n, 0};
         }
     }
+    const Entry &operator[](uint32_t bits) const
+    {
+        const Entry &e = m_table[bits >> 8];
+        return e.more ? m_table[256 * (size_t)e.more + (bits & 255)] : e;
+    }
+private:
+    std::vector<Entry> m_table;
 };
 struct Tables {
     Vlc increment{kIncrement}, typeI{kTypeI}, typeP{kTypeP}, typeB{kTypeB}, pattern{kPattern}, motion{kMotion},
         dcLuma{kDcLuma}, dcChroma{kDcChroma}, coef0{kCoef0}, coef1{kCoef1};
-    float cosine[8][8];
+    alignas(16) float cosine[8][8], by_u[8][8];     // [x][u], and [u][x]
     Tables()
     {
         for (int x = 0; x < 8; x++)
             for (int u = 0; u < 8; u++)
-                cosine[x][u] = (float)(cos((2 * x + 1) * u * 3.14159265358979323846 / 16) * (u ? 0.5 : 0.35355339059327373));
+                by_u[u][x] = cosine[x][u] = (float)(cos((2 * x + 1) * u * 3.14159265358979323846 / 16) * (u ? 0.5 : 0.35355339059327373));
     }
 };
 const Tables &tables()
@@ -178,19 +199,21 @@ void Mpeg2::feed(const uint8_t *data, size_t size)
     m_buf.insert(m_buf.end(), data, data + size);
 }
 
+// The next n bits, 25 at most. After the unit come zeros (next).
 uint32_t Mpeg2::peek(int n)
 {
-    uint64_t v = 0;
-    size_t at = m_bit >> 3;
-    for (int i = 0; i < 5; i++)
-        v = v << 8 | (at + i < m_end ? m_buf[at + i] : 0);
-    return (uint32_t)(v >> (40 - (m_bit & 7) - n)) & (uint32_t)((1ull << n) - 1);
+    uint32_t v;
+    const size_t at = m_bit >> 3;
+    if (at > m_end)
+        return 0;
+    memcpy(&v, m_unit.data() + at, 4);
+    return __builtin_bswap32(v) << (m_bit & 7) >> (32 - n);
 }
 
-#define VLC(table, var)                             \
-    uint32_t var##_at = peek(kBits);                \
-    int var = tables().table.value[var##_at];       \
-    int var##_len = tables().table.length[var##_at]; \
+#define VLC(table, var)                                   \
+    const Vlc::Entry var##_entry = t.table[peek(kBits)];  \
+    int var = var##_entry.value;                          \
+    int var##_len = var##_entry.length;                   \
     m_bit += var##_len
 
 bool Mpeg2::startCode(size_t from, size_t &at) const
@@ -221,8 +244,10 @@ const Mpeg2::Frame *Mpeg2::next()
                 return f;
         }
         m_pos = end;
-        m_bit = (at + 4) * 8;
-        m_end = end;
+        m_bit = 0;
+        m_end = end - at - 4;
+        m_unit.assign(m_buf.begin() + (long)at + 4, m_buf.begin() + (long)end);
+        m_unit.resize(m_end + 8);
         if (code == 0xB3) {
             sequence();
         } else if (code == 0xB5) {
@@ -333,6 +358,7 @@ const Mpeg2::Frame *Mpeg2::endPicture()
 
 int Mpeg2::motion(int f_code, int pred)
 {
+    const Tables &t = tables();
     VLC(motion, code);
     if (!code)
         return pred;
@@ -356,6 +382,30 @@ static void copyPart(uint8_t *to, const uint8_t *from, int stride, int w, int h,
     const uint8_t *a = from + fy * stride + fx;
     const int right = mvx & 1, down = mvy & 1 ? stride : 0;
     uint8_t *o = to + y * stride + x;
+#ifdef __ARM_NEON
+    // Rows of 16, or of 8: a mean of two rounds up, one of four by 2 / 4.
+    for (int j = 0; j < size; j++, a += stride, o += stride) {
+        uint8x16_t v;
+        const auto row = [&](const uint8_t *p) { return size == 16 ? vld1q_u8(p) : vcombine_u8(vld1_u8(p), vdup_n_u8(0)); };
+        if (right && down) {
+            const uint8x16_t p = row(a), q = row(a + 1), r = row(a + down), s = row(a + down + 1);
+            const uint16x8_t low = vaddq_u16(vaddl_u8(vget_low_u8(p), vget_low_u8(q)), vaddl_u8(vget_low_u8(r), vget_low_u8(s)));
+            const uint16x8_t high = vaddq_u16(vaddl_u8(vget_high_u8(p), vget_high_u8(q)), vaddl_u8(vget_high_u8(r), vget_high_u8(s)));
+            v = vcombine_u8(vrshrn_n_u16(low, 2), vrshrn_n_u16(high, 2));
+        } else {
+            v = row(a);
+            if (right || down)
+                v = vrhaddq_u8(v, row(a + right + down));
+        }
+        if (average)
+            v = vrhaddq_u8(v, row(o));
+        if (size == 16)
+            vst1q_u8(o, v);
+        else
+            vst1_u8(o, vget_low_u8(v));
+    }
+    return;
+#endif
     for (int j = 0; j < size; j++, a += stride, o += stride)
         for (int i = 0; i < size; i++) {
             const uint8_t *p = a + i;
@@ -385,11 +435,12 @@ void Mpeg2::predict(int mbx, int mby, int flags, const int mv[2][2])
 }
 
 // Reads one block's coefficients, already multiplied by their quantiser
-// matrix and scale's caller-side factor (see slice).
-bool Mpeg2::block(int cc, int16_t *out, bool intra)
+// matrix and by `scale`.
+bool Mpeg2::block(int cc, Block &b, int scale, bool intra)
 {
+    int16_t *const out = b.coef;
     const uint8_t *matrix = intra ? m_intra : m_inter;
-    const int scale = out[64];
+    const Tables &t = tables();
     int n = 0, sum = 0;
     if (intra) {
         int size;
@@ -406,9 +457,10 @@ bool Mpeg2::block(int cc, int16_t *out, bool intra)
         }
         out[0] = (int16_t)(m_dc[cc] * (8 >> m_dcPrecision));
         sum = out[0];
+        b.used[0] = 1;
         n = 1;
     }
-    const Vlc &vlc = intra && m_intraVlc ? tables().coef1 : tables().coef0;
+    const Vlc &vlc = intra && m_intraVlc ? t.coef1 : t.coef0;
     for (bool first = !intra;; first = false) {
         int run, level;
         uint32_t at = peek(kBits);
@@ -417,10 +469,11 @@ bool Mpeg2::block(int cc, int16_t *out, bool intra)
             run = 0;
             level = bits(1) ? -1 : 1;
         } else {
-            if (!vlc.length[at])
+            const Vlc::Entry e = vlc[at];
+            if (!e.length)
                 return false;
-            m_bit += vlc.length[at];
-            const int v = vlc.value[at];
+            m_bit += e.length;
+            const int v = e.value;
             if (v == EOB)
                 break;
             if (v == ESC) {
@@ -443,42 +496,95 @@ bool Mpeg2::block(int cc, int16_t *out, bool intra)
         f = f * matrix[at_coef] * scale / 32;
         f = f < -2048 ? -2048 : f > 2047 ? 2047 : f;
         out[at_coef] = (int16_t)f;
+        b.used[at_coef >> 3] |= (uint8_t)(1 << (at_coef & 7));
         sum += f;
     }
-    if (!(sum & 1))
+    if (!(sum & 1)) {
         out[63] ^= 1;                           // mismatch control
+        b.used[7] |= 128;
+    }
     return true;
 }
 
-void Mpeg2::addBlock(uint8_t *to, int stride, int16_t *coef, bool intra)
+// The inverse transform, over the picture or in its place. Every sum is made in the same order on every
+// processor, a rounding at each step, so the pictures are the same to the last bit; what is zero
+// adds nothing, and most is.
+void Mpeg2::addBlock(uint8_t *to, int stride, const Block &b, bool intra)
 {
-    const auto &c = tables().cosine;
-    float mid[64];
-    for (int v = 0; v < 8; v++) {               // rows of coefficients; most are empty
-        const int16_t *f = coef + v * 8;
-        int last = 7;
-        while (last >= 0 && !f[last])
-            last--;
-        for (int x = 0; x < 8; x++) {
-            float s = 0;
-            for (int u = 0; u <= last; u++)
-                s += c[x][u] * f[u];
-            mid[v * 8 + x] = s;
+    const Tables &t = tables();
+#ifdef __ARM_NEON
+    float32x4_t mid[8][2];
+    int rows[8], n = 0;
+    for (int v = 0; v < 8; v++) {
+        unsigned used = b.used[v];
+        if (!used)
+            continue;
+        const int16_t *const f = b.coef + v * 8;
+        int u = __builtin_ctz(used);
+        float32x4_t left = vmulq_n_f32(vld1q_f32(t.by_u[u]), f[u]), right = vmulq_n_f32(vld1q_f32(t.by_u[u] + 4), f[u]);
+        while (used &= used - 1) {
+            u = __builtin_ctz(used);
+            left = vmlaq_n_f32(left, vld1q_f32(t.by_u[u]), f[u]);
+            right = vmlaq_n_f32(right, vld1q_f32(t.by_u[u] + 4), f[u]);
         }
+        mid[n][0] = left;
+        mid[n][1] = right;
+        rows[n++] = v;
     }
-    for (int y = 0; y < 8; y++, to += stride)
-        for (int x = 0; x < 8; x++) {
-            float s = 0;
-            for (int v = 0; v < 8; v++)
-                s += c[y][v] * mid[v * 8 + x];
-            to[x] = clamp8((int)lrintf(s) + (intra ? 0 : to[x]));
+    // To the nearest whole number, the even one of two: what is added leaves no room for more.
+    const float32x4_t whole = vdupq_n_f32(12582912.0f);
+    const int32x4_t back = vreinterpretq_s32_f32(whole);
+    const uint8x8_t zero = vdup_n_u8(0);
+    for (int y = 0; y < 8; y += 2, to += 2 * stride) {
+        // Two rows of pixels at once: each sum has to wait for the one before.
+        float32x4_t s0 = vmulq_n_f32(mid[0][0], t.cosine[y][rows[0]]), s1 = vmulq_n_f32(mid[0][1], t.cosine[y][rows[0]]);
+        float32x4_t s2 = vmulq_n_f32(mid[0][0], t.cosine[y + 1][rows[0]]), s3 = vmulq_n_f32(mid[0][1], t.cosine[y + 1][rows[0]]);
+        for (int k = 1; k < n; k++) {
+            const float c = t.cosine[y][rows[k]], d = t.cosine[y + 1][rows[k]];
+            s0 = vmlaq_n_f32(s0, mid[k][0], c);
+            s1 = vmlaq_n_f32(s1, mid[k][1], c);
+            s2 = vmlaq_n_f32(s2, mid[k][0], d);
+            s3 = vmlaq_n_f32(s3, mid[k][1], d);
         }
+        const auto words = [&](float32x4_t s) { return vqmovn_s32(vsubq_s32(vreinterpretq_s32_f32(vaddq_f32(s, whole)), back)); };
+        const int16x8_t a = vcombine_s16(words(s0), words(s1)), c = vcombine_s16(words(s2), words(s3));
+        const uint8x8_t under = intra ? zero : vld1_u8(to), below = intra ? zero : vld1_u8(to + stride);
+        vst1_u8(to, vqmovun_s16(vqaddq_s16(a, vreinterpretq_s16_u16(vmovl_u8(under)))));
+        vst1_u8(to + stride, vqmovun_s16(vqaddq_s16(c, vreinterpretq_s16_u16(vmovl_u8(below)))));
+    }
+#else
+    float mid[64];
+    int rows[8], n = 0;
+    for (int v = 0; v < 8; v++) {
+        unsigned used = b.used[v];
+        if (!used)
+            continue;
+        const int16_t *const f = b.coef + v * 8;
+        float *const s = mid + v * 8;
+        std::fill(s, s + 8, 0.0f);
+        for (; used; used &= used - 1) {
+            const int u = __builtin_ctz(used);
+            for (int x = 0; x < 8; x++)
+                s[x] += t.by_u[u][x] * f[u];
+        }
+        rows[n++] = v;
+    }
+    for (int y = 0; y < 8; y++, to += stride) {
+        float s[8] = {};
+        for (int k = 0; k < n; k++)
+            for (int x = 0; x < 8; x++)
+                s[x] += t.cosine[y][rows[k]] * mid[rows[k] * 8 + x];
+        for (int x = 0; x < 8; x++)
+            to[x] = clamp8((int)lrintf(s[x]) + (intra ? 0 : to[x]));
+    }
+#endif
 }
 
 void Mpeg2::slice(int row)
 {
     if (row >= m_mbh)
         return;
+    const Tables &t = tables();
     auto scale_of = [this](uint32_t code) { return m_nonlinear ? kNonlinear[code] : (int)code * 2; };
     auto reset_dc = [this] { m_dc[0] = m_dc[1] = m_dc[2] = 128 << m_dcPrecision; };
     int scale = scale_of(bits(5));
@@ -517,14 +623,14 @@ void Mpeg2::slice(int row)
         if (++x >= m_mbw)
             return;
         if (m_type == 1) {
-            VLC(typeI, t);
-            flags = t_len ? t : -1;
+            VLC(typeI, type);
+            flags = type_len ? type : -1;
         } else if (m_type == 2) {
-            VLC(typeP, t);
-            flags = t_len ? t : -1;
+            VLC(typeP, type);
+            flags = type_len ? type : -1;
         } else {
-            VLC(typeB, t);
-            flags = t_len ? t : -1;
+            VLC(typeB, type);
+            flags = type_len ? type : -1;
         }
         if (flags < 0)
             return;
@@ -551,10 +657,9 @@ void Mpeg2::slice(int row)
         for (int i = 0; i < 6; i++) {
             if (!(pattern & 32 >> i))
                 continue;
-            int16_t coef[65] = {};
-            coef[64] = (int16_t)scale;
+            Block coef = {};
             const int cc = i < 4 ? 0 : i - 3;
-            if (!block(cc, coef, intra))
+            if (!block(cc, coef, scale, intra))
                 return;
             if (cc)
                 addBlock(frame.plane[cc].data() + row * 8 * (stride / 2) + x * 8, stride / 2, coef, intra);
@@ -563,6 +668,49 @@ void Mpeg2::slice(int row)
                          intra);
         }
     }
+}
+
+void Mpeg2::rgb(const Frame &f, uint32_t *out) const
+{
+    const int w = m_mbw * 16, h = m_mbh * 16;
+#ifdef __ARM_NEON
+    // The sums below, with what is a multiple of 256 taken out first: the rest has room in 16 bits.
+    const int16x4_t by = {42, 153, 48, -100}, few = {2, 4, 0, 0};
+    const int16x8_t half = vdupq_n_s16(128);
+    const uint8x8_t black = vdup_n_u8(16), grey = vdup_n_u8(128);
+    for (int left = 0; left < w; left += 16) {
+        const uint8_t *py = f.plane[0].data() + left, *pb = f.plane[1].data() + left / 2, *pr = f.plane[2].data() + left / 2;
+        for (int y = 0; y < h; y += 2, py += 2 * w, pb += w / 2, pr += w / 2, out += 32) {
+            const int16x8_t b = vreinterpretq_s16_u16(vsubl_u8(vld1_u8(pb), grey)), r = vreinterpretq_s16_u16(vsubl_u8(vld1_u8(pr), grey));
+            const int16x8_t r2 = vmlaq_lane_s16(half, r, by, 1), g2 = vmlaq_lane_s16(vmlaq_lane_s16(half, r, by, 2), b, by, 3), b2 = vmlaq_lane_s16(half, b, few, 1);
+            for (int k = 0; k < 2; k++) {
+                const auto two = [&](int16x8_t v) { const int16x4_t n = k ? vget_high_s16(v) : vget_low_s16(v); const int16x4x2_t z = vzip_s16(n, n); return vcombine_s16(z.val[0], z.val[1]); };
+                const int16x8_t red = two(r), blue = two(b), red2 = two(r2), green2 = two(g2), blue2 = two(b2);
+                for (int row = 0; row < 2; row++) {
+                    const int16x8_t l = vreinterpretq_s16_u16(vsubl_u8(vld1_u8(py + row * w + 8 * k), black)), l2 = vmulq_lane_s16(l, by, 0);
+                    uint8x8x4_t pixels;
+                    pixels.val[0] = vqmovun_s16(vsraq_n_s16(vaddq_s16(l, red), vaddq_s16(l2, red2), 8));
+                    pixels.val[1] = vqmovun_s16(vsraq_n_s16(vsubq_s16(l, red), vaddq_s16(l2, green2), 8));
+                    pixels.val[2] = vqmovun_s16(vsraq_n_s16(vmlaq_lane_s16(l, blue, few, 0), vaddq_s16(l2, blue2), 8));
+                    pixels.val[3] = grey;
+                    vst4_u8((uint8_t *)(out + 16 * row + 8 * k), pixels);
+                }
+            }
+        }
+    }
+#else
+    for (int left = 0; left < w; left += 16)
+        for (int y = 0; y < h; y++, out += 16) {
+            const uint8_t *const py = f.plane[0].data() + y * w + left;
+            const uint8_t *const pb = f.plane[1].data() + (y / 2) * (w / 2) + left / 2;
+            const uint8_t *const pr = f.plane[2].data() + (y / 2) * (w / 2) + left / 2;
+            for (int x = 0; x < 16; x++) {
+                const int l = 298 * (py[x] - 16) + 128, b = pb[x / 2] - 128, r = pr[x / 2] - 128;
+                const auto c = [](int v) { return (uint32_t)(v < 0 ? 0 : v > 0xFFFF ? 255 : v >> 8); };
+                out[x] = c(l + 409 * r) | c(l - 100 * b - 208 * r) << 8 | c(l + 516 * b) << 16 | 0x80000000u;
+            }
+        }
+#endif
 }
 
 }  // namespace ror
