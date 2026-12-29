@@ -17,6 +17,11 @@ enum { CARD_MOST = 2 };
 enum { CARD_MOST = 1 };
 #endif
 
+#ifdef __vita__
+constexpr float kGrain = 0.5f;      // its small screen, seen from near, shows the noise more (the owner's choice, on a console)
+#else
+constexpr float kGrain = 1;
+#endif
 constexpr EnhanceEntry kEnhance[] = {
     {"getup", &RorEnhance::getup, 1, 2.5f, 1, 4, 0.5f, "Quick getting up", "speed of getting up after a fall"},
     {"mercy", &RorEnhance::mercy, 0, 60, 0, 600, 15, "Safe after a fall", "frames (30 a second) without damage after getting up"},
@@ -47,7 +52,7 @@ constexpr EnhanceEntry kEnhance[] = {
     {"music", &RorEnhance::music, 1, 1, 0, 2, 0.25f, "Music", "loudness of the music"},
     {"voices", &RorEnhance::voices, 1, 1, 0, 2, 0.25f, "Voices", "loudness of the voices, not in films"},
     {"effects", &RorEnhance::effects, 1, 1, 0, 2, 0.25f, "Sounds", "loudness of steps, doors, blows and the rest"},
-    {"grain", &RorEnhance::grain, 1, 1, 0, 1, 0.25f, "Film grain", "the noise over the picture; 0 takes it away"},
+    {"grain", &RorEnhance::grain, kGrain, 1, 0, 1, 0.25f, "Film grain", "the noise over the picture; 0 takes it away"},
     {"finegrain", &RorEnhance::finegrain, 0, 1, 0, 1, 1, "Fine grain", "remaster: the grain small and soft, as film has it; the graphics card draws it"},
     {"resolution", &RorEnhance::resolution, 1, 2, 1, 4, 1, "Sharper picture", "drawn by the graphics card, so many times the original size"},
     {"card", &RorEnhance::card, 0, 1, 0, CARD_MOST, 1, "Lighter drawing", "the graphics card draws the original size too: for slow processors"},
