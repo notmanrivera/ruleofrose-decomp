@@ -656,28 +656,6 @@ void hold_depths(const GlVertex *t, float most, GlVertices &out)
     }
 }
 
-// Is a texture laid so that s (or t: axis 1) is a whole 16th of a texel at every pixel, as where a
-// picture goes over another pixel by pixel? What the chip makes of a whole number may be a little
-// less, and then the texel is the one before. Half a step more settles it, and changes nothing that is
-// right. Elsewhere a whole number is a rare thing and gets a little.
-bool on_steps(const GlVertices &v, int axis, float size)
-{
-    const auto whole = [](float a) { return fabsf(a * 16 - floorf(a * 16 + 0.5f)) < 1.0f / 256; };
-    for (size_t k = 0; k + 2 < v.size(); k += 3) {
-        const GlVertex &a = v[k], &b = v[k + 1], &c = v[k + 2];
-        if (a.q != b.q || a.q != c.q || !(a.q > 0))
-            return false;
-        const float x1 = b.x - a.x, y1 = b.y - a.y, x2 = c.x - a.x, y2 = c.y - a.y, all = x1 * y2 - x2 * y1;
-        if (all == 0)
-            continue;
-        const float each = size / a.q, from = (axis ? a.t : a.s) * each, d1 = (axis ? b.t : b.s) * each - from, d2 = (axis ? c.t : c.s) * each - from;
-        const float across = (d1 * y2 - d2 * y1) / all, down = (d2 * x1 - d1 * x2) / all;
-        if (!whole(across) || !whole(down) || !whole(from - across * a.x - down * a.y))
-            return false;
-    }
-    return true;
-}
-
 void set(float to[4], float a, float b, float c, float d)
 {
     to[0] = a;
@@ -996,7 +974,7 @@ void gl_draw(const GlState &s, const GlVertices &given)
     if (s.x0 > sx1 || s.y0 > sy1)
         return;
     // A pixel of the GS covers its corner itself, the chip's its middle. Half a pixel is exact: the chip
-    // rounds a corner's place to a 16th, as the GS has it, and OpenGL's 0.47 (kVertex there) to that too.
+    // rounds a corner's place to a 16th, as the GS has it.
     const float shift = 0.5f / (float)g_scale;
     const Box box = {(float)s.x0 - shift, (float)s.y0 - shift, (float)(sx1 + 1) - shift, (float)(sy1 + 1) - shift};
     const auto on_tiles = [](int from, int to, int size) { return from % 32 == 0 && ((to + 1) % 32 == 0 || to + 1 >= size); };
@@ -1063,7 +1041,7 @@ void gl_draw(const GlState &s, const GlVertices &given)
         }
         for (int axis = 0; axis < 2; axis++)
             if (tex > 1)
-                n.of[U_SIZE][axis] = on_steps(all, axis, s.fst ? 1.0f : (float)(axis ? th : tw)) ? 1.0f / 32 : 1.0f / 512;
+                n.of[U_SIZE][axis] = chip_on_steps(all.data(), all.size(), axis, s.fst ? 1.0f : (float)(axis ? th : tw)) ? 1.0f / 32 : 1.0f / 512;
         if (s.alpha24 >= 0)
             set(n.of[U_KEEP], 0, (float)s.alpha24, clear ? 0.5f : 0, 0);
         else

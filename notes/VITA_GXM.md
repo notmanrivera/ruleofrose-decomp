@@ -200,7 +200,7 @@ by more than 2 of 255, of 229,376; beside them what OpenGL gives on a PC (Mesa's
 a console showed copies one pixel to the side: PowerVR's chips place a corner to a 16th of a pixel, so 0.47 became 0.5 there, and every pixel's point fell on the very edge of a texel.
 With 0.5 in Vita3K the same lists differ by the same number of pixels as on the console (`over-one`: 4859 off by more than 8 in both). So the offset is 0.5 now, which is what the GS does: the edges come
 out right to a few pixels. What the chip makes of a whole texel coordinate may still be a hair less, so where a picture is laid on 16ths of a texel (`on_steps`) half a 16th is
-added, and elsewhere 1 / 512. OpenGL's side still has 0.47.
+added, and elsewhere 1 / 512. OpenGL's side has 0.5 too since task 42, with 1 / 16384 elsewhere, for a PC's card is more exact.
 
 **Factors over 128.** The chip's blender, like OpenGL's, holds a product at 1 before it adds, so a colour times more than 1 loses what goes over and comes out lighter or darker over whole areas. The
 bound for that list was set to let it pass: a limit chosen, not a fault found. Right would be to read the picture for such draws, which costs a scene each.

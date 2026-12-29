@@ -1136,11 +1136,9 @@ int main(int argc, char **argv)
                 depth += abs((int)soft.depth[k] - (int)hard.depth[k]) > (l.depth_psm == Z16S ? 1 << 6 : 1 << 14);
             }
             int bound = exact ? l.bound : l.bound_fast;
-#ifdef __vita__
-            // OpenGL's side misses more at the edges (its 0.47); here little is left but what a blend rounds.
+            // Little is left but what a blend rounds, and a texel or an edge here and there.
             if (exact)
                 bound = std::min(bound, !strcmp(l.name, "over-one") || !strcmp(l.name, "grain") ? 40 : 20);
-#endif
             const bool right = std::max({two, alpha, depth}) * 1000 <= bound * W * H;
             wrong += !right;
             tell("%-16s %6d %6d %6d  %4d   %6d  %6d   %5.1f %5.1f%s", l.name, any, two, eight, most, alpha, depth, soft.ms, hard.ms, right ? "" : "   <- more than expected");

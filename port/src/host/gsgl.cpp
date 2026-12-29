@@ -77,7 +77,7 @@ struct Set {
 } g_set;
 struct Uniforms {
     GLint tex[4], size[4], region[4], filter[4], alpha[4], fog[4], test[4], blend[4], mode[4], times;
-    float lod[2], zmax, view[4];
+    float lod[2], nudge[2], zmax, view[4];
 } g_uniforms;
 bool g_uniforms_known;
 void forget() { g_set = Set(); }
@@ -88,8 +88,9 @@ uniform vec4 uView;             // target size in GS pixels, scale
 out vec3 vStq; noperspective out vec4 vColor; noperspective out float vFog, vZ;
 void main()
 {
-    // GS pixel x covers the point x itself: N pixels from there on.
-    vec2 at = (position.xy * uView.z + 0.47) / (uView.xy * uView.z);
+    // GS pixel x covers the point x itself: N pixels from there on. Of ours each covers
+    // its middle, so half of one puts the corners where the GS has them.
+    vec2 at = (position.xy * uView.z + 0.5) / (uView.xy * uView.z);
     gl_Position = vec4(at * 2.0 - 1.0, 0.0, 1.0);
     vStq = stq; vColor = color; vFog = fog; vZ = position.z;
 }
@@ -105,6 +106,7 @@ uniform ivec4 uSize;            // size, wrap modes
 uniform ivec4 uRegion;
 uniform ivec4 uFilter;          // mag, min, lod fixed, scale of the texture
 uniform vec2 uLod;
+uniform vec2 uNudge;            // a whole number may come out a little less: see gl_draw
 uniform ivec4 uAlpha;           // alpha of a texture with none (-1: has it), aem, FBA, picture has no alpha
 uniform ivec4 uFog;             // colour, on
 uniform ivec4 uTest;            // test, reference, the other pass
@@ -150,7 +152,7 @@ ivec4 texel(vec2 uv, float q)
         float lod = uLod.x + (uFilter.z != 0 ? 0.0 : log2(1.0 / max(abs(q), 1e-20)) * uLod.y);
         if (lod > 0.0) linear = uFilter.y != 0;
     }
-    uv = clamp(uv, -65536.0, 65536.0);
+    uv = clamp(uv, -65536.0, 65536.0) + uNudge;
     float n = float(uFilter.w);
     if (!linear) {
         ivec2 at = ivec2(floor(n == 1.0 ? uv : (uv - 0.5) * n + 0.5));
@@ -360,7 +362,7 @@ void scene_ends(int why)
     g_counts.ended[why]++;
 }
 
-GLint g_times, g_view, g_tex, g_size, g_region, g_filter, g_lod, g_alpha, g_fog, g_test, g_blend, g_mode, g_zmax;
+GLint g_times, g_view, g_tex, g_size, g_region, g_filter, g_lod, g_alpha, g_fog, g_test, g_blend, g_mode, g_zmax, g_nudge;
 
 GLuint shader(GLenum type, const char *text)
 {
@@ -441,7 +443,7 @@ bool make_program()
     const struct { GLint *at; const char *name; } uniforms[] = {
         {&g_times, "uTimes"}, {&g_mark, "uMark"}, {&g_view, "uView"}, {&g_tex, "uTex"}, {&g_size, "uSize"}, {&g_region, "uRegion"}, {&g_filter, "uFilter"},
         {&g_lod, "uLod"}, {&g_alpha, "uAlpha"}, {&g_fog, "uFog"}, {&g_test, "uTest"}, {&g_blend, "uBlend"},
-        {&g_mode, "uMode"}, {&g_zmax, "uZMax"}};
+        {&g_mode, "uMode"}, {&g_zmax, "uZMax"}, {&g_nudge, "uNudge"}};
     for (const auto &u : uniforms)
         *u.at = gl.GetUniformLocation(g_program, u.name);
     gl.Uniform1i(gl.GetUniformLocation(g_program, "uTexture"), 0);
@@ -1037,6 +1039,14 @@ void gl_draw(const GlState &s, size_t first, size_t many)
     uniform(g_mode, u.mode, {mode, s.fix, s.pabe, s.date ? s.datm : -1});
     if (other(u.lod, {s.k, s.l}) || !g_uniforms_known)
         gl.Uniform2f(g_lod, s.k, s.l);
+    // Where a picture is laid on whole 16ths of a texel, half a step more changes nothing that is
+    // right. Elsewhere hardly anything falls on a whole number, and more than this would show.
+    float nudge[2] = {1.0f / 16384, 1.0f / 16384};
+    for (int k = 0; k < 2 && s.texture >= 0; k++)
+        if (chip_on_steps(g_corners_here->data() + first, many, k, s.fst ? 1.0f : (float)(1 << (k ? s.th : s.tw))))
+            nudge[k] = 1.0f / (float)(32 * g_scale);
+    if (other(u.nudge, nudge) || !g_uniforms_known)
+        gl.Uniform2f(g_nudge, nudge[0], nudge[1]);
     if (other(u.zmax, s.zmax) || !g_uniforms_known)
         gl.Uniform1f(g_zmax, s.zmax);
     if (other(u.times, s.times) || !g_uniforms_known)

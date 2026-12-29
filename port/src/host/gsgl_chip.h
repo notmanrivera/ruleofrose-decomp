@@ -7,6 +7,7 @@
 #include "gsgl_alpha.h"
 #include "gxm/steps.h"
 
+#include <math.h>
 #include <string.h>
 
 #include <algorithm>
@@ -78,6 +79,28 @@ inline ChipLook chip_look(const GlState &s, const GlVertices &all, float wide, f
             | (l.tex == 4 && l.both ? CHIP_TWO_FILTERS : 0) | (l.tex == 4 && !l.both ? CHIP_CLEAR : 0) | (l.tex == 3 ? CHIP_WRAPS : 0);
     l.lean = !l.why;
     return l;
+}
+
+// Is a texture laid so that s (or t: axis 1) is a whole 16th of a texel at every pixel, as where a
+// picture goes over another pixel by pixel? What a chip or a card makes of a whole number may be a little
+// less, and then the texel is the one before. Half a step more settles it, and changes nothing that is
+// right. Elsewhere a whole number is a rare thing and gets a little.
+inline bool chip_on_steps(const GlVertex *v, size_t many, int axis, float size)
+{
+    const auto whole = [](float a) { return fabsf(a * 16 - floorf(a * 16 + 0.5f)) < 1.0f / 256; };
+    for (size_t k = 0; k + 2 < many; k += 3) {
+        const GlVertex &a = v[k], &b = v[k + 1], &c = v[k + 2];
+        if (a.q != b.q || a.q != c.q || !(a.q > 0))
+            return false;
+        const float x1 = b.x - a.x, y1 = b.y - a.y, x2 = c.x - a.x, y2 = c.y - a.y, all = x1 * y2 - x2 * y1;
+        if (all == 0)
+            continue;
+        const float each = size / a.q, from = (axis ? a.t : a.s) * each, d1 = (axis ? b.t : b.s) * each - from, d2 = (axis ? c.t : c.s) * each - from;
+        const float across = (d1 * y2 - d2 * y1) / all, down = (d2 * x1 - d1 * x2) / all;
+        if (!whole(across) || !whole(down) || !whole(from - across * a.x - down * a.y))
+            return false;
+    }
+    return true;
 }
 
 // Has each triangle one q? Then s and t can be divided before the chip has them.
