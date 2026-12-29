@@ -70,14 +70,14 @@ extern "C" int chunkFindId(BgIter *self, const int *theName)
 }
 
 
-extern "C" void chunkFind(BgIter *self, const char *theName)
+extern "C" int chunkFind(BgIter *self, const char *theName)
 {
     unsigned char zero;
     int name[2];
     zero = 0;
     memset(name, zero, 8);
     strncpy((char *)name, theName, 8);
-    chunkFindId(self, name);
+    return chunkFindId(self, name);
 }
 
 

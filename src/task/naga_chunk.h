@@ -48,6 +48,7 @@ struct BgIter : public NagaChunkFile {
 STATIC_ASSERT(sizeof(BgIter) == 0x1C, BgIter_size);
 
 extern "C" {
+int chunkFind(BgIter *self, const char *theName);
 void chunkWriterInit(NagaChunkWriter *arg0);
 void chunkWriterDtor(NagaChunkWriter *arg0, int arg1);
 void chunkWriterAdd(NagaChunkWriter *arg0, const int *arg1, const void *arg2, int arg3);

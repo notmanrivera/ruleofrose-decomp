@@ -30,7 +30,6 @@ void gamSetMessageRect(GamMan *, const GamMsgRect *);
 void gamShowMessage(GamMan *, const char *, int, int);
 void gamCloseMessage(GamMan *);
 
-int chunkFind(BgIter *, const char *);
 char *chunkGetData(BgIter *);
 
 void displayMessageTick(DisplayMessage *);
