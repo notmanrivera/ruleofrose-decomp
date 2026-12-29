@@ -918,7 +918,11 @@ static void run(Cpu &c, bool original = false)
                 args[extended->floatIndex] = c.fw[12];
             const uint32_t sp = g_sp;
             g_sp = c.r[29].w[0];        // a check runs the original below its caller's frame
-            ret_i(c, extended->run(args));
+            unsigned result = extended->run(args);
+            if (extended->flags & I3dWideKernel::FloatReturn)
+                c.fw[0] = result;
+            else
+                ret_i(c, result);
             g_sp = sp;
             c.pc = c.r[31].w[0];
             entry = false;
@@ -1294,8 +1298,10 @@ static unsigned check_memory(const I3dWideKernel &kernel, const unsigned *args)
 
 unsigned I3dWideKernel::run(const unsigned *args) const
 {
-    if (i3dInterpreting)
-        return interpret(address, args, 8, floatIndex).r[2].w[0];
+    if (i3dInterpreting) {
+        Cpu c = interpret(address, args, 8, floatIndex);
+        return flags & FloatReturn ? c.fw[0] : c.r[2].w[0];
+    }
     if (!i3dChecking)
         return compute(args);
     return check ? check(*this, args) : verify(args);
@@ -1312,7 +1318,8 @@ unsigned I3dWideKernel::verify(const unsigned *args) const
     Vu saved = g_vu0;
     OutputCopies *const outer = copies;
     copies = &writes;
-    unsigned expected = interpret(address, args, 8, floatIndex).r[2].w[0];
+    Cpu reference = interpret(address, args, 8, floatIndex);
+    unsigned expected = flags & FloatReturn ? reference.fw[0] : reference.r[2].w[0];
     g_vu0 = saved;
     copies->original = false;
     unsigned actual = compute(args);
@@ -1330,6 +1337,12 @@ unsigned I3dWideKernel::verify(const unsigned *args) const
     }
     for (const auto &r : writes.regions) {
         if (r.expected != r.actual) {
+            if (r.expected.size() == sizeof(unsigned)) {
+                unsigned before, after;
+                memcpy(&before, r.expected.data(), sizeof before);
+                memcpy(&after, r.actual.data(), sizeof after);
+                log("  word EE %08X C++ %08X", before, after);
+            }
             log("EE %08X mismatch on %s case %llu", address, randomCheck ? "random" : "game",
                 (unsigned long long)count);
             dumpWords("arguments", args, 8 * sizeof(unsigned));

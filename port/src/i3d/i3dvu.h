@@ -61,7 +61,7 @@ struct I3dWrites {
 // with AnyMemory keeps every place that the original writes, undoes it, and
 // compares them all after ours; now and then it compares the whole RAM too.
 struct I3dWideKernel {
-    enum { Returns = 1, AnyMemory = 2 };    // Returns: the result counts, besides the outputs
+    enum { Returns = 1, AnyMemory = 2, FloatReturn = 4 };
     unsigned int address;
     unsigned int (*compute)(const unsigned int *);
     void (*outputs)(const unsigned int *, I3dWrites &);

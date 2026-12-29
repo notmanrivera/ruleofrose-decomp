@@ -2807,3 +2807,175 @@ static void testStrip(unsigned int test)
     func_0021DD10(packet, &stage, test & 4 ? &view.m_unkE0 : 0, test % 6,
                   test & 1 ? st : 0, test & 2 ? colors : 0, points, test & 8 ? flags : 0);
 }
+
+// Squared distance between two finite segments. The EE evaluates a
+// different quadratic on each edge of the unit square of parameters.
+struct SegmentDistance {
+    float a, b, c, d, e, f;
+    float s, t;
+
+    float corner(bool first)
+    {
+        float twice = first ? vuAdd(vuAdd(b, e), d) : vuAdd(vuAdd(b, d), e);
+        return vuAdd(vuAdd(vuAdd(a, c), f), -vuAdd(twice, twice));
+    }
+
+    float firstEdge(bool end)
+    {
+        s = end ? 1.0f : 0.0f;
+        float projection = end ? vuAdd(b, e) : e;
+        if (projection <= 0.0f) {
+            t = 0.0f;
+            return end ? vuAdd(vuAdd(a, -vuAdd(d, d)), f) : f;
+        }
+        if (projection >= c) {
+            t = 1.0f;
+            return end ? corner(true) : vuAdd(vuAdd(c, -vuAdd(e, e)), f);
+        }
+        t = vuRound((double)projection / c);
+        float term = vuMul(projection, t);
+        return end ? vuAdd(vuAdd(vuAdd(a, -term), -vuAdd(d, d)), f) : vuAdd(f, -term);
+    }
+
+    float secondEdge(bool end)
+    {
+        t = end ? 1.0f : 0.0f;
+        float projection = end ? vuAdd(b, d) : d;
+        if (projection <= 0.0f) {
+            s = 0.0f;
+            return end ? vuAdd(vuAdd(c, -vuAdd(e, e)), f) : f;
+        }
+        if (projection >= a) {
+            s = 1.0f;
+            return end ? corner(false) : vuAdd(vuAdd(a, -vuAdd(d, d)), f);
+        }
+        s = vuRound((double)projection / a);
+        float term = vuMul(projection, s);
+        return end ? vuAdd(vuAdd(vuAdd(c, -term), -vuAdd(e, e)), f) : vuAdd(f, -term);
+    }
+
+    float parallel()
+    {
+        s = t = 0;
+        if (b <= 0.0f) {
+            if (d < 0.0f)
+                return f;
+            if (d <= a) {
+                // The EE division saturates even for the degenerate 0/0 case.
+                s = a == 0.0f ? vuReciprocal(d) : vuRound((double)d / a);
+                return vuAdd(f, -vuMul(d, s));
+            }
+            s = 1;
+            float excess = vuAdd(a, -d);
+            if (excess <= b) {
+                t = 1;
+                return corner(false);
+            }
+            t = vuRound((double)excess / b);
+            float base = vuAdd(vuAdd(a, -vuAdd(d, d)), f);
+            float term = vuAdd(vuMul(c, t), -vuAdd(vuAdd(b, e), vuAdd(b, e)));
+            return vuAdd(base, vuMul(t, term));
+        }
+        if (d >= a) {
+            s = 1;
+            return vuAdd(vuAdd(a, -vuAdd(d, d)), f);
+        }
+        if (d >= 0)
+            return secondEdge(false);
+        if (b <= -d) {
+            t = 1;
+            return vuAdd(vuAdd(c, -vuAdd(e, e)), f);
+        }
+        t = vuRound((double)-d / b);
+        return vuAdd(f, vuMul(t, vuAdd(vuMul(c, t), -vuAdd(e, e))));
+    }
+
+    float solve()
+    {
+        float determinant = fabsf(vuAdd(vuMul(a, c), -vuMul(b, b)));
+        if (determinant < 0.0001f)
+            return parallel();
+        s = vuAdd(vuMul(c, d), vuMul(b, e));
+        t = vuAdd(vuMul(a, e), vuMul(b, d));
+        if (s < 0.0f) {
+            if (t < 0.0f && d >= 0.0f)
+                return secondEdge(false);
+            if (t > determinant && vuAdd(b, d) >= 0.0f)
+                return secondEdge(true);
+            return firstEdge(false);
+        }
+        if (s > determinant) {
+            if (t < 0.0f && d < a)
+                return secondEdge(false);
+            if (t > determinant && vuAdd(b, d) < a)
+                return secondEdge(true);
+            return firstEdge(true);
+        }
+        if (t < 0.0f || t > determinant)
+            return secondEdge(t > determinant);
+        float inverse = vuReciprocal(determinant);
+        s = vuMul(s, inverse);
+        t = vuMul(t, inverse);
+        float u = vuAdd(vuAdd(vuMul(a, s), -vuMul(b, t)), -vuAdd(d, d));
+        float v = vuAdd(vuAdd(vuMul(c, t), -vuMul(b, s)), -vuAdd(e, e));
+        return vuAdd(vuAdd(vuMul(s, u), vuMul(t, v)), f);
+    }
+};
+
+static unsigned int segmentDistance(const unsigned int *args)
+{
+    const float *p = (const float *)i3dAddress(args[0]);
+    const float *u = (const float *)i3dAddress(args[1]);
+    const float *q = (const float *)i3dAddress(args[2]);
+    const float *v = (const float *)i3dAddress(args[3]);
+    I3dVector delta;
+    subtractVector(delta, q, p);
+    SegmentDistance distance = {dotXYZ(u, u), dotXYZ(u, v), dotXYZ(v, v),
+                                dotXYZ(delta, u), -dotXYZ(delta, v), dotXYZ(delta, delta), 0, 0};
+    I3dFloat result;
+    result.value = fabsf(distance.solve());
+    if (args[4])
+        *(float *)i3dAddress(args[4]) = distance.s;
+    if (args[5])
+        *(float *)i3dAddress(args[5]) = distance.t;
+    return result.bits;
+}
+
+static void distanceOutputs(const unsigned int *args, I3dWrites &writes)
+{
+    for (int i = 4; i < 6; ++i)
+        if (args[i])
+            writes.add(i3dAddress(args[i]), sizeof(float));
+}
+
+static void testSegmentDistance(unsigned int test);
+static const I3dWideKernel distance34390(0x00234390, segmentDistance, distanceOutputs, testSegmentDistance,
+                                        -1, I3dWideKernel::Returns | I3dWideKernel::FloatReturn);
+
+float func_00234390(const I3dVector p, const I3dVector u, const I3dVector q, const I3dVector v,
+                    float *s, float *t)
+{
+    unsigned int args[8] = {(unsigned int)p, (unsigned int)u, (unsigned int)q, (unsigned int)v,
+                            (unsigned int)s, (unsigned int)t};
+    I3dFloat result;
+    result.bits = distance34390.run(args);
+    return result.value;
+}
+
+static void testSegmentDistance(unsigned int test)
+{
+    I3dVector p, u, q, v, extent;
+    sweptInputs(test, p, u, extent);
+    collisionInputs(test + 1001, q, v, extent);
+    if (test % 16 == 9)
+        memcpy(v, u, sizeof v);
+    if (test % 16 == 10)
+        for (int i = 0; i < 3; ++i)
+            v[i] = -u[i];
+    if (test % 16 == 11)
+        memset(v, 0, sizeof v);
+    if (test % 16 == 12)
+        memcpy(q, p, sizeof q);
+    float s = 0, t = 0;
+    func_00234390(p, u, q, v, test % 5 ? &s : 0, test % 7 ? &t : 0);
+}
