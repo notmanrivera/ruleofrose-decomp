@@ -755,7 +755,7 @@ extern "C" int frameFuncSelect(TskFrameFunc *self)
     return 0;
 }
 
-extern "C" int frameFuncEndItemUse()
+int TskFrameFunc::execType9()
 {
     gamEndItemUse(&g_gamMan, 1);
     return 1;
