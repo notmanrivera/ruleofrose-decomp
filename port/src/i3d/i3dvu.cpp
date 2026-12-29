@@ -2458,3 +2458,71 @@ static void testWeightedVector(unsigned int test)
     }
     func_00237480(test & 1 ? a : out, a, b, weight);
 }
+
+// Two endpoint values followed by the affine coefficients for each interval.
+struct I3dVectorCurve {
+    I3dVector after, before;
+    unsigned int m_unk20;
+    const I3dVector (*segments)[2];
+    const float *times;
+    unsigned int m_unk2C;
+    unsigned short count;
+};
+
+extern int i3dSearchKeyTimes(const float *, int, float);
+
+static unsigned int evaluateVector(const unsigned int *args)
+{
+    const I3dVectorCurve &curve = *(const I3dVectorCurve *)i3dAddress(args[0]);
+    I3dFloat time;
+    time.bits = args[2];
+    int index = curve.count ? i3dSearchKeyTimes(curve.times, curve.count, vuInput(time.value)) : -1;
+    I3dVector result;
+    if (index < 0)
+        memcpy(result, curve.before, sizeof result);
+    else if (index >= curve.count - 1)
+        memcpy(result, curve.after, sizeof result);
+    else {
+        const I3dVector *line = curve.segments[index];
+        for (int lane = 0; lane < 4; ++lane)
+            result[lane] = vuAdd(vuMul(line[0][lane], time.value), line[1][lane]);
+    }
+    memcpy(i3dAddress(args[1]), result, sizeof result);
+    return 0;
+}
+
+static void curveOutputs(const unsigned int *args, I3dWrites &writes)
+{
+    writes.add(i3dAddress(args[1]), sizeof(I3dVector));
+}
+
+static void testVectorCurve(unsigned int test);
+static const I3dWideKernel curve25148(0x00225148, evaluateVector, curveOutputs, testVectorCurve, 2);
+
+void func_00225148(const I3dVectorCurve *curve, I3dVector out, float time)
+{
+    I3dFloat value;
+    value.value = time;
+    unsigned int args[8] = {(unsigned int)curve, (unsigned int)out, value.bits};
+    curve25148.run(args);
+}
+
+static void testVectorCurve(unsigned int test)
+{
+    I3dVectorCurve curve = {};
+    I3dVector segments[4][2], out;
+    float times[5] = {-1.0f, 0.0f, 0.5f, 2.0f, 4.0f};
+    curve.count = test % 6;
+    curve.times = times;
+    curve.segments = segments;
+    collisionInputs(test, curve.before, curve.after, out);
+    for (int i = 0; i < 4; ++i)
+        collisionInputs(test + i, segments[i][0], segments[i][1], out);
+    I3dFloat time;
+    time.value = (int)(test % 129) / 16.0f - 2.0f;
+    if (test == 10)
+        time.bits = 0x7FC00000u;
+    if (test == 11)
+        time.bits = 0x7F7FFFFFu;
+    func_00225148(&curve, out, time.value);
+}
