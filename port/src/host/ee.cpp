@@ -1051,6 +1051,10 @@ static void checkRandomInputs()
                         bits = (bits & 0x807FFFFF) | ((122 + (bits >> 24) % 11) << 23);
                     if ((bits & 0x7F800000) == 0x7F800000)
                         bits ^= 0x00800000;
+                    if (test == 8)
+                        bits = i & 1 ? 0xFFC00001u : 0x7FC00000u;
+                    if (test == 9)
+                        bits = i & 1 ? 0xFF7FFFFFu : 0x7F7FFFFFu;
                     words[i] = bits;
                 }
             }

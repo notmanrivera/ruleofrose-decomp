@@ -2274,3 +2274,22 @@ int i3dIsInitialized()
     unsigned int args[8] = {};
     return startup21EB28.run(args);
 }
+
+static unsigned int multiplyVector(void *out, const void *first, const void *second)
+{
+    const I3dVector &a = *(const I3dVector *)first;
+    const I3dVector &b = *(const I3dVector *)second;
+    I3dVector result;
+    for (int lane = 0; lane < 4; ++lane)
+        result[lane] = vuMul(a[lane], b[lane]);
+    memcpy(out, result, sizeof result);
+    return 0;
+}
+
+static const I3dKernel multiply37438(0x00237438, I3dKernel::Memory, sizeof(I3dVector),
+                                    sizeof(I3dVector), sizeof(I3dVector), multiplyVector);
+
+void func_00237438(I3dVector out, const I3dVector a, const I3dVector b)
+{
+    multiply37438.run(out, a, b);
+}
