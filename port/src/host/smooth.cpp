@@ -100,6 +100,10 @@ static void parts(const Frame &f, std::vector<Part> &out)
         uint32_t n = std::min(more, p.qwords);
         out[k] = Part{p.at + 4 * n, p.qwords - n};
         more -= n;
+        if (p.picture >= 0) {           // all of it is one, and lies elsewhere
+            out[k] = Part{p.at, 0};
+            continue;
+        }
         while (n < p.qwords) {
             const uint32_t *t = &f.data[p.at + 4 * n++];
             const uint32_t loops = t[0] & 0x7FFF, flg = t[1] >> 26 & 3, regs = t[1] >> 28 ? t[1] >> 28 : 16;

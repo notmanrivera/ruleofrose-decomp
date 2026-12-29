@@ -78,7 +78,7 @@ static void packed(int reg, uint64_t lo, uint64_t hi)
     }
 }
 
-static void gif(int path, const uint8_t *base, uint32_t qwords)
+static void gif(int path, const uint8_t *base, uint32_t qwords, const PictureRef *picture = nullptr)
 {
     GifPath &g = g_path[path];
     uint32_t n = 0;
@@ -120,7 +120,7 @@ static void gif(int path, const uint8_t *base, uint32_t qwords)
             n++;
         } else {
             const uint32_t run = std::min(g.left, qwords - n);
-            gs_image((const uint64_t *)p, run * 2);
+            gs_image((const uint64_t *)p, run * 2, run == qwords ? picture : nullptr);
             n += run;
             g.left -= run;
         }
@@ -130,11 +130,16 @@ static void gif(int path, const uint8_t *base, uint32_t qwords)
 static Stage g_vif_stage(SPENT_T_VU, SPENT_VU), g_pair_stage(SPENT_T_BETWEEN, SPENT_GS), g_gs_stage(SPENT_T_GS, SPENT_GS);
 static Job g_batch;                 // packets for the GS stage, of the VIF stage
 
-static void run_packets(const std::vector<Packet> &packets, const std::vector<uint32_t> &data)
+static void run_packets(const std::vector<Packet> &packets, const std::vector<uint32_t> &data, const std::vector<PictureRef> &pictures)
 {
     for (const Packet &p : packets) {
         if (p.path == 1)
             g_path[1].left = 0;     // XGKICK starts a packet
+        if (p.picture >= 0) {
+            const PictureRef &from = pictures[(size_t)p.picture];
+            gif(p.path, (const uint8_t *)from->words.data(), p.qwords, &from);
+            continue;
+        }
         gif(p.path, (const uint8_t *)(data.data() + p.at), p.qwords);
     }
 }
@@ -142,7 +147,7 @@ static void send_batch()
 {
     if (g_batch.packets.empty())
         return;
-    g_batch.run = [](Job &j) { run_packets(j.packets, j.data); };
+    g_batch.run = [](Job &j) { run_packets(j.packets, j.data, j.pictures); };
     g_gs_stage.post(std::move(g_batch));
     g_batch = g_gs_stage.take();
 }
@@ -267,7 +272,7 @@ static void run_frame(Job &j)
         gs_try();
         {
             const Timed time(T_HALF);
-            run_packets(now.packets, d->mid);
+            run_packets(now.packets, d->mid, now.pictures);
         }
         const Timed time(T_PICTURE);
         GsPicture &p = b.picture[b.last ^= 1];
@@ -281,7 +286,7 @@ static void run_frame(Job &j)
     }
     {
         const Timed time(T_WHOLE);
-        run_packets(now.packets, now.data);
+        run_packets(now.packets, now.data, now.pictures);
     }
 }
 
@@ -294,8 +299,10 @@ static void send_frame()
     const DrawingRef d = g_drawings.take();
     d->now.data.swap(now.data);
     d->now.packets.swap(now.packets);
+    d->now.pictures.swap(now.pictures);
     now.data.clear();
     now.packets.clear();
+    now.pictures.clear();
     memcpy(d->shown, g_smooth.shown, sizeof d->shown);
     Job pair = g_pair_stage.take();
     pair.arg = new DrawingRef(d);
@@ -326,6 +333,7 @@ void gfx_swap(uint64_t dispfb, uint64_t display)
         memcpy(g_smooth.shown, j.data.data(), sizeof g_smooth.shown);
         g_smooth.now.data.clear();
         g_smooth.now.packets.clear();
+        g_smooth.now.pictures.clear();
         Job pair = g_pair_stage.take();
         pair.run = [](Job &) {
             if (!g_pairs.drawn)
@@ -380,6 +388,16 @@ static uint32_t *packet(int path, uint32_t qwords)
     g_batch.packets.push_back(Packet{path, at, qwords});
     g_batch.data.resize(at + 4 * qwords);
     return g_batch.data.data() + at;
+}
+
+// The same for a picture's: it stays where it is.
+static void packet(int path, uint32_t qwords, const PictureRef &picture)
+{
+    std::vector<Packet> &packets = g_smooth.whole ? g_smooth.now.packets : g_batch.packets;
+    std::vector<PictureRef> &pictures = g_smooth.whole ? g_smooth.now.pictures : g_batch.pictures;
+    const uint32_t at = (uint32_t)(g_smooth.whole ? g_smooth.now.data : g_batch.data).size();
+    packets.push_back(Packet{path, at, qwords, g_smooth.whole ? g_smooth.from : 0, (int32_t)pictures.size()});
+    pictures.push_back(picture);
 }
 
 // Until the GS has drawn all that the game sent.
@@ -672,7 +690,7 @@ static void unpack(uint32_t code, const uint8_t *p, const uint8_t *end)
     }
 }
 
-static void vif1(const std::vector<uint32_t> &data, const std::vector<Packet> &refs)
+static void vif1(const std::vector<uint32_t> &data, const std::vector<Packet> &refs, const std::vector<PictureRef> &pictures)
 {
     size_t ref = 0;
     const uint32_t *w = data.data(), *end = w + data.size();
@@ -728,6 +746,10 @@ static void vif1(const std::vector<uint32_t> &data, const std::vector<Packet> &r
             break;
         }
         case 0x50: case 0x51: {
+            if (ref < refs.size() && refs[ref].picture >= 0 && refs[ref].at == (uint32_t)(w - data.data())) {
+                packet(2, refs[ref].qwords, pictures[(size_t)refs[ref].picture]);
+                break;
+            }
             const uint32_t n = std::min(4 * (imm ? imm : 65536), left);
             memcpy(packet(2, n / 4), w, n / 4 * 16);
             w += n;
@@ -764,6 +786,21 @@ static const uint32_t *guest(uint32_t addr)
         return ram >= PS2_RAM ? (const uint32_t *)(uintptr_t)ram : nullptr;
     return (const uint32_t *)(uintptr_t)addr;
 }
+
+// Whether the next `qwords` of a chain on VIF1's channel are the pixels of a transfer
+// and nothing else, as i3dWriteImageTransfer sends them: DIRECT with a tag for an image
+// of that size, and DIRECT again, whose data they are.
+static bool sends_image(const std::vector<uint32_t> &data, uint32_t qwords)
+{
+    enum { SMALL = 32 };                    // below that a copy is as quick
+    const size_t n = data.size();
+    if (qwords < SMALL || qwords > 0x7FFF || n < 8)
+        return false;
+    const uint32_t *w = data.data() + n - 7;
+    return w[0] == 0x50000001 && (w[1] & 0x7FFF) == qwords && (w[2] >> 26 & 3) == 2 && !w[5] && w[6] == (0x50000000 | qwords);
+}
+
+static Pictures g_pictures;                 // of the game's thread
 
 // A source chain on VIF1's channel (1) or the GIF's (2), from its first tag.
 void dma_chain(int channel, uint32_t tag, bool tte)
@@ -814,6 +851,16 @@ void dma_chain(int channel, uint32_t tag, bool tte)
                 log("DMA %d: %u quadwords at %08X are not in memory (tag %u at %08X)", channel, qwc, from, n, tag);
                 break;
             }
+            if (id == 3 && channel == 1 && tte && sends_image(data, qwc)) {
+                bool made;
+                job.packets.push_back(Packet{0, (uint32_t)data.size(), qwc, from, (int32_t)job.pictures.size()});
+                job.pictures.push_back(g_pictures.of(p, qwc, 4 * Stage::limit, made));
+                job.more += made ? 16 * qwc : 0;
+                if (last)
+                    break;
+                tag = next;
+                continue;
+            }
             if (id == 3 || id == 4)
                 job.packets.push_back(Packet{0, (uint32_t)data.size(), qwc, from});
             data.insert(data.end(), p, p + 4 * qwc);
@@ -827,7 +874,7 @@ void dma_chain(int channel, uint32_t tag, bool tte)
             g_smooth.whole = g_smooth.on;
             {
                 const Timed time(T_VIF);
-                vif1(j.data, j.packets);
+                vif1(j.data, j.packets, j.pictures);
             }
             if (g_smooth.whole)
                 send_frame();

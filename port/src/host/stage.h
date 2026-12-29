@@ -4,6 +4,8 @@
 #ifndef ROR_STAGE_H
 #define ROR_STAGE_H
 
+#include "picture.h"
+
 #include <stdint.h>
 
 #include <atomic>
@@ -19,11 +21,14 @@ struct Packet {             // GIF data inside a job's
     int path;
     uint32_t at, qwords;
     uint32_t from = 0;      // the model data it comes from (smooth.cpp)
+    int32_t picture = -1;   // not in the job's data: which of its pictures it is
 };
 struct Job {
     void (*run)(Job &) = nullptr;
     std::vector<uint32_t> data;
     std::vector<Packet> packets;
+    std::vector<PictureRef> pictures;
+    size_t more = 0;            // bytes that it alone keeps, beside its data
     void *arg = nullptr;
 };
 

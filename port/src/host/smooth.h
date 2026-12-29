@@ -11,6 +11,7 @@ namespace ror {
 struct Frame {                      // all that the game sent for a picture
     std::vector<uint32_t> data;
     std::vector<Packet> packets;
+    std::vector<PictureRef> pictures;
     // Of each packet, once `shaped` (smooth.cpp): its shape with its model data
     // and without, and where its first tag is. The next picture asks again.
     struct Part { uint32_t at, qwords; };

@@ -9,7 +9,7 @@ namespace ror {
 bool Stage::inline_jobs;
 size_t Stage::limit = 16 << 20, Stage::spare = ~(size_t)0;
 
-static size_t bytes_of(const Job &job) { return 4 * job.data.size() + 64; }
+static size_t bytes_of(const Job &job) { return 4 * job.data.size() + job.more + 64; }
 
 static size_t held_by(const Job &job) { return 4 * job.data.capacity() + sizeof(Packet) * job.packets.capacity(); }
 
@@ -29,6 +29,8 @@ void Stage::done(Job &&job)
 {
     job.data.clear();
     job.packets.clear();
+    job.pictures.clear();
+    job.more = 0;
     job.arg = nullptr;
     const size_t held = held_by(job);
     if (m_free.size() < 64 && held <= spare && m_held <= spare - held) {

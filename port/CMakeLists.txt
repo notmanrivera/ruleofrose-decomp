@@ -544,6 +544,22 @@ if(VITA)
         FILE ${ROR_GEN}/icon0.png sce_sys/icon0.png)
 endif()
 
+# `cmake --build DIR --target sent && DIR/sent`: the pictures that the game sends by
+# reference, drawn as if each had been copied (tests/sent.cpp).
+if(NOT WIN32 AND NOT VITA AND NOT ROR_MOVED)
+    add_executable(sent EXCLUDE_FROM_ALL tests/sent.cpp src/host/smooth.cpp src/host/vu.cpp src/host/vu1.cpp src/host/gs.cpp src/host/stage.cpp)
+    target_compile_features(sent PRIVATE cxx_std_17)
+    target_include_directories(sent PRIVATE ${ROR_ROOT}/include src src/host)
+    target_compile_definitions(sent PRIVATE TARGET_PC)
+    target_compile_options(sent PRIVATE -Wall -Wextra -Wno-unused-parameter ${ROR_NO_PIE} ${ROR_ARM_OPTIONS}
+        ${ROR_FLOAT_OPTIONS} -O2 -fno-math-errno -fno-trapping-math)
+    target_link_options(sent PRIVATE -no-pie)
+    if(ROR_ARM)
+        target_link_options(sent PRIVATE -Wl,-Ttext-segment=0x08000000)
+    endif()
+    target_link_libraries(sent PRIVATE Threads::Threads m)
+endif()
+
 # `cmake --build DIR --target guest && DIR/guest`: the pointers in the PS2's data,
 # the bridge and the DMA, with that memory where this build has it (ROR_GUEST_AT)
 # and an ELF made up by the test.

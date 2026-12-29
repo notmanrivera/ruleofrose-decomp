@@ -6,6 +6,7 @@
 #include "enhance.h"
 #include "gsgl.h"
 #include "newtex.h"
+#include "picture.h"
 #include "sharptext.h"
 #include "runtime.h"
 #include "spent.h"
@@ -132,6 +133,14 @@ static inline uint32_t at4(uint32_t bp, uint32_t bw, uint32_t x, uint32_t y)
     return (block * 512 + g_col4[y & 15][x & 31]) & (8 * kWords - 1);
 }
 
+// Of a picture of PSMCT32, PSMT8 or PSMT4 (`bits`): which block from its first on has a pixel.
+static inline uint32_t block_of(int bits, uint32_t bw, uint32_t x, uint32_t y)
+{
+    return bits == 32  ? ((y >> 5) * bw + (x >> 6)) * 32 + g_block32[y >> 3 & 3][x >> 3 & 7]
+           : bits == 8 ? ((y >> 6) * (bw >> 1) + (x >> 7)) * 32 + g_block32[y >> 4 & 3][x >> 4 & 7]
+                       : ((y >> 7) * (bw >> 1) + (x >> 7)) * 32 + g_block16[y >> 4 & 7][x >> 5 & 3];
+}
+
 // A pixel as stored: 32, 24, 16, 8 or 4 bits.
 static uint32_t peek(int psm, uint32_t bp, uint32_t bw, uint32_t x, uint32_t y, const uint32_t *mem = g_mem)
 {
@@ -247,6 +256,7 @@ static Range range(uint32_t lo, uint32_t size)
 static bool overlap(Range a, Range b) { return a.lo < b.hi && b.lo < a.hi; }
 // A picture of `h` rows at bp (whole pages: what a row touches in them).
 static Range picture_range(int psm, uint32_t bp, uint32_t bw, uint32_t h);
+static Range exact_range(int psm, uint32_t bp, uint32_t bw, uint32_t w, uint32_t h);
 static void sync();                 // draws all that waits
 static void sync_for_read(Range r);
 static void hw_read(Range r);       // see "the graphics card"
@@ -307,13 +317,29 @@ static Range block_range(int psm, uint32_t bp, uint32_t bw, uint32_t x0, uint32_
     uint32_t lo = ~0u, hi = 0;
     for (uint32_t y = y0 & ~(by - 1); y < y0 + h; y += by)
         for (uint32_t x = x0 & ~(bx - 1); x < x0 + w; x += bx) {
-            const uint32_t block = bits == 32  ? ((y >> 5) * bw + (x >> 6)) * 32 + g_block32[y >> 3 & 3][x >> 3 & 7]
-                                   : bits == 8 ? ((y >> 6) * (bw >> 1) + (x >> 7)) * 32 + g_block32[y >> 4 & 3][x >> 4 & 7]
-                                               : ((y >> 7) * (bw >> 1) + (x >> 7)) * 32 + g_block16[y >> 4 & 7][x >> 5 & 3];
+            const uint32_t block = block_of(bits, bw, x, y);
             lo = std::min(lo, bp + block);
             hi = std::max(hi, bp + block + 1);
         }
     return lo < hi && hi <= 16384 ? Range{lo, hi} : pages;
+}
+
+// The blocks that hold any of it, from the first to the last, without what else is in
+// their pages. Of the formats that come in blocks of one size; of others the pages.
+static uint32_t blocks_to_end(int bits, uint32_t bw, uint32_t w, uint32_t h)     // of PSMCT32, PSMT8 or PSMT4
+{
+    const uint32_t bx = bits == 32 ? 8 : bits == 8 ? 16 : 32, by = bits == 32 ? 8 : 16;
+    uint32_t hi = 0;
+    for (uint32_t y = 0; y < h; y += by)
+        for (uint32_t x = 0; x < w; x += bx)
+            hi = std::max(hi, block_of(bits, bw, x, y) + 1);
+    return hi;
+}
+static Range exact_range(int psm, uint32_t bp, uint32_t bw, uint32_t w, uint32_t h)
+{
+    if ((psm != PSMCT32 && psm != PSMT8 && psm != PSMT4) || w > 2048 || h > 2048 || !w || !h)
+        return picture_range(psm, bp, bw, std::min(2048u, h));
+    return range(bp, blocks_to_end(bits_of(psm), bw, w, h));
 }
 
 static void flush_clut();
@@ -1482,9 +1508,136 @@ template <bool STORE> static void hw_row(uint32_t bp, uint32_t bw, uint32_t y, u
         x += n;
     }
 }
+// ---- pictures that wait
+// The game sends a texture again each time that it needs its place for another, some
+// hundreds in a picture; the card has most of them already, and then nobody reads memory.
+// So one that comes as a Picture and fills whole blocks is not written: its blocks are
+// marked as its own. Who reads memory, or writes a part of a block, calls settle() first,
+// which writes them; who writes whole blocks takes them over (own).
+struct Later {
+    PictureRef from;
+    int bits;                               // 32, 8 or 4
+    uint32_t bp, bw, w, h;
+    uint32_t left, all;                     // blocks still its own; that it has
+    bool is(const Later &o) const { return from == o.from && bits == o.bits && bp == o.bp && bw == o.bw && w == o.w && h == o.h; }
+};
+static std::vector<Later> g_later(1);       // 0: nobody
+static std::vector<uint16_t> g_later_free;
+static uint16_t g_owner[16384];             // of each block of memory, in g_later
+static uint32_t g_owned;                    // blocks that have one
+
+static void own(uint32_t block, uint16_t who)
+{
+    if (g_owner[block] == who)
+        return;
+    if (const uint16_t was = g_owner[block]) {
+        Later &l = g_later[was];
+        g_owned--;
+        if (!--l.left) {
+            l.from.reset();
+            g_later_free.push_back(was);
+        }
+    }
+    g_owner[block] = who;
+    if (who) {
+        g_later[who].left++;
+        g_owned++;
+    }
+}
+static uint16_t later_new(const Later &l)
+{
+    if (g_later_free.empty()) {
+        g_later.push_back(l);
+        return (uint16_t)(g_later.size() - 1);
+    }
+    const uint16_t k = g_later_free.back();
+    g_later_free.pop_back();
+    g_later[k] = l;
+    return k;
+}
+// One block as the picture has it.
+static void later_write(uint32_t block, const Later &l)
+{
+    const uint32_t in = (block - l.bp) & 31, page = (block - l.bp) >> 5, across = l.bits == 32 ? l.bw : l.bw >> 1;
+    const uint32_t px = across ? page % across : 0, py = across ? page / across : 0;
+    const uint8_t *from = (const uint8_t *)l.from->words.data();
+    static uint8_t where32[32], where16[32];        // of each block of a page: its row and column
+    if (!where32[31]) {
+        for (uint32_t k = 0; k < 32; k++) {
+            where32[g_block32[k >> 3][k & 7]] = (uint8_t)k;
+            where16[g_block16[k >> 2][k & 3]] = (uint8_t)k;
+        }
+    }
+    if (l.bits == 32) {
+        const uint32_t x = px * 64 + (where32[in] & 7) * 8, y = py * 32 + (where32[in] >> 3) * 8;
+        for (uint32_t r = 0; r < 8; r++)
+            for (uint32_t c = 0; c < 8; c++)
+                memcpy(&g_mem[block * 64 + g_col32[r][c]], from + 4 * ((y + r) * l.w + x + c), 4);
+    } else if (l.bits == 8) {
+        const uint32_t x = px * 128 + (where32[in] & 7) * 16, y = py * 64 + (where32[in] >> 3) * 16;
+        uint8_t *const to = (uint8_t *)g_mem + block * 256;
+        for (uint32_t r = 0; r < 16; r++)
+            for (uint32_t c = 0; c < 16; c++)
+                to[g_col8[r][c]] = from[(y + r) * l.w + x + c];
+    } else {
+        const uint32_t x = px * 128 + (where16[in] & 3) * 32, y = py * 128 + (where16[in] >> 2) * 16;
+        uint8_t *const to = (uint8_t *)g_mem + block * 256;
+        for (uint32_t r = 0; r < 16; r++)
+            for (uint32_t c = 0; c < 32; c += 2) {
+                const uint8_t v = from[((y + r) * l.w + x + c) >> 1];
+                const uint32_t a = g_col4[r][c], b = g_col4[r][c + 1];
+                to[a >> 1] = (uint8_t)(a & 1 ? (to[a >> 1] & 0x0F) | v << 4 : (to[a >> 1] & 0xF0) | (v & 15));
+                to[b >> 1] = (uint8_t)(b & 1 ? (to[b >> 1] & 0x0F) | (v & 0xF0) : (to[b >> 1] & 0xF0) | v >> 4);
+            }
+    }
+}
+
+static struct {
+    struct Old { Range r; std::vector<uint32_t> words; };
+    bool on = false;
+    std::vector<Old> old;
+    decltype(g) registers;
+    uint16_t clut[512];
+    decltype(g_clut_load) load;
+    std::vector<Later> later;
+    std::vector<uint16_t> later_free;
+    uint16_t owner[16384];
+    uint32_t owned;
+} g_try;
+// Before memory in `r` changes while a picture is only tried.
+static void try_save(Range r)
+{
+    if (!g_try.on)
+        return;
+    bool known = false;
+    for (const auto &o : g_try.old)
+        known |= o.r.lo <= r.lo && o.r.hi >= r.hi;
+    if (!known)
+        g_try.old.push_back({r, std::vector<uint32_t>(g_mem + r.lo * 64, g_mem + std::min(r.hi, 16384u) * 64)});
+}
+
+// What waits in `r` goes into memory. `stays`: it goes on as if it had not, for who only
+// reads: what is there is what it would write.
+static void settle(Range r, bool stays = false)
+{
+    if (!g_owned)
+        return;
+    bool saved = false;
+    for (uint32_t b = r.lo; b < r.hi && b < 16384; b++)
+        if (const uint16_t who = g_owner[b]) {
+            if (!saved)
+                try_save(r);
+            saved = true;
+            later_write(b, g_later[who]);
+            if (!stays)
+                own(b, 0);
+        }
+}
+
 // A target's picture back in GS memory, but where memory is newer.
 static void hw_store(Hw &t)
 {
+    settle(t.r);
     hw_flush();
     const Spend time(SPENT_COPIES);
     t.dirty = false;
@@ -1516,6 +1669,7 @@ static void hw_store(Hw &t)
 }
 static void hw_load(Hw &t)
 {
+    settle(t.r);
     hw_flush();
     const Spend time(SPENT_COPIES);
     t.stale = false;
@@ -1538,8 +1692,8 @@ static void hw_load(Hw &t)
     }
     gl_load(t.image, part.x1 - part.x0, part.y1 - part.y0, pixels.data(), part.x0, part.y0);
 }
-// Before anything else reads, or writes, `r` in memory.
-static void hw_read(Range r)
+// Before anything else reads, or writes, `r` in memory: what the card has of it goes there.
+static void hw_read_targets(Range r)
 {
     for (Hw &t : g_hw)
         if (t.dirty && overlap(t.r, r)) {
@@ -1547,32 +1701,130 @@ static void hw_read(Range r)
             g_state_changed = true;
         }
 }
-static struct {
-    struct Old { Range r; std::vector<uint32_t> words; };
-    bool on = false;
-    std::vector<Old> old;
-    decltype(g) registers;
-    uint16_t clut[512];
-    decltype(g_clut_load) load;
-} g_try;
-
-static void hw_write(Range r)
+static void hw_read(Range r)
 {
-    hw_read(r);
-    if (g_try.on) {
-        bool known = false;
-        for (const auto &o : g_try.old)
-            known |= o.r.lo <= r.lo && o.r.hi >= r.hi;
-        if (!known)
-            g_try.old.push_back({r, std::vector<uint32_t>(g_mem + r.lo * 64, g_mem + std::min(r.hi, 16384u) * 64)});
-    }
+    hw_read_targets(r);
+    settle(r);
+}
+// Memory in `r` is no longer what the card has.
+static void hw_stale(Range r)
+{
+    g_state_changed = true;                 // the next draw may have its texture there
     for (Hw &t : g_hw)
         if (overlap(t.r, r)) {
             hw_flush();
             t.stale = true;
-            g_state_changed = true;
         }
+}
+// `touched`: the blocks of `r` that are written, where they are not all.
+static void hw_write(Range r, Range touched)
+{
+    hw_read_targets(r);
+    settle(touched);
+    try_save(r);
+    hw_stale(r);
     hw_changed(r);
+}
+static void hw_write(Range r) { hw_write(r, r); }
+
+// The transfer that the registers describe, all of it a Picture. False: to be written now.
+static bool later_put(const PictureRef &from)
+{
+    const int psm = field(g.bitbltbuf, 56, 6), bits = bits_of(psm);
+    const uint32_t bp = field(g.bitbltbuf, 32, 14), bw = field(g.bitbltbuf, 48, 6), w = field(g.trxreg, 0, 12), h = field(g.trxreg, 32, 12);
+    if ((psm != PSMCT32 && psm != PSMT8 && psm != PSMT4) || field(g.trxpos, 32, 11) || field(g.trxpos, 48, 11))
+        return false;
+    const uint32_t bx = bits == 32 ? 8 : bits == 8 ? 16 : 32, by = bits == 32 ? 8 : 16;
+    const uint32_t across = bits == 32 ? bw * 64 : (bw >> 1) * 128, down = bits == 32 ? 32 : bits == 8 ? 64 : 128;
+    // Rows of pages that lie on each other: only the first is one.
+    const bool apart = w <= across || (!across && w <= (bits == 32 ? 64u : 128u) && h <= down);
+    if (!w || !h || w % bx || h % by || w > 2048 || h > 2048 || !apart || from->words.size() * 32 < (size_t)w * h * (size_t)bits)
+        return false;
+    const Range r = {bp, bp + blocks_to_end(bits, bw, w, h)};
+    if (r.hi > 16384)
+        return false;                       // past the end of memory
+    flush_clut(r);
+    hw_read_targets(r);
+    hw_stale(r);
+    const uint16_t who = later_new(Later{from, bits, bp, bw, w, h, 0, (w / bx) * (h / by)});
+    g_hw_time++;
+    for (uint32_t y = 0; y < h; y += by)
+        for (uint32_t x = 0; x < w; x += bx) {
+            const uint32_t b = bp + block_of(bits, bw, x, y);
+            own(b, who);
+            g_hw_stamp[b] = g_hw_time;
+        }
+    return true;
+}
+// The one that is all of a texture; null: memory has it, or it is of several.
+static const Later *later_texture(const Texture &t)
+{
+    const uint16_t who = g_owner[t.bp[0]];
+    if (!who || (t.psm != PSMCT32 && t.psm != PSMT8 && t.psm != PSMT4))
+        return nullptr;
+    const Later &l = g_later[who];
+    const uint32_t w = 1u << t.tw, h = 1u << t.th;
+    if (l.bits != bits_of(t.psm) || l.bp != t.bp[0] || l.bw != t.bw[0] || l.w < w || l.h < h)
+        return nullptr;
+    if (l.left != l.all) {
+        const uint32_t bx = l.bits == 32 ? 8 : l.bits == 8 ? 16 : 32, by = l.bits == 32 ? 8 : 16;
+        for (uint32_t y = 0; y < h; y += by)
+            for (uint32_t x = 0; x < w; x += bx)
+                if (g_owner[l.bp + block_of(l.bits, l.bw, x, y)] != who)
+                    return nullptr;
+    }
+    return &l;
+}
+
+// A copy inside memory of whole blocks, as the game moves its textures together
+// (i3dPackVramCopy), a page at a time. What waits goes on waiting at its new place.
+static bool move_blocks()
+{
+    const uint32_t from = field(g.bitbltbuf, 0, 14), fw = field(g.bitbltbuf, 16, 6), to = field(g.bitbltbuf, 32, 14), tw = field(g.bitbltbuf, 48, 6);
+    const uint32_t w = field(g.trxreg, 0, 12), h = field(g.trxreg, 32, 12);
+    if (field(g.bitbltbuf, 24, 6) != PSMCT32 || field(g.bitbltbuf, 56, 6) != PSMCT32 || (g.trxpos & 0x07FF07FF07FF07FFull) || !w || !h || w % 8 || h % 8
+        || w > fw * 64 || w > tw * 64 || h > 2048)
+        return false;
+    const Range a = {from, from + blocks_to_end(32, fw, w, h)}, b = {to, to + blocks_to_end(32, tw, w, h)};
+    if (a.hi > 16384 || b.hi > 16384 || overlap(a, b))
+        return false;
+    flush_clut(b);
+    if (g_hw_scale) {
+        hw_read_targets(a);
+        hw_read_targets(b);
+        hw_stale(b);
+    } else {
+        sync_for_read(a);
+        sync_for_write(b);
+    }
+    try_save(b);
+    g_hw_time++;
+    uint16_t last = 0, there = 0;           // whose the block before was, and what it is called where it goes
+    for (uint32_t y = 0; y < h; y += 8)
+        for (uint32_t x = 0; x < w; x += 8) {
+            const uint32_t p = from + block_of(32, fw, x, y), q = to + block_of(32, tw, x, y), far = q - p;
+            const uint16_t who = g_owner[p];
+            if (who && (who != last || !g_later[there].left || g_later[there].bp != g_later[who].bp + far)) {
+                Later l = g_later[who];
+                l.bp += far;
+                there = 0;
+                for (size_t k = 1; k < g_later.size() && !there; k++) {
+                    const Later &o = g_later[k];
+                    if (o.left && o.is(l))
+                        there = (uint16_t)k;
+                }
+                if (!there) {
+                    l.left = 0;
+                    there = later_new(l);
+                }
+                last = who;
+            }
+            own(q, who ? there : 0);
+            if (!who)
+                memcpy(g_mem + q * 64, g_mem + p * 64, 256);
+            g_hw_stamp[q] = g_hw_time;
+        }
+    return true;
 }
 
 // Before a whole PSMCT32 picture goes into memory at `bp`, `at` of it. A target
@@ -1583,7 +1835,7 @@ static bool hw_joined(Part a, Part b, Part &both)      // are the two a rectangl
     return !a.x1 || (a.y0 == b.y0 && a.y1 == b.y1 && b.x0 <= a.x1 && a.x0 <= b.x1) || (a.x0 == b.x0 && a.x1 == b.x1 && b.y0 <= a.y1 && a.y0 <= b.y1)
         || (both.x0 == a.x0 && both.y0 == a.y0 && both.x1 == a.x1 && both.y1 == a.y1);
 }
-static void hw_write_picture(Range r, uint32_t bp, uint32_t bw, Part at)
+static void hw_write_picture(Range r, uint32_t bp, uint32_t bw, Part at, Range touched)
 {
     for (Hw &t : g_hw) {
         if (!t.dirty || (t.stale && !t.newer.x1) || t.depth || t.bw != bw || !bw || !overlap(t.r, r) || bp < t.bp || (bp - t.bp) % (bw * 32) || g_try.on)
@@ -1602,7 +1854,7 @@ static void hw_write_picture(Range r, uint32_t bp, uint32_t bw, Part at)
         t.kept = true;
         g_state_changed = true;
     }
-    hw_write(r);
+    hw_write(r, touched);
     for (Hw &t : g_hw)
         if (t.kept) {
             t.kept = false;
@@ -1614,12 +1866,17 @@ void gs_try(bool on)
 {
     g_try.on = on;
     g_try.old.clear();
+    g_try.later.clear();
     if (!on)
         return;
     sync();
     g_try.registers = g;
     memcpy(g_try.clut, g_clut, sizeof g_clut);
     g_try.load = g_clut_load;
+    g_try.later = g_later;
+    g_try.later_free = g_later_free;
+    memcpy(g_try.owner, g_owner, sizeof g_owner);
+    g_try.owned = g_owned;
 }
 void gs_untry()
 {
@@ -1627,12 +1884,24 @@ void gs_untry()
         return;
     sync();
     g_try.on = false;
+    // What waits now was sent since: it need not go into memory at all.
+    g_hw_time++;
+    for (uint32_t b = 0; b < 16384; b++)
+        if (g_owner[b] != g_try.owner[b] || (g_owner[b] && !g_later[g_owner[b]].is(g_try.later[g_owner[b]])))
+            g_hw_stamp[b] = g_hw_time;
+    memset(g_owner, 0, sizeof g_owner);
+    g_owned = 0;
     for (size_t k = g_try.old.size(); k-- > 0;) {
         const auto &o = g_try.old[k];
         hw_write(o.r);
         memcpy(g_mem + o.r.lo * 64, o.words.data(), o.words.size() * 4);
     }
     g_try.old.clear();
+    g_later.swap(g_try.later);
+    g_later_free.swap(g_try.later_free);
+    memcpy(g_owner, g_try.owner, sizeof g_owner);
+    g_owned = g_try.owned;
+    g_try.later.clear();
     g = g_try.registers;
     memcpy(g_clut, g_try.clut, sizeof g_clut);
     g_clut_load = g_try.load;
@@ -1764,11 +2033,15 @@ static const HwTexture &hw_texture(Texture &t)
 {
     const int w = 1 << t.tw, h = 1 << t.th;
     const bool indexed = (t.psm & 7) >= 3;
-    const Range r = block_range(t.psm, t.bp[0], t.bw[0], 0, 0, (uint32_t)w, (uint32_t)h);
-    hw_read(r);
-    uint64_t key = hw_content(r);
+    const Range r = exact_range(t.psm, t.bp[0], t.bw[0], (uint32_t)w, (uint32_t)h);
+    hw_read_targets(r);
+    const Later *const waits = later_texture(t);
+    if (!waits)
+        settle(r);
+    uint64_t key = waits ? hash(0x4C61746572ull, waits->from->sum.v, 16) : hw_content(r);
     // Not where it is: the game loads the same one in another place each time.
-    const uint32_t what[] = {(uint32_t)t.psm | (uint32_t)t.tw << 8 | (uint32_t)t.th << 16, t.bw[0], t.ta0 | t.ta1 << 8 | (uint32_t)t.aem << 16, t.bp[0] - r.lo};
+    const uint32_t what[] = {(uint32_t)t.psm | (uint32_t)t.tw << 8 | (uint32_t)t.th << 16, waits ? waits->w : t.bw[0], t.ta0 | t.ta1 << 8 | (uint32_t)t.aem << 16,
+                             waits ? 0 : t.bp[0] - r.lo};
     key = hash(key, what, sizeof what);
     if (indexed) {
         expand_palette(t, g_hw_palette);
@@ -1788,6 +2061,8 @@ static const HwTexture &hw_texture(Texture &t)
             hw_restored(x, w, h);
         return x;
     }
+    if (waits)
+        settle(r, true);
     if (indexed && !(letters[0] != 0.0f && g_hw_scale > 1) && !new_wanted()) {
         // Nobody needs the colours of each texel here.
         static std::vector<uint8_t> indices;
@@ -2099,6 +2374,7 @@ static bool hw_picture(GsPicture &out, int psm, uint32_t bp, uint32_t bw, uint32
 static void hw_lost()
 {
     gl_lost();
+    settle(Range{0, 16384});
     if (g_hw_scale)
         hw_forget();
     g_hw_scale = 0;
@@ -2448,20 +2724,28 @@ template <int PSM> static void put_rows(const uint8_t *data, uint32_t n)    // n
     }
 }
 
-void gs_image(const uint64_t *data, uint32_t count)
+void gs_image(const uint64_t *data, uint32_t count, const PictureRef *whole)
 {
     if (!g.transfer)
         return;
+    if (whole && g_hw_scale && !g.tx && !g.ty && !g.pending_bits) {
+        const Spend time(SPENT_IMAGES);
+        if (later_put(*whole)) {
+            g.ty = field(g.trxreg, 32, 12);
+            return;
+        }
+    }
     if (!g.tx && !g.ty && !g.pending_bits) {
         const Range to = block_range(field(g.bitbltbuf, 56, 6), field(g.bitbltbuf, 32, 14), field(g.bitbltbuf, 48, 6),
                                      field(g.trxpos, 32, 11), field(g.trxpos, 48, 11), field(g.trxreg, 0, 12), field(g.trxreg, 32, 12));
         flush_clut(to);
         sync_for_write(to);
         const uint32_t x = field(g.trxpos, 32, 11), y = field(g.trxpos, 48, 11), w = field(g.trxreg, 0, 12), h = field(g.trxreg, 32, 12);
+        const Range touched = x || y ? to : exact_range(field(g.bitbltbuf, 56, 6), field(g.bitbltbuf, 32, 14), field(g.bitbltbuf, 48, 6), w, h);
         if (g_hw_scale && field(g.bitbltbuf, 56, 6) == PSMCT32 && w && h && (uint64_t)count * 2 >= (uint64_t)w * h)
-            hw_write_picture(to, field(g.bitbltbuf, 32, 14), field(g.bitbltbuf, 48, 6), Part{(int)x, (int)y, (int)(x + w), (int)(y + h)});
+            hw_write_picture(to, field(g.bitbltbuf, 32, 14), field(g.bitbltbuf, 48, 6), Part{(int)x, (int)y, (int)(x + w), (int)(y + h)}, touched);
         else
-            hw_write(to);
+            hw_write(to, touched);
     }
     const Spend time(SPENT_IMAGES);
     const int bits = bits_of(field(g.bitbltbuf, 56, 6));
@@ -2492,6 +2776,8 @@ void gs_image(const uint64_t *data, uint32_t count)
 
 static void local_copy()
 {
+    if (move_blocks())
+        return;
     flush_clut();
     sync();
     const uint32_t w = field(g.trxreg, 0, 12), h = field(g.trxreg, 32, 12), dir = field(g.trxpos, 59, 2);

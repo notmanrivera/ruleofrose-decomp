@@ -8,13 +8,19 @@
 #include <stdint.h>
 #include <stdio.h>
 
+#include <memory>
 #include <vector>
 
 namespace ror {
 
+struct SentPicture;                                     // picture.h
+typedef std::shared_ptr<const SentPicture> PictureRef;
+
 void gs_reset();
 void gs_write(int reg, uint64_t value);                 // a register, as A+D
-void gs_image(const uint64_t *data, uint32_t count);    // HWREG, count 64-bit words
+// HWREG, count 64-bit words. `whole`: they are all of that picture, which need not be
+// put in memory before somebody wants it there.
+void gs_image(const uint64_t *data, uint32_t count, const PictureRef *whole = nullptr);
 void gs_set_q(float q);                                 // Q for the next packed RGBAQ
 float gs_q();
 // Local to host transfer: what the registers describe, tightly packed.
