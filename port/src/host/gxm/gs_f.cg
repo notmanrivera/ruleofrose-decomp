@@ -8,7 +8,7 @@
 //         the chip to blend with; 2 blended here, with a copy of the picture
 uniform sampler2D uTexture;
 uniform sampler2D uPicture;
-uniform float4 uSize;           // -, -; texels to the chip's 0..1
+uniform float4 uSize;           // to s and t before they are cut to texels; texels to the chip's 0..1
 uniform float4 uPeriod;         // of a repeated texture: 1 / it, and it; 0: none
 uniform float4 uLimits;         // the first and the last texel
 uniform float4 uAdd;            // to the texel; to the product with uOwn; -
@@ -66,14 +66,14 @@ float4 main(float4 vColor : TEXCOORD0, float4 vStq : TEXCOORD1, float2 vPlace : 
     float4 t = floor(tex2D(uTexture, uv * uSize.zw) * 255.0 + 0.5);
     t.a = t.a * uKeep.x + uKeep.y;
 #elif TEX == 2
-    float4 t = texel(floor(uv));
+    float4 t = texel(floor(uv + uSize.xy));
 #else
 #if TEX == 4
     float linear = uLod.x + log2(1.0 / abs(vStq.z)) * uLod.y > 0.0 ? uLod.z : uLod.w;
 #else
     float linear = 1.0;
 #endif
-    uv = uv - 0.5 * linear;
+    uv = uv + uSize.xy - 0.5 * linear;
     float2 at = floor(uv), f = floor((uv - at) * 16.0) * linear;
     float4 top = texel(at) * (16.0 - f.x) + texel(at + float2(1.0, 0.0)) * f.x;
     float4 low = texel(at + float2(0.0, 1.0)) * (16.0 - f.x) + texel(at + 1.0) * f.x;

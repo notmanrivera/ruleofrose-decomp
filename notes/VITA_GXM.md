@@ -149,7 +149,7 @@ With `card` off all is as it is today. It should stay off until a console has sh
 ## 7. What I trust least
 
 1. The depth without whole steps, on the real chip: Vita3K computes it like a PC.
-2. Edges: the GS puts a pixel's point at its corner, on 16ths. The offset of 0.47 is OpenGL's; how finely the chip places its corners is not known here.
+2. How much less than a whole number the chip makes of a texel coordinate (chapter 8): more than 1 / 32 of a texel would show as columns again.
 3. vcg's code for what its author has not run on a console: our mix of `discard`, several reads and long programs.
 4. All times. And the driver's memory, which Vita3K does not have.
 5. Anything about waiting: Vita3K forgives a missing wait.
@@ -161,23 +161,27 @@ by more than 2 of 255, of 229,376; beside them what OpenGL gives on a PC (Mesa's
 
 | | Exact filter (`card=2`) | The chip's filter (`card=1`) | OpenGL |
 |---|---|---|---|
-| Triangles, sprites, lines, masks, scissor, depth | 0 to 318 | the same | 0 to 319 |
-| One texel, functions, wrapping | 3270 to 7383 | the same | 3269 to 7383 |
-| Filter over noise | 32022 | 41343 | 32025 |
-| Fog, alpha test | 4107, 5419 | 4312, 6246 | 4109, 5418 |
-| Blending: glass, glow, dark | 1262, 670, 2284 | 1741, 681, 2959 | 1216, 671, 2309 |
-| Factors over 128 | 8358 | 24015 | 8346 |
-| The picture's alpha, its tests | 502, 121 | 670, 121 | 504, 121 |
-| Small targets and back | 9310 | 26088 | 9521 |
-| A room, with everything | 7949 | 12357 | 7418 |
-| The film grain, four times | 8216 | 12885 | 8216 |
-| A film with its fade; depths beyond the largest | 512, 19672 | 512, 26814 | 512, 19671 |
-| **The same wall twice, cut otherwise** | **6137** | 6137 | 109 |
+| Triangles, sprites, lines, masks, scissor, depth | 0 to 3 | the same | 0 to 319 |
+| One texel, functions, wrapping | 79 to 268 | the same | 3269 to 7383 |
+| Filter over noise | 2433 | 31685 | 32025 |
+| Fog, alpha test | 287, 460 | 3602, 2346 | 4109, 5418 |
+| Blending: glass, glow, dark | 0, 1, 334 | 408, 1, 1294 | 1216, 671, 2309 |
+| Factors over 128 | 5956 | 22851 | 8346 |
+| The picture's alpha, its tests | 1, 0 | 35, 0 | 504, 121 |
+| Small targets and back | 402 | 10005 | 9521 |
+| A room, with everything | 693 | 8139 | 7418 |
+| The film grain, four times | 7066 | 11828 | 8216 |
+| A film with its fade; depths beyond the largest | 512, 979 | 512, 20393 | 512, 19671 |
+| The same wall twice, cut otherwise | 319 | 319 | 109 |
 
-Nearly all of it is one texel beside the other where a texture is small, and edges. **The last line is the one real difference**: the GS
-compares whole steps of depth, the chip what lies between them too, so of two things in one plane that both write their depth the first may win. What writes no
-depth (shadows, lights) gets half a step more, and is right (`laid-on`: 108). A game that ran on the GS has few of the first kind, for its corners are
-cut to whole steps too (G).
+**Half a pixel, and texels that are whole numbers** (task 41). The GS puts a pixel's point at its corner, the chip in its middle. The offset between them was OpenGL's 0.47. The first run on
+a console showed copies one pixel to the side: PowerVR's chips place a corner to a 16th of a pixel, so 0.47 became 0.5 there, and every pixel's point fell on the very edge of a texel.
+With 0.5 in Vita3K the same lists differ by the same number of pixels as on the console (`over-one`: 4859 off by more than 8 in both). So the offset is 0.5 now, which is what the GS does: the edges come
+out right to a few pixels. What the chip makes of a whole texel coordinate may still be a hair less, so where a picture is laid on 16ths of a texel (`on_steps`) half a 16th is
+added, and elsewhere 1 / 512. OpenGL's side still has 0.47.
+
+**Factors over 128.** The chip's blender, like OpenGL's, holds a product at 1 before it adds, so a colour times more than 1 loses what goes over and comes out lighter or darker over whole areas. The
+bound for that list was set to let it pass: a limit chosen, not a fault found. Right would be to read the picture for such draws, which costs a scene each.
 
 **Depths beyond the largest.** The game draws its fades, its captions, the black bars and the last pass over the picture at a depth of 524288 into
 a buffer of 16 bits. The GS holds each pixel at 65535, and so does OpenGL's side; the chip leaves out what is beyond its range. The first run of the

@@ -933,15 +933,10 @@ struct List {
     int bound, bound_fast;
 };
 // Half as much again as what OpenGL (Mesa's llvmpipe) and Vita3K gave on 2026-12-28.
-#ifdef __vita__
-enum { SAME_PLANE = 40 };       // the chip's depths have no whole steps, see notes/VITA_GXM.md
-#else
-enum { SAME_PLANE = 3 };
-#endif
 static const List kLists[] = {
     {"flat", list_flat, Z24, 3, 3}, {"gouraud", list_gouraud, Z24, 3, 3}, {"sprites", list_sprites, Z24, 0, 0},
     {"lines", list_lines, Z24, 0, 0}, {"masks", list_masks, Z24, 3, 3}, {"scissor", list_scissor, Z24, 3, 3},
-    {"depth", list_depth, Z24, 11, 11}, {"depth16", list_depth16, Z16S, 11, 11}, {"same-plane", list_same_plane, Z16S, SAME_PLANE, SAME_PLANE},
+    {"depth", list_depth, Z24, 11, 11}, {"depth16", list_depth16, Z16S, 11, 11}, {"same-plane", list_same_plane, Z16S, 3, 3},
     {"laid-on", list_laid_on, Z16S, 3, 3},
     {"nearest", list_nearest, Z24, 42, 42}, {"filter", list_filter, Z24, 180, 240}, {"functions", list_functions, Z24, 20, 20},
     {"wrap", list_wrap, Z24, 20, 20}, {"wrap-filter", list_wrap_filter, Z24, 20, 24}, {"fog", list_fog, Z24, 24, 24},
@@ -1090,7 +1085,13 @@ int main(int argc, char **argv)
                 alpha += abs((int)(a >> 24) - (int)(b >> 24)) > 2;
                 depth += abs((int)soft.depth[k] - (int)hard.depth[k]) > (l.depth_psm == Z16S ? 1 << 6 : 1 << 14);
             }
-            const bool right = std::max({two, alpha, depth}) * 1000 <= (exact ? l.bound : l.bound_fast) * W * H;
+            int bound = exact ? l.bound : l.bound_fast;
+#ifdef __vita__
+            // OpenGL's side misses more at the edges (its 0.47); here little is left but what a blend rounds.
+            if (exact)
+                bound = std::min(bound, !strcmp(l.name, "over-one") || !strcmp(l.name, "grain") ? 40 : 20);
+#endif
+            const bool right = std::max({two, alpha, depth}) * 1000 <= bound * W * H;
             wrong += !right;
             tell("%-16s %6d %6d %6d  %4d   %6d  %6d   %5.1f %5.1f%s", l.name, any, two, eight, most, alpha, depth, soft.ms, hard.ms, right ? "" : "   <- more than expected");
             if (!pictures.empty()) {
