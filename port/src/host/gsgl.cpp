@@ -35,7 +35,7 @@ namespace {
     X(GENFRAMEBUFFERS, GenFramebuffers) X(DELETEFRAMEBUFFERS, DeleteFramebuffers) X(BINDFRAMEBUFFER, BindFramebuffer) \
     X(FRAMEBUFFERTEXTURE2D, FramebufferTexture2D) X(BLITFRAMEBUFFER, BlitFramebuffer) \
     X(FENCESYNC, FenceSync) X(WAITSYNC, WaitSync) X(DELETESYNC, DeleteSync) \
-    X(BLENDFUNCSEPARATE, BlendFuncSeparate) X(BLENDEQUATIONSEPARATE, BlendEquationSeparate)
+    X(BLENDFUNCSEPARATE, BlendFuncSeparate) X(BLENDEQUATIONSEPARATE, BlendEquationSeparate) X(UNIFORM4F, Uniform4f)
 
 struct {
 #define X(name) decltype(&::gl##name) name;
@@ -54,12 +54,33 @@ struct Image {
     GLuint texture = 0, frame = 0;      // frame: a target's own framebuffer
     int w = 0, h = 0;                   // in GS pixels for a target
     bool depth = false, target = false;
+    int wms = -1, wmt = -1;             // what a restored one was last told
 };
 std::vector<Image> g_images;
 int g_scale = 1;
-GLuint g_program, g_array, g_buffer, g_pass;    // g_pass: a colour and a depth together
+GLuint g_program, g_array, g_buffer;
 GLuint g_copy;                                  // of the target, for what reads it
 int g_copy_w, g_copy_h;
+
+// Colours and depths that were drawn on together, by their textures: put together once, and
+// not for each draw, for the driver looks through all of it again.
+struct Pair { GLuint colour, depth, frame; };
+std::vector<Pair> g_pairs;
+
+// What gl_draw set last: to set the same again costs the driver as much as something else.
+// Whoever else changes any of it forgets all. The uniforms are the program's own, and only
+// gl_draw writes them.
+struct Set {
+    GLuint frame = ~0u, texture = ~0u;
+    int view[2] = {-1, -1}, scissor[4] = {-1, -1, -1, -1}, depth = -1, blend = -1, mask = -1, zmask = -1;
+    bool on = false;                    // the program, the corners' layout, the scissor test, texture unit 0
+} g_set;
+struct Uniforms {
+    GLint tex[4], size[4], region[4], filter[4], alpha[4], fog[4], test[4], blend[4], mode[4], times;
+    float lod[2], zmax, view[4];
+} g_uniforms;
+bool g_uniforms_known;
+void forget() { g_set = Set(); }
 
 const char kVertex[] = R"(#version 330 core
 in vec3 position; in vec3 stq; in vec4 color; in float fog;
@@ -441,6 +462,7 @@ bool make_program()
 
 GLuint new_texture(int w, int h, bool depth, const void *pixels)
 {
+    forget();
     GLuint t = 0;
     gl.GenTextures(1, &t);
     gl.ActiveTexture(GL_TEXTURE0);
@@ -454,6 +476,7 @@ GLuint new_texture(int w, int h, bool depth, const void *pixels)
 }
 GLuint new_frame(GLuint texture, bool depth)
 {
+    forget();
     GLuint f = 0;
     gl.GenFramebuffers(1, &f);
     gl.BindFramebuffer(GL_FRAMEBUFFER, f);
@@ -472,16 +495,41 @@ int keep(const Image &i)
     g_images.push_back(i);
     return (int)g_images.size() - 1;
 }
+GLuint pair_of(GLuint colour, GLuint depth)
+{
+    for (const Pair &p : g_pairs)
+        if (p.colour == colour && p.depth == depth)
+            return p.frame;
+    const GLuint f = new_frame(colour, false);
+    gl.FramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, depth, 0);
+    g_pairs.push_back(Pair{colour, depth, f});
+    return f;
+}
+// With the pairs that it is in: another texture may get its name.
+void drop_texture(GLuint t)
+{
+    forget();
+    for (size_t k = 0; k < g_pairs.size();)
+        if (g_pairs[k].colour == t || g_pairs[k].depth == t) {
+            gl.DeleteFramebuffers(1, &g_pairs[k].frame);
+            g_pairs[k] = g_pairs.back();
+            g_pairs.pop_back();
+        } else {
+            k++;
+        }
+    gl.DeleteTextures(1, &t);
+}
 void drop(Image &i)
 {
     if (i.texture)
-        gl.DeleteTextures(1, &i.texture);
+        drop_texture(i.texture);
     if (i.frame)
         gl.DeleteFramebuffers(1, &i.frame);
     i = Image();
 }
 void clear_cut()
 {
+    forget();
     gl.BindFramebuffer(GL_FRAMEBUFFER, g_cut.frame);
     gl.Disable(GL_SCISSOR_TEST);
     gl.ColorMask(1, 1, 1, 1);
@@ -582,7 +630,6 @@ bool gl_start()
         log("OpenGL lacks something: the original resolution stays");
         return false;
     }
-    gl.GenFramebuffers(1, &g_pass);
     gl.PixelStorei(GL_PACK_ALIGNMENT, 1);
     gl.PixelStorei(GL_UNPACK_ALIGNMENT, 1);
     log("drawing with OpenGL: %s%s", (const char *)gl.GetString(GL_RENDERER), g_shared ? ", shared with the window" : "");
@@ -609,7 +656,7 @@ void gl_scale(int n)
         drop(i);
     g_images.clear();
     if (g_copy)
-        gl.DeleteTextures(1, &g_copy);
+        drop_texture(g_copy);
     g_copy = 0;
     g_copy_w = g_copy_h = 0;
     g_scale = n;
@@ -715,12 +762,6 @@ void gl_store(int target, int w, int h, void *pixels)
     drop(small);
 }
 
-static PFNGLUNIFORM4FPROC uniform4f()
-{
-    static const PFNGLUNIFORM4FPROC f = (PFNGLUNIFORM4FPROC)SDL_GL_GetProcAddress("glUniform4f");
-    return f;
-}
-
 // `to` made `w` by `h`, and ready to be drawn all over.
 static void whole_image(Image &to, int w, int h)
 {
@@ -731,6 +772,7 @@ static void whole_image(Image &to, int w, int h)
         to.texture = new_texture(w, h, false, nullptr);
         to.frame = new_frame(to.texture, false);
     }
+    forget();
     gl.BindFramebuffer(GL_FRAMEBUFFER, to.frame);
     gl.Disable(GL_SCISSOR_TEST);
     gl.Disable(GL_BLEND);
@@ -761,6 +803,7 @@ void gl_read(int target, int x, int y, int w, int h, uint32_t *pixels, bool scen
     scene_ends(GL_END_READ);
     if (scene)
         show(target, x, y, w, h, seen, 1, true);
+    forget();
     gl.BindFramebuffer(GL_FRAMEBUFFER, scene ? seen.frame : g_images[(size_t)target].frame);
     gl.ReadPixels(scene ? 0 : x, scene ? 0 : y, w, h, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
 }
@@ -771,11 +814,12 @@ static void copy_of(const Image &target)
     const int w = target.w * g_scale, h = target.h * g_scale;
     if (w > g_copy_w || h > g_copy_h) {
         if (g_copy)
-            gl.DeleteTextures(1, &g_copy);
+            drop_texture(g_copy);
         g_copy_w = SDL_max(w, g_copy_w);
         g_copy_h = SDL_max(h, g_copy_h);
         g_copy = new_texture(g_copy_w, g_copy_h, false, nullptr);
     }
+    forget();
     gl.BindFramebuffer(GL_FRAMEBUFFER, target.frame);
     gl.ActiveTexture(GL_TEXTURE1);
     gl.BindTexture(GL_TEXTURE_2D, g_copy);
@@ -797,7 +841,7 @@ void gl_grain(int target, int x, int y, int w, int h, float across, float level,
     gl.UseProgram(g_grain);
     const float down = 1080.0f / (448 * g_scale), speck = SDL_max(1.8f, down * across);
     const float turn = 0.6f + 2.4f * (float)(number % 64);
-    uniform4f()(gl.GetUniformLocation(g_grain, "uCell"), down * across / speck, down / speck, SDL_cosf(turn), SDL_sinf(turn));
+    gl.Uniform4f(gl.GetUniformLocation(g_grain, "uCell"), down * across / speck, down / speck, SDL_cosf(turn), SDL_sinf(turn));
     gl.Uniform1f(gl.GetUniformLocation(g_grain, "uStrength"), level * 0.0002f);
     gl.Uniform1i(gl.GetUniformLocation(g_grain, "uNumber"), (GLint)number);
     gl.DrawArrays(GL_TRIANGLES, 0, 3);
@@ -816,11 +860,11 @@ void gl_corners(int target, int depth, int rows, float zero, float slope, float 
     gl.BindTexture(GL_TEXTURE_2D, z.texture);
     for (const GLuint p : {g_corners, g_corners_blur}) {
         gl.UseProgram(p);
-        uniform4f()(gl.GetUniformLocation(p, "uLine"), zero, slope, across, (float)g_scale);
+        gl.Uniform4f(gl.GetUniformLocation(p, "uLine"), zero, slope, across, (float)g_scale);
     }
     gl.UseProgram(g_corners);
     // 40 of the game's units (a person is some 160); 500 lines at distance 1: the camera's usual angle.
-    uniform4f()(gl.GetUniformLocation(g_corners, "uArea"), (float)w, (float)h, 40, 500);
+    gl.Uniform4f(gl.GetUniformLocation(g_corners, "uArea"), (float)w, (float)h, 40, 500);
     gl.DrawArrays(GL_TRIANGLES, 0, 3);
     gl.BindFramebuffer(GL_FRAMEBUFFER, t.frame);
     gl.ActiveTexture(GL_TEXTURE1);
@@ -858,6 +902,62 @@ void gl_wait_shown(int slot)
         gl.WaitSync(g_drawn_there[slot], 0, GL_TIMEOUT_IGNORED);
 }
 
+// Is `now` something else than what `was` holds? It holds `now` from here on.
+template <class T, size_t N> static bool other(T (&was)[N], const T (&now)[N])
+{
+    if (!memcmp(was, now, sizeof was))
+        return false;
+    memcpy(was, now, sizeof was);
+    return true;
+}
+template <class T> static bool other(T &was, T now)
+{
+    if (was == now)
+        return false;
+    was = now;
+    return true;
+}
+static void uniform(GLint at, GLint (&was)[4], const GLint (&now)[4])
+{
+    if (other(was, now) || !g_uniforms_known)
+        gl.Uniform4i(at, now[0], now[1], now[2], now[3]);
+}
+static void use_frame(GLuint frame)
+{
+    if (other(g_set.frame, frame))
+        gl.BindFramebuffer(GL_FRAMEBUFFER, frame);
+}
+static void use_depth(int test)         // 0: none
+{
+    if (!other(g_set.depth, test))
+        return;
+    if (!test) {
+        gl.Disable(GL_DEPTH_TEST);
+        return;
+    }
+    gl.Enable(GL_DEPTH_TEST);
+    gl.DepthFunc((GLenum)test);
+}
+static void use_blend(int how)          // 0: none
+{
+    if (!other(g_set.blend, how))
+        return;
+    if (!how) {
+        gl.Disable(GL_BLEND);
+        return;
+    }
+    gl.Enable(GL_BLEND);
+    gl.BlendEquationSeparate((GLenum)how, GL_FUNC_ADD);
+    gl.BlendFuncSeparate(GL_ONE, GL_SRC1_COLOR, GL_ONE, GL_ZERO);
+}
+static void use_masks(int colours, bool depth)
+{
+    if (other(g_set.mask, colours))
+        gl.ColorMask(colours & 1, colours >> 1 & 1, colours >> 2 & 1, colours >> 3 & 1);
+    if (other(g_set.zmask, (int)depth))
+        gl.DepthMask(depth);
+}
+
 void gl_draw(const GlState &s, const GlVertices &v)
 {
     if (v.empty() || !s.ztst || s.x0 > s.x1 || s.y0 > s.y1)
@@ -875,15 +975,16 @@ void gl_draw(const GlState &s, const GlVertices &v)
     if (read)
         scene_ends(GL_END_COPY);
     g_counts.copies += read || own;
-    const int reason = gl_read_reason(s);
-    if (reason >= 0)
-        g_counts.read_by[reason]++;
-    if (g_seen.size() >= 4096)              // nobody looks: the chip's side runs out of room for vertices sooner
-        settle();
-    g_seen.push_back(Seen{gl_alpha_draw(s, v, target.w, target.h, gl_bounds(v)), s.texture, s.depth});
-    const unsigned area = gl_area(v, s);
-    gl_kind(g_counts, s, v.size(), area, s.texture >= 0 && g_images[(size_t)s.texture].target, target.w);
-    {
+    unsigned area = 0;
+    if (g_gl_looked_at) {
+        const int reason = gl_read_reason(s);
+        if (reason >= 0)
+            g_counts.read_by[reason]++;
+        if (g_seen.size() >= 4096)          // the chip's side runs out of room for vertices sooner
+            settle();
+        g_seen.push_back(Seen{gl_alpha_draw(s, v, target.w, target.h, gl_bounds(v)), s.texture, s.depth});
+        area = gl_area(v, s);
+        gl_kind(g_counts, s, v.size(), area, s.texture >= 0 && g_images[(size_t)s.texture].target, target.w);
         // What a Vita's chip would take, but for the passes for the alpha alone.
         const Image *const from = s.texture >= 0 ? &g_images[(size_t)s.texture] : nullptr;
         const ChipLook chip = chip_look(s, v, (float)(from && from->target ? from->w : 1 << s.tw), (float)(from && from->target ? from->h : 1 << s.th), from && from->target, false);
@@ -901,59 +1002,60 @@ void gl_draw(const GlState &s, const GlVertices &v)
     g_scene.target = s.target;
     if (s.depth >= 0)
         g_scene.depth = s.depth;
-    if (read || own) {
+    if (read || own)
         copy_of(target);
-    }
-    gl.BindFramebuffer(GL_FRAMEBUFFER, g_pass);
-    gl.FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, target.texture, 0);
-    gl.FramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D,
-                            s.depth < 0 ? 0 : g_images[(size_t)s.depth].texture, 0);
-    if (s.texture >= 0) {
+    // Only what is not so already goes to the driver.
+    const GLuint depth = s.depth < 0 ? 0 : g_images[(size_t)s.depth].texture;
+    if (!g_set.on) {
+        gl.UseProgram(g_program);
+        gl.BindVertexArray(g_array);
+        gl.BindBuffer(GL_ARRAY_BUFFER, g_buffer);
+        gl.Enable(GL_SCISSOR_TEST);
         gl.ActiveTexture(GL_TEXTURE0);
-        gl.BindTexture(GL_TEXTURE_2D, own ? g_copy : g_images[(size_t)s.texture].texture);
-        if (s.times) {
-            gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, s.wms == 0 ? GL_REPEAT : GL_CLAMP_TO_EDGE);
-            gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, s.wmt == 0 ? GL_REPEAT : GL_CLAMP_TO_EDGE);
+        g_set.on = true;
+    }
+    use_frame(pair_of(target.texture, depth));
+    if (s.texture >= 0) {
+        Image &from = g_images[(size_t)s.texture];
+        if (other(g_set.texture, own ? g_copy : from.texture))
+            gl.BindTexture(GL_TEXTURE_2D, g_set.texture);
+        if (s.times && !own) {
+            if (other(from.wms, s.wms))
+                gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, s.wms == 0 ? GL_REPEAT : GL_CLAMP_TO_EDGE);
+            if (other(from.wmt, s.wmt))
+                gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, s.wmt == 0 ? GL_REPEAT : GL_CLAMP_TO_EDGE);
         }
     }
-    gl.Viewport(0, 0, target.w * g_scale, target.h * g_scale);
-    gl.Enable(GL_SCISSOR_TEST);
-    gl.Scissor(s.x0 * g_scale, s.y0 * g_scale, (s.x1 - s.x0 + 1) * g_scale, (s.y1 - s.y0 + 1) * g_scale);
-    if (s.depth >= 0) {
-        gl.Enable(GL_DEPTH_TEST);
-        gl.DepthFunc(s.ztst == 1 ? GL_ALWAYS : s.ztst == 2 ? GL_GEQUAL : GL_GREATER);
-    } else {
-        gl.Disable(GL_DEPTH_TEST);
-    }
+    if (other(g_set.view, {target.w * g_scale, target.h * g_scale}))
+        gl.Viewport(0, 0, g_set.view[0], g_set.view[1]);
+    if (other(g_set.scissor, {s.x0 * g_scale, s.y0 * g_scale, (s.x1 - s.x0 + 1) * g_scale, (s.y1 - s.y0 + 1) * g_scale}))
+        gl.Scissor(g_set.scissor[0], g_set.scissor[1], g_set.scissor[2], g_set.scissor[3]);
+    use_depth(s.depth < 0 ? 0 : s.ztst == 1 ? GL_ALWAYS : s.ztst == 2 ? GL_GEQUAL : GL_GREATER);
     const int mode = read ? 2 : s.abe ? 1 : 0;
-    if (mode == 1) {
-        gl.Enable(GL_BLEND);
-        gl.BlendEquationSeparate(takes_away(s) ? GL_FUNC_REVERSE_SUBTRACT : GL_FUNC_ADD, GL_FUNC_ADD);
-        gl.BlendFuncSeparate(GL_ONE, GL_SRC1_COLOR, GL_ONE, GL_ZERO);
-    } else {
-        gl.Disable(GL_BLEND);
-    }
+    use_blend(mode != 1 ? 0 : takes_away(s) ? GL_FUNC_REVERSE_SUBTRACT : GL_FUNC_ADD);
     const auto c8 = [&](int at) { return (GLint)(s.fogcol >> at & 255); };
-    gl.UseProgram(g_program);
-    gl.Uniform4i(g_tex, s.texture >= 0, s.tfx, s.tcc, s.fst);
-    gl.Uniform4i(g_size, 1 << s.tw, 1 << s.th, s.wms, s.wmt);
-    gl.Uniform4i(g_region, s.minu, s.maxu, s.minv, s.maxv);
-    gl.Uniform4i(g_filter, s.mag_linear, s.min_linear, s.lcm, s.texture_scaled ? g_scale : 1);
-    gl.Uniform2f(g_lod, s.k, s.l);
-    gl.Uniform4i(g_alpha, s.alpha24, s.aem, s.fba, s.dest24);
-    gl.Uniform4i(g_fog, c8(0), c8(8), c8(16), s.fge);
-    gl.Uniform4i(g_blend, s.abe ? s.a : -1, s.b, s.c, s.d);
-    gl.Uniform4i(g_mode, mode, s.fix, s.pabe, s.date ? s.datm : -1);
-    gl.Uniform1f(g_zmax, s.zmax);
-    gl.Uniform1i(g_times, s.times);
-    uniform4f()(g_view, (float)target.w, (float)target.h, (float)g_scale, 0);
-    gl.BindVertexArray(g_array);
-    gl.BindBuffer(GL_ARRAY_BUFFER, g_buffer);
+    Uniforms &u = g_uniforms;
+    uniform(g_tex, u.tex, {s.texture >= 0, s.tfx, s.tcc, s.fst});
+    uniform(g_size, u.size, {1 << s.tw, 1 << s.th, s.wms, s.wmt});
+    uniform(g_region, u.region, {s.minu, s.maxu, s.minv, s.maxv});
+    uniform(g_filter, u.filter, {s.mag_linear, s.min_linear, s.lcm, s.texture_scaled ? g_scale : 1});
+    uniform(g_alpha, u.alpha, {s.alpha24, s.aem, s.fba, s.dest24});
+    uniform(g_fog, u.fog, {c8(0), c8(8), c8(16), s.fge});
+    uniform(g_blend, u.blend, {s.abe ? s.a : -1, s.b, s.c, s.d});
+    uniform(g_mode, u.mode, {mode, s.fix, s.pabe, s.date ? s.datm : -1});
+    if (other(u.lod, {s.k, s.l}) || !g_uniforms_known)
+        gl.Uniform2f(g_lod, s.k, s.l);
+    if (other(u.zmax, s.zmax) || !g_uniforms_known)
+        gl.Uniform1f(g_zmax, s.zmax);
+    if (other(u.times, s.times) || !g_uniforms_known)
+        gl.Uniform1i(g_times, s.times);
+    if (other(u.view, {(float)target.w, (float)target.h, (float)g_scale, 0.0f}) || !g_uniforms_known)
+        gl.Uniform4f(g_view, u.view[0], u.view[1], u.view[2], u.view[3]);
     gl.BufferData(GL_ARRAY_BUFFER, (GLsizeiptr)(v.size() * sizeof(GlVertex)), v.data(), GL_STREAM_DRAW);
     // What passes the alpha test; then what fails it, with less to write.
-    for (int other = 0; other < 2; other++) {
+    for (int fails = 0; fails < 2; fails++) {
         bool rgb = true, a = s.write_a, z = s.zwrite;
-        if (other) {
+        if (fails) {
             if (s.atst == 1 || s.afail == 0)
                 break;
             if (s.afail == 1) z = false;
@@ -962,24 +1064,23 @@ void gl_draw(const GlState &s, const GlVertices &v)
         } else if (s.atst == 0) {
             continue;
         }
-        gl.Uniform4i(g_test, s.atst, s.aref, other, 0);
-        gl.ColorMask(rgb && s.write_rgb[0], rgb && s.write_rgb[1], rgb && s.write_rgb[2], a);
-        gl.DepthMask(z);
+        uniform(g_test, u.test, {s.atst, s.aref, fails, 0});
+        use_masks((rgb && s.write_rgb[0]) | (rgb && s.write_rgb[1]) << 1 | (rgb && s.write_rgb[2]) << 2 | a << 3, z);
         gl.DrawArrays(GL_TRIANGLES, 0, (GLsizei)v.size());
         g_counts.passes++;
         g_counts.pixels += area;
     }
     if (mark) {
-        gl.FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, g_cut.texture, 0);
-        gl.Disable(GL_BLEND);
-        gl.DepthFunc(GL_EQUAL);
-        gl.DepthMask(0);
-        gl.ColorMask(1, 1, 1, 1);
-        gl.Uniform4i(g_test, s.atst, s.aref, 0, 0);
+        use_frame(pair_of(g_cut.texture, depth));
+        use_blend(0);
+        use_depth(GL_EQUAL);
+        use_masks(15, false);
+        uniform(g_test, u.test, {s.atst, s.aref, 0, 0});
         gl.Uniform1i(g_mark, 1);
         gl.DrawArrays(GL_TRIANGLES, 0, (GLsizei)v.size());
         gl.Uniform1i(g_mark, 0);
     }
+    g_uniforms_known = true;
 }
 
 }  // namespace ror

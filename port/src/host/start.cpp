@@ -651,8 +651,10 @@ static void spent_report(long vsyncs)
 // With --folder; else ROR_PULSE=1 in the environment asks for it.
 void start_pulse()
 {
-    if (!g_opt.folder && !getenv("ROR_PULSE"))
+    if (!g_opt.folder && !getenv("ROR_PULSE")) {
+        g_gl_looked_at = false;
         return;
+    }
     std::thread([] {
         const auto began = std::chrono::steady_clock::now();
         long last = 0, still = 0;

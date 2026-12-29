@@ -10,6 +10,7 @@
 #include <stdint.h>
 
 #include <algorithm>
+#include <atomic>
 #include <memory>
 #include <utility>
 #include <vector>
@@ -148,6 +149,8 @@ inline void gl_kind(GlCounts &c, const GlState &s, size_t corners, unsigned area
 }
 // The numbers as they are now, a word at a time: one thread writes them, any may read.
 GlCounts gl_counts();
+// Will anybody read them? They take a look at every corner that OpenGL draws. Off in a game on a PC without ROR_PULSE.
+inline std::atomic<bool> g_gl_looked_at{true};
 // The least and the most x, y and z.
 struct GlBounds { float low[4] = {1e9f, 1e9f, 1e10f, 0}, high[4] = {-1e9f, -1e9f, -1, 0}; };
 inline GlBounds gl_bounds(const GlVertices &v)
