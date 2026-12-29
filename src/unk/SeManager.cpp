@@ -4,14 +4,14 @@
 
 extern "C" void displayMessageTick(DisplayMessage *self)
 {
-    int temp_v0;
-    int temp_v1;
+    int timer;
+    int nextTimer;
 
-    temp_v0 = self->m_timer;
-    temp_v1 = temp_v0 - 1;
-    if (temp_v0 != 0) {
-        self->m_timer = temp_v1;
-        if (temp_v1 == 0) {
+    timer = self->m_timer;
+    nextTimer = timer - 1;
+    if (timer != 0) {
+        self->m_timer = nextTimer;
+        if (nextTimer == 0) {
             gamCloseMessage(&g_gamMan);
         }
     }
@@ -53,10 +53,10 @@ INCLUDE_RODATA("asm/nonmatchings/unk/SeManager", D_002FE7A0);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/SeManager", D_002FE7B0);
 
-extern "C" void displayLoadMessages(DisplayMessage *self, void *arg1)
+extern "C" void displayLoadMessages(DisplayMessage *self, void *chunkData)
 {
     BgIter iter;
-    chunkOpen(&iter, arg1);
+    chunkOpen(&iter, chunkData);
     self->m_lineNum = 0;
     self->m_timer = 0;
     self->m_curLineIdx = -1;
