@@ -12,15 +12,15 @@
 #include "unk/EffMan.h"
 #include "unk/00166AD0.h"
 extern "C" float atan2f(float, float);
-static inline float fshWrapAngle(float a)
+static inline float fshWrapAngle(float angle)
 {
-    if (a < -3.14159265358979323846) {
-        a += 2.0 * 3.14159265358979323846;
+    if (angle < -3.14159265358979323846) {
+        angle += 2.0 * 3.14159265358979323846;
     }
-    if (a > 3.14159265358979323846) {
-        a -= 2.0 * 3.14159265358979323846;
+    if (angle > 3.14159265358979323846) {
+        angle -= 2.0 * 3.14159265358979323846;
     }
-    return a;
+    return angle;
 }
 #define ABS_F(x) ((x) < 0.0f ? -(x) : (x))
 
@@ -152,11 +152,11 @@ extern const unsigned short s_fshStareLimits[];
 
 static inline int FshAnimDone(EmyOut *self)
 {
-    int r = gamIsMotionDone(&g_gamMan, self->m_id);
-    if (r != 0) {
+    int done = gamIsMotionDone(&g_gamMan, self->m_id);
+    if (done != 0) {
         self->m_owner->m_actionDone = 1;
     }
-    return r;
+    return done;
 }
 
 FshMain::~FshMain()
@@ -183,8 +183,8 @@ extern "C" int fshCheckPcState4(FshMain *);
 
 extern "C" void think__7FshMain(FshMain *self)
 {
-    unsigned char temp_v0;
-    int temp_v1;
+    unsigned char isNear;
+    int near;
 
     if ((self->m_thinkEnable != 0) && (self->m_actionDone != 0) && (self->m_nextState == -1)) {
         if ((self->m_condFlags[18] != 0) && (fshCheckPcState4(self) != 0)) {
@@ -211,10 +211,10 @@ extern "C" void think__7FshMain(FshMain *self)
         if ((self->m_condFlags[11] != 0) && (fshCheckHpQuarter(self) != 0)) {
             self->m_nextState = 0xB;
         }
-        temp_v1 = fshCheckNear(self);
+        near = fshCheckNear(self);
         if (self->m_isNear != 0) {
-            temp_v0 = (unsigned char)(self->m_isNear = temp_v1);
-            if (temp_v0 == 0) {
+            isNear = (unsigned char)(self->m_isNear = near);
+            if (isNear == 0) {
                 if (self->m_condFlags[5] != 0) {
                     self->m_nextState = 5;
                 }
@@ -238,8 +238,8 @@ extern "C" void think__7FshMain(FshMain *self)
                 }
             }
         } else {
-            temp_v0 = (unsigned char)(self->m_isNear = temp_v1);
-            if (temp_v0 != 0) {
+            isNear = (unsigned char)(self->m_isNear = near);
+            if (isNear != 0) {
                 if (self->m_condFlags[4] != 0) {
                     self->m_nextState = 4;
                 }
@@ -264,7 +264,7 @@ void FshMain::updateState()
     FshMain *self = this;
     int next;
     int flags;
-    int res;
+    int takenState;
 
     self->m_stateChanged = 0;
     flags = self->m_flags30;
@@ -275,8 +275,8 @@ void FshMain::updateState()
         self->m_flags30 = 0;
     } else if ((next = self->m_nextState) != -1) {
         self->m_flags30 = 0;
-        res = brainTake(self->m_brain, next);
-        switch (res) {
+        takenState = brainTake(self->m_brain, next);
+        switch (takenState) {
             case 0:
             case 1:
             case 3:
@@ -292,14 +292,14 @@ void FshMain::updateState()
                 break;
             case 2:
                 if (self->m_canDamage != 0) {
-                    res = brainTake(self->m_brain, 0x14);
+                    takenState = brainTake(self->m_brain, 0x14);
                 }
                 break;
         }
         self->m_unk258 = 0;
         self->m_isNear = 0;
-        if (res != 0) {
-            self->m_curState = res;
+        if (takenState != 0) {
+            self->m_curState = takenState;
             self->m_stateChanged = 1;
         } else {
             self->m_brain->m_state = self->m_curState;
@@ -315,48 +315,48 @@ void FshMain::execState()
 {
     FshMain *self = this;
     EmyOut *curOut;
-    EmyVtblEntry *vt;
+    EmyVtblEntry *vtbl;
 
     if (self->m_stateChanged != 0) {
         curOut = self->m_curOut;
-        vt = (EmyVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exit;
-        ((void (*)(void *))vt->m_pfn)((char *)curOut + vt->m_delta);
-        vt = (EmyVtblEntry *)&((EmyMainVtbl *)self->m_vtbl)->m_vfunc2;
-        ((void (*)(void *))vt->m_pfn)((char *)self + vt->m_delta);
+        vtbl = (EmyVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exit;
+        ((void (*)(void *))vtbl->m_pfn)((char *)curOut + vtbl->m_delta);
+        vtbl = (EmyVtblEntry *)&((EmyMainVtbl *)self->m_vtbl)->m_vfunc2;
+        ((void (*)(void *))vtbl->m_pfn)((char *)self + vtbl->m_delta);
     }
     curOut = self->m_curOut;
-    vt = (EmyVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exec;
-    self->m_nextState = ((int (*)(void *))vt->m_pfn)((char *)curOut + vt->m_delta);
+    vtbl = (EmyVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exec;
+    self->m_nextState = ((int (*)(void *))vtbl->m_pfn)((char *)curOut + vtbl->m_delta);
 }
 
 int FshMain::enterState()
 {
     FshMain *self = this;
-    int v;
+    int curState;
     EmyOut *obj;
-    EmyVtblEntry *vt;
+    EmyVtblEntry *vtbl;
     register const _tagEnemyTransition *tbl PS2_REG("$3");
     int count;
     register signed char *base PS2_REG("$7");
-    register int v2 PS2_REG("$2");
+    register int stateIdx PS2_REG("$2");
     int i;
 
-    v = self->m_curState;
-    if (v != 0) {
-        if (v >= 0) {
-            if (v < 0xD) {
-                obj = self->m_outs[v];
+    curState = self->m_curState;
+    if (curState != 0) {
+        if (curState >= 0) {
+            if (curState < 0xD) {
+                obj = self->m_outs[curState];
                 self->m_curOut = obj;
-                vt = (EmyVtblEntry *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
-                ((void (*)(void *))vt->m_pfn)((char *)obj + vt->m_delta);
+                vtbl = (EmyVtblEntry *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
+                ((void (*)(void *))vtbl->m_pfn)((char *)obj + vtbl->m_delta);
             }
         }
     }
     i = 0;
     tbl = self->m_stateTable;
     count = tbl->m_count;
-    v2 = self->m_curState;
-    base = tbl->m_table + (v2 * count);
+    stateIdx = self->m_curState;
+    base = tbl->m_table + (stateIdx * count);
     for (; i < count; i++) {
         if (base[i] != 0) {
             self->m_condFlags[i] = 1;
@@ -377,10 +377,10 @@ extern "C" int fshCheckStare(FshMain *self)
     return emyCheckStare(self);
 }
 
-static inline int FshHasBit0(ACHRstat *s)
+static inline int FshHasBit0(ACHRstat *stat)
 {
-    int v = s->m_damageFlg[0] & 1;
-    return v != 0;
+    int bit = stat->m_damageFlg[0] & 1;
+    return bit != 0;
 }
 
 // Blocker: game has a plain `bnez` with `addiu $v1,$0,1` in the delay slot;
@@ -391,8 +391,8 @@ extern "C" int fshCheckNear(FshMain *self)
     float dist;
     int mode;
     int oid;
-    int r1;
-    int r2;
+    int nearPc;
+    int nearDog;
 
     if (fshIsInPcArea(self) == 0) {
         return 0;
@@ -421,10 +421,10 @@ extern "C" int fshCheckNear(FshMain *self)
     mode = 0;
 call_trg:
     oid = g_gamMan.m_pc ? g_gamMan.m_pc->m_oid : 0;
-    r1 = emyIsNearAhead(dist, 3.1415926218032837f, mode, oid, (ACHRstat *)self->m_objStat);
+    nearPc = emyIsNearAhead(dist, 3.1415926218032837f, mode, oid, (ACHRstat *)self->m_objStat);
     oid = g_gamMan.m_dog ? g_gamMan.m_dog->m_oid : 0;
-    r2 = emyIsNearAhead(dist, 3.1415926218032837f, mode, oid, (ACHRstat *)self->m_objStat);
-    return (r1 != 0) | (r2 != 0);
+    nearDog = emyIsNearAhead(dist, 3.1415926218032837f, mode, oid, (ACHRstat *)self->m_objStat);
+    return (nearPc != 0) | (nearDog != 0);
 }
 
 extern "C" int fshCheckTouch(FshMain *self)
@@ -435,13 +435,13 @@ extern "C" int fshCheckTouch(FshMain *self)
     } stack;
     float radius;
     int target;
-    ACHRstat *pc;
+    ACHRstat *pcStat;
 
     emyGetPos(self, (float *)&stack);
     gamGetPcBodyPos(&stack.sp10);
     radius = gamGetRadius(&g_gamMan, self->m_id, 0);
-    pc = g_gamMan.getPCPtr();
-    target = (pc != 0) ? pc->getOID() : 0;
+    pcStat = g_gamMan.getPCPtr();
+    target = (pcStat != 0) ? pcStat->getOID() : 0;
     return isNearXZ((const float *)&stack, &stack.sp10, radius + gamGetRadius(&g_gamMan, target, 0) + 10.0f);
 }
 
@@ -482,9 +482,9 @@ extern "C" int fshCheckHpHalf(FshMain *self)
 
 extern "C" int fshCheckNoLegs(FshMain *self)
 {
-    int f = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
-    if (f & 8) {
-        if (f & 0x10) {
+    int dmgFlg = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
+    if (dmgFlg & 8) {
+        if (dmgFlg & 0x10) {
             return 1;
         }
     }
@@ -493,9 +493,9 @@ extern "C" int fshCheckNoLegs(FshMain *self)
 
 extern "C" int fshCheckNoArms(FshMain *self)
 {
-    int f = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
-    if (f & 2) {
-        if (f & 4) {
+    int dmgFlg = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
+    if (dmgFlg & 2) {
+        if (dmgFlg & 4) {
             return 1;
         }
     }
@@ -509,9 +509,9 @@ extern "C" int fshCheckNoHead(FshMain *self)
 
 extern "C" int fshCheckArmLost(FshMain *self)
 {
-    int f = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
-    if (!(f & 2)) {
-        if (!(f & 4)) {
+    int dmgFlg = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
+    if (!(dmgFlg & 2)) {
+        if (!(dmgFlg & 4)) {
             return 0;
         }
     }
@@ -520,9 +520,9 @@ extern "C" int fshCheckArmLost(FshMain *self)
 
 extern "C" int fshCheckLegLost(FshMain *self)
 {
-    int f = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
-    if (!(f & 8)) {
-        if (!(f & 0x10)) {
+    int dmgFlg = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
+    if (!(dmgFlg & 8)) {
+        if (!(dmgFlg & 0x10)) {
             return 0;
         }
     }
@@ -669,20 +669,20 @@ void FshOutAppear::enter()
 
 static inline int appearDone(FshOutAppear *self)
 {
-    int res = gamIsMotionDone(&g_gamMan, self->m_id);
-    if (res != 0) {
+    int done = gamIsMotionDone(&g_gamMan, self->m_id);
+    if (done != 0) {
         self->m_owner->m_actionDone = 1;
     }
-    return res;
+    return done;
 }
 extern "C" int FshOutAppear__vfunc_03(FshOutAppear *self)
 {
     int state;
-    int ret;
+    int nextState;
     int res;
 
     state = self->m_step;
-    ret = -1;
+    nextState = -1;
     switch (state) {
         case 0:
             gamSetHidden(&g_gamMan, self->m_id, 0);
@@ -691,25 +691,25 @@ extern "C" int FshOutAppear__vfunc_03(FshOutAppear *self)
             break;
         case 1:
             if (appearDone(self)) {
-                ret = 0x13;
+                nextState = 0x13;
                 self->m_owner->m_canDamage = 1;
                 ((ACHRstat *)self->m_objStat)->m_flg &= ~0x400;
             }
             break;
     }
-    return ret;
+    return nextState;
 }
 
 void FshOutAtk::enter()
 {
     FshOutAtk *self = this;
-    int val;
+    int lastMtn;
     int entry;
 
     self->m_phaseFrames = utlRandRange(0x32, 0x50);
     self->m_atkFrame = 0;
-    val = ((ACHRstat *)self->m_objStat)->m_lastMtn;
-    if (val == 0x20 || val == 0x23 || val == 0x1C || val == 0x20 || val == 0x1E || val == 0x2A || val == 0x2B) {
+    lastMtn = ((ACHRstat *)self->m_objStat)->m_lastMtn;
+    if (lastMtn == 0x20 || lastMtn == 0x23 || lastMtn == 0x1C || lastMtn == 0x20 || lastMtn == 0x1E || lastMtn == 0x2A || lastMtn == 0x2B) {
         self->m_isAlert = 1;
         self->m_variant = 1;
     } else {
@@ -915,9 +915,9 @@ extern "C" int fshAtkReaches(FshOutAtk *self, int theUseMat, void *theTarget)
     float *targetPos = target;
     const char *nodeName = "Bip01 Spine1";
     GamMan *game = &g_gamMan;
-    int no = gamGetChrID(game, (unsigned int)theTarget);
+    int chrNo = gamGetChrID(game, (unsigned int)theTarget);
     MagScene *scene = &D_006FBD80;
-    DogActor *actor = &scene->m_actor[no];
+    DogActor *actor = &scene->m_actor[chrNo];
     int node = actor->getNodeIndexByName(nodeName);
     int hit1 = 0;
     actor->vfunc17(mat, node);
@@ -986,20 +986,20 @@ extern "C" int FshOutWalk__vfunc_03(FshOutWalk *self)
         achrGetValue((ACHRstat *)self->m_objStat, 0x59, pos);
         target[0] = pos[0] + (float)utlRandRange(-500, 500);
         {
-            int rz = utlRandRange(-500, 500);
+            int randZ = utlRandRange(-500, 500);
             target[1] = pos[1];
-            target[2] = pos[2] + (float)rz;
+            target[2] = pos[2] + (float)randZ;
         }
         target[1] = gamGetGroundYAt(&g_gamMan, pos);
-        int ok;
+        int canMove;
         if (emyHasPath(pos, target) != 0) {
             emyOutGetPos(self, selfPos);
-            ok = (ABS_F(selfPos[0] - target[0]) > 100.0f &&
+            canMove = (ABS_F(selfPos[0] - target[0]) > 100.0f &&
              ABS_F(selfPos[2] - target[2]) > 100.0f) ? 1 : 0;
         } else {
-            ok = 0;
+            canMove = 0;
         }
-        if (ok) {
+        if (canMove) {
             emyOutMoveToPos(self, target, 0.0f);
             fshWalkSetStep(self, 1);
         } else {
@@ -1058,21 +1058,21 @@ void FshOutSerch::enter()
 int FshOutSerch::exec()
 {
     FshOutSerch *self = this;
-    int ret;
-    int res = emyOutCheckReach(self, self->m_targetOid, 0, 10.0f, 3.1415926218032837f);
-    switch (res) {
+    int nextState;
+    int reach = emyOutCheckReach(self, self->m_targetOid, 0, 10.0f, 3.1415926218032837f);
+    switch (reach) {
         case 0:
-            ret = -1;
+            nextState = -1;
             break;
         case 1:
-            ret = 0x13;
+            nextState = 0x13;
             break;
         case 2:
         default:
-            ret = 0x14;
+            nextState = 0x14;
             break;
     }
-    return ret;
+    return nextState;
 }
 
 void FshOutSerch::exit()
@@ -1090,26 +1090,26 @@ void FshOutRound::enter()
 
 int FshOutRound::exec()
 {
-    FshOutRound *arg0 = this;
-    register int res PS2_REG("$2");
+    FshOutRound *thisPtr = this;
+    register int reach PS2_REG("$2");
     register FshOutRound *self PS2_REG("$17");
-    register int ret PS2_REG("$16");
+    register int nextState PS2_REG("$16");
     register int one PS2_REG("$3");
 
-    self = arg0;
-    ret = -1;
-    res = emyOutCheckReach(self, self->m_targetOid, 0, 30.0f, 3.141592562198639f);
-    if (res != 0) {
+    self = thisPtr;
+    nextState = -1;
+    reach = emyOutCheckReach(self, self->m_targetOid, 0, 30.0f, 3.141592562198639f);
+    if (reach != 0) {
         one = 1;
-        if (res == one) {
+        if (reach == one) {
             self->m_owner->m_moveTask->stop();
-            ret = 0x13;
+            nextState = 0x13;
         } else {
             self->m_owner->m_moveTask->stop();
-            ret = 0x14;
+            nextState = 0x14;
         }
     }
-    return ret;
+    return nextState;
 }
 
 void FshOutRound::exit()
@@ -1130,11 +1130,11 @@ void FshOutStared::enter()
 int FshOutStared::exec()
 {
     FshOutStared *self = this;
-    int ret = -1;
+    int nextState = -1;
     int state = self->m_step;
     int sel;
     ACHRstat *stat;
-    register unsigned short n PS2_REG("$16");
+    register unsigned short timer PS2_REG("$16");
 
     switch (state) {
     case 0:
@@ -1160,24 +1160,24 @@ int FshOutStared::exec()
                 self->m_unbarked = state;
                 self->m_stareTimer = 0;
             }
-            n = self->m_stareTimer + 1;
-            self->m_stareTimer = n;
-            if (n > self->m_stareLimit) {
+            timer = self->m_stareTimer + 1;
+            self->m_stareTimer = timer;
+            if (timer > self->m_stareLimit) {
                 self->stopVoice();
-                ret = 0x13;
+                nextState = 0x13;
             }
         } else {
-            n = self->m_stareTimer + 1;
-            self->m_stareTimer = n;
-            if (n >= 0x65) {
+            timer = self->m_stareTimer + 1;
+            self->m_stareTimer = timer;
+            if (timer >= 0x65) {
                 self->stopVoice();
-                ret = 0x13;
+                nextState = 0x13;
             }
         }
         break;
     }
 done:
-    return ret;
+    return nextState;
 }
 #line 1066
 
@@ -1227,12 +1227,12 @@ void FshOutCollision::enter()
 int FshOutCollision::exec()
 {
     FshOutCollision *self = this;
-    register int r PS2_REG("$4") = gamIsMotionDone(&g_gamMan, self->m_id);
-    register int ret PS2_REG("$2") = (r != 0) ? 0x13 : -1;
-    if (r != 0) {
+    register int done PS2_REG("$4") = gamIsMotionDone(&g_gamMan, self->m_id);
+    register int nextState PS2_REG("$2") = (done != 0) ? 0x13 : -1;
+    if (done != 0) {
         self->m_owner->m_actionDone = 1;
     }
-    return ret;
+    return nextState;
 }
 
 void FshOutWin::enter()
@@ -1249,13 +1249,13 @@ void FshOutWin::enter()
 int FshOutWin::exec()
 {
     FshOutWin *self = this;
-    int id;
+    int sndHandle;
 
     if ((self->m_step == 0) && (emyOutCheckReach(self, self->m_targetOid, 1, self->m_reachDist, 0.7853981405496597f) != 0)) {
         emyPlayMotion(self, 1, 0x100);
-        id = emyOutPlaySound(self, 0xD);
-        self->m_voiceHandle = id;
-        sndSeSetLoop(&g_sndMan, id, 1);
+        sndHandle = emyOutPlaySound(self, 0xD);
+        self->m_voiceHandle = sndHandle;
+        sndSeSetLoop(&g_sndMan, sndHandle, 1);
         self->m_step = 1;
     }
     return -1;
@@ -1338,13 +1338,13 @@ int FshOutTest::exec()
 int FshOutDead::exec()
 {
     FshOutDead *self = this;
-    int ret = -1;
+    int nextState = -1;
     int buf[4];
 
     switch (self->m_step) {
         case 0:
             if (--self->m_reviveTimer == 0) {
-                ret = 0x13;
+                nextState = 0x13;
                 ((ACHRstat *)self->m_objStat)->m_flg &= ~0x400;
                 buf[0] = self->m_owner->m_maxHp;
                 achrSetValue((ACHRstat *)self->m_objStat, 0x1B, buf);
@@ -1367,7 +1367,7 @@ int FshOutDead::exec()
         case 2:
             break;
     }
-    return ret;
+    return nextState;
 }
 
 void FshOutDead::exit()
@@ -1383,15 +1383,15 @@ extern "C" int utlRandLow(int, int, int);
 void FshOutDead::enter()
 {
     FshOutDead *self = this;
-    unsigned short sp0;
+    unsigned short reviveCount;
     float pos[4];
     FshDeadEffParam param;
 
     objGetPos((ObjStat *)self->m_objStat, pos);
     {
-        float y = gamGetGroundYAt(&g_gamMan, pos);
+        float groundY = gamGetGroundYAt(&g_gamMan, pos);
         param.m_pos[0] = pos[0];
-        param.m_pos[1] = y;
+        param.m_pos[1] = groundY;
         param.m_pos[2] = pos[2];
         param.m_rot[0] = -1.0f;
         param.m_rot[2] = 100.0f;
@@ -1411,11 +1411,11 @@ void FshOutDead::enter()
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x400;
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x2000;
     emyPlayMotion(self, (self->m_owner->m_unk18 != 0) ? 0xB : 0xA, 0x100);
-    achrGetValue((ACHRstat *)self->m_objStat, 0x5E, &sp0);
-    if (sp0 != 0 && self->m_owner->m_groupNo == 0) {
+    achrGetValue((ACHRstat *)self->m_objStat, 0x5E, &reviveCount);
+    if (reviveCount != 0 && self->m_owner->m_groupNo == 0) {
         self->m_step = 0;
-        sp0 -= utlRandLow(1, sp0, 4);
-        achrSetValue((ACHRstat *)self->m_objStat, 0x5E, &sp0);
+        reviveCount -= utlRandLow(1, reviveCount, 4);
+        achrSetValue((ACHRstat *)self->m_objStat, 0x5E, &reviveCount);
         self->m_reviveTimer = utlRandLow(0xFA, 0x1D4C, 4);
     } else {
         self->m_step = 1;
