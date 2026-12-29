@@ -534,6 +534,56 @@ static void list_sixteen()          // what the card leaves to the processor, in
     triangles(textured(4, true), 432, 12);
 }
 
+// The same state again and again, and between two of them what makes it another draw after all: a new
+// palette or new texels in the same place, a palette that something else has loaded, an area to draw in.
+static void list_again()
+{
+    ground();
+    Random r(77);
+    uint32_t words[256];
+    for (uint32_t &w : words)
+        w = 0x80406080;
+    put_image(kPictures[0].palette, 1, CT32, 16, 16, words, 1024);
+    put_image(kPictures[1].palette, 1, CT32, 8, 2, words + 1, 64);
+    int picture = 0;
+    for (int n = 0; n < 160; n++) {
+        const uint32_t what = r.below(8);
+        if (what == 0)
+            picture = (int)r.below(3);
+        if (what == 1 || what == 2) {           // colours, or leaves
+            const uint32_t all = what == 1 ? r.bits() | 0x80000000 : r.below(16) * 0x11111111;
+            for (uint32_t &w : words)           // all alike: which texel a pixel takes is not what is tried here
+                w = all;
+            if (what == 1)
+                put_image(kPictures[picture & 1].palette, 1, CT32, picture & 1 ? 8 : 16, picture & 1 ? 2 : 16, words, picture & 1 ? 64 : 1024);
+            else
+                put_image(kPictures[1].bp, 2, T4, 64, 32, words, 1024);
+        }
+        if (what == 3) {                        // the other context loads the other palette
+            const Picture &p = kPictures[picture ^ 1];
+            gs_write(0x07, p.bp | (uint64_t)p.bw << 14 | (uint64_t)p.psm << 20 | (uint64_t)p.log2 << 26 | (uint64_t)p.log2 << 30 | (uint64_t)p.palette << 37 | (uint64_t)1 << 61);
+        }
+        Kind k = textured(picture, false);
+        if (what == 4)
+            k.x1 = 100 + (int)r.below(400);
+        if (r.below(2))
+            gs_write(0x3F, 0);
+        triangles(k, 700 + (uint32_t)n, 1 + (int)r.below(3));
+    }
+    // A texture that takes the palette that is there, whoever loaded it.
+    const auto tex0 = [](int n, uint64_t load) {
+        const Picture &p = kPictures[n];
+        return p.bp | (uint64_t)p.bw << 14 | (uint64_t)p.psm << 20 | (uint64_t)p.log2 << 26 | (uint64_t)p.log2 << 30 | (uint64_t)p.palette << 37 | load << 61;
+    };
+    Kind k = textured(-2, false);
+    k.tex0 = tex0(0, 0);
+    for (int n = 0; n < 6; n++) {
+        gs_write(n & 1 ? 0x07 : 0x06, tex0(n & 1, 1));
+        triangles(k, 900 + (uint32_t)n, 3);
+    }
+    textures();
+}
+
 // A room with a camera, as a game draws one: floor, walls, crates, leaves, a
 // shadow, a glow, fog, and a darker frame around it.
 static void list_room()
@@ -947,7 +997,7 @@ static const List kLists[] = {
     {"alpha-factor", list_alpha_factor, Z24, 3, 3}, {"alpha-date", list_alpha_date, Z24, 3, 3}, {"alpha-texture", list_alpha_texture, Z24, 6, 6},
     {"alpha-itself", list_alpha_itself, Z24, 7, 7}, {"alpha-memory", list_alpha_memory, Z24, 3, 3}, {"alpha-part", list_alpha_part, Z24, 3, 3},
     {"alpha-behind", list_alpha_behind, Z24, 3, 3}, {"alpha-tested", list_alpha_tested, Z24, 3, 3}, {"alpha-nobody", list_alpha_nobody, Z16S, 3, 3},
-    {"by-hand", list_by_hand, Z24, 24, 35}, {"left-over", list_sixteen, Z24, 26, 40}, {"room", list_room, Z16S, 48, 80}};
+    {"by-hand", list_by_hand, Z24, 24, 35}, {"again", list_again, Z24, 8, 8}, {"left-over", list_sixteen, Z24, 26, 40}, {"room", list_room, Z16S, 48, 80}};
 
 // ------------------------------------------------------------ comparing
 

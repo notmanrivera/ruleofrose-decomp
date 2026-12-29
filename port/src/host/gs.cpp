@@ -2144,11 +2144,12 @@ static void hw_scene_done()
 static uint64_t draw_rows(const Queue &q, Rows rows);
 
 static bool g_hw_solid;                     // the draw is part of the scene
+static bool g_hw_goes_on;                   // the same state again is the same draw: it reads nothing it draws
 
 static void hw_begin()
 {
     hw_flush();
-    g_state_changed = false;
+    g_state_changed = g_hw_goes_on = false;
     Draw &d = g_hw_draw;
     d = Draw{};
     setup(d);
@@ -2249,6 +2250,11 @@ static void hw_begin()
         g_state_changed = false;        // hw_texture may bring a target back
     }
     g_hw_state = s;
+    const Range frame = picture_range(d.fpsm, d.fbp, d.fbw, (uint32_t)rows), depth = picture_range(d.zpsm, d.zbp, d.fbw, (uint32_t)rows);
+    const Range texture = d.tme ? picture_range(d.tex.psm, d.tex.bp[0], d.tex.bw[0], 1u << d.tex.th) : Range{0, 0};
+    const Range palette = indexed ? g_clut_load.from : Range{0, 0};
+    const auto drawn = [&](Range r) { return overlap(r, frame) || (d.zwrite && overlap(r, depth)); };
+    g_hw_goes_on = !s.reads_picture() && !drawn(texture) && !drawn(palette);
 }
 
 static void hw_enqueue(int type, const Vertex *v, int n)
@@ -2507,6 +2513,7 @@ static void hw_grain(uint64_t v)
 // Between two pictures: the option may have changed, unused textures go.
 static void hw_turn()
 {
+    g_state_changed = true;
     int want = std::max(1, std::min(8, (int)g_enhance.resolution));
     if (!gs_wants_card())
         want = 0;
@@ -2901,11 +2908,43 @@ void gs_read_image(void *out, uint32_t size)
         }
 }
 
+// Whether the draw that the card is making goes on after this: the register has the value already, or no
+// draw goes by it. The game sends all of its state for each thing it draws, changed or not.
+static bool gs_same(int reg, uint64_t v)
+{
+    if (!g_hw_scale || !g_hw_goes_on)
+        return false;
+    const Context &c = g.ctx[reg & 1];
+    switch (reg) {
+    case 0x06: case 0x07:       // with a palette: none is loaded, or the last one again
+        return c.tex0 == v && ((field(v, 20, 6) & 7) < 3 || !field(v, 61, 3) || (g_clut_load.tex0 == v && g_clut_load.texclut == g.texclut));
+    case 0x08: case 0x09: return c.clamp == v;
+    case 0x14: case 0x15: return c.tex1 == v;
+    case 0x18: case 0x19: return c.xyoffset == v;
+    case 0x1A: return g.prmodecont == v;
+    case 0x1B: return g.prmode == v;
+    case 0x1C: case 0x3F: return true;                  // TEXCLUT, which a TEX0 looks at; TEXFLUSH
+    case 0x34: case 0x35: return c.miptbp1 == v;
+    case 0x36: case 0x37: return c.miptbp2 == v;
+    case 0x3B: return g.texa == v;
+    case 0x3D: return g.fogcol == v;
+    case 0x40: case 0x41: return c.scissor == v;
+    case 0x42: case 0x43: return c.alpha == v;
+    case 0x46: return g.colclamp == v;
+    case 0x47: case 0x48: return g.ctx[reg - 0x47].test == v;
+    case 0x49: return g.pabe == v;
+    case 0x4A: case 0x4B: return c.fba == v;
+    case 0x4C: case 0x4D: return c.frame == v;
+    case 0x4E: case 0x4F: return c.zbuf == v;
+    }
+    return false;
+}
+
 void gs_write(int reg, uint64_t v)
 {
     Context *c = g.ctx;
     if (reg > 0x05 && reg != 0x0A && reg != 0x0C && reg != 0x0D && reg < 0x50)
-        g_state_changed = true;
+        g_state_changed |= !gs_same(reg, v);
     switch (reg) {
     case 0x00:
         g_state_changed |= g.prim != (v & 0x7FF);
