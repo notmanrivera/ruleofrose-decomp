@@ -118,9 +118,9 @@ static unsigned int classifyBox(void *, const void *first, const void *second)
 {
     const I3dViewState &view = *(const I3dViewState *)first;
     const I3dMatrix &box = *(const I3dMatrix *)second;
-    if (clipBox(view.m_unk260, box, true))
+    if (clipBox(view.m_viewProjMatrix, box, true))
         return 0;
-    return clipBox(view.m_unk1A0, box, false) ? 2 : 1;
+    return clipBox(view.m_fullClipMatrix, box, false) ? 2 : 1;
 }
 
 static const I3dKernel classify268B0(0x002268B0, I3dKernel::Integer, 0,
@@ -135,7 +135,7 @@ static unsigned int viewDepth(void *, const void *first, const void *second)
     const I3dViewState &view = *(const I3dViewState *)first;
     const I3dVector &position = *(const I3dVector *)second;
     I3dFloat result;
-    result.value = vuAdd(0.0f, vuDot(view.m_unk360, position, 2));
+    result.value = vuAdd(0.0f, vuDot(view.m_depthPlaneMatrix, position, 2));
     return result.bits;
 }
 
@@ -275,7 +275,7 @@ static void testBounds(unsigned int test)
     BoundsGroup group = {0, boxes, {0, 0, 0}, (unsigned short)(1 + test % 4)};
     unsigned int seed = test + 1;
     I3dMatrix *matrices[] = {bones, bones+1, bones+2, bones+3, boxes, boxes+1, boxes+2,
-                             boxes+3, &world, &view.m_unk1A0, &view.m_unk260};
+                             boxes+3, &world, &view.m_fullClipMatrix, &view.m_viewProjMatrix};
     for (int i = 0; i < 11; ++i)
         for (int row = 0; row < 4; ++row)
             for (int lane = 0; lane < 4; ++lane) {
@@ -302,11 +302,11 @@ static void decodeKey(I3dVector out, const QuantizedRoot &root, unsigned short i
                       bool packed, const I3dVector scale, const I3dVector base)
 {
     if (!packed) {
-        const I3dVector *table = (const I3dVector *)i3dAddress(root.root.m_unk20);
+        const I3dVector *table = (const I3dVector *)i3dAddress(root.root.m_vectorTable);
         memcpy(out, table[index], sizeof(I3dVector));
         return;
     }
-    const PackedVector *table = (const PackedVector *)i3dAddress(root.root.m_unk28);
+    const PackedVector *table = (const PackedVector *)i3dAddress(root.root.m_packedTable);
     for (int lane = 0; lane < 4; ++lane) {
         float value = table[index].lanes[lane] * (1.0f / 32768.0f);
         out[lane] = scale ? vuAdd(vuAdd(base[lane], 0.0f), vuMul(value, scale[lane])) : value;
@@ -323,8 +323,8 @@ static unsigned int decodePair(const unsigned int *args)
     I3dVector (*out)[3] = (I3dVector (*)[3])i3dAddress(args[0]);
     const unsigned short *key = (const unsigned short *)i3dAddress(args[1]);
     const QuantizedRoot &root = *(const QuantizedRoot *)i3dAddress(args[2]);
-    unsigned int flags = root.root.m_unk10;
-    for (int i = 0; i < 2; ++i, key += root.root.m_unk12) {
+    unsigned int flags = root.root.m_encodingMask;
+    for (int i = 0; i < 2; ++i, key += root.root.m_keyStride) {
         decodeKey(out[i][0], root, key[2], flags & 8, root.translationScale, root.translationBase);
         decodeKey(out[i][1], root, key[3], flags & 1, 0, 0);
         if (flags & 2) {
@@ -352,10 +352,10 @@ static void testKeys(unsigned int test)
     I3dVector table[8], out[2][3];
     PackedVector packed[8];
     unsigned short key[10] = {0, 0, 1, 3, 5, 0, 0, 2, 4, 6};
-    root.root.m_unk10 = test & 31;
-    root.root.m_unk12 = 5;
-    root.root.m_unk20 = (unsigned int)table;
-    root.root.m_unk28 = (unsigned int)packed;
+    root.root.m_encodingMask = test & 31;
+    root.root.m_keyStride = 5;
+    root.root.m_vectorTable = (unsigned int)table;
+    root.root.m_packedTable = (unsigned int)packed;
     unsigned int seed = test + 1;
     for (int i = 0; i < 8; ++i)
         for (int lane = 0; lane < 4; ++lane) {
@@ -374,16 +374,16 @@ static void testKeys(unsigned int test)
 static void modelOutputs(const unsigned int *args, I3dWrites &writes)
 {
     const I3rRoot &root = *(const I3rRoot *)i3dAddress(args[0]);
-    writes.add(i3dAddress(args[1]), I3D_U24(root.m_unk18[3].m_unk4) * sizeof(I3dMatrix));
+    writes.add(i3dAddress(args[1]), I3D_U24(root.m_itemLists[3].m_typeAndCount) * sizeof(I3dMatrix));
 }
 
 static unsigned int modelMatrices(const unsigned int *args)
 {
     const I3rRoot &root = *(const I3rRoot *)i3dAddress(args[0]);
-    const I3rItemData &nodes = root.m_unk18[3];
+    const I3rItemData &nodes = root.m_itemLists[3];
     I3dMatrix *model = (I3dMatrix *)i3dAddress(args[1]);
     const I3dMatrix *local = (const I3dMatrix *)i3dAddress(args[2]);
-    for (unsigned int i = 0; i < I3D_U24(nodes.m_unk4); ++i) {
+    for (unsigned int i = 0; i < I3D_U24(nodes.m_typeAndCount); ++i) {
         const short *parent = (const short *)i3dAddress(nodes.m_entries[i].m_unk0);
         if (*parent < 0)
             memcpy(model[i], local[i], sizeof(I3dMatrix));
@@ -409,8 +409,8 @@ static void testModel(unsigned int test)
     I3rItemEntry entries[8] = {};
     short parents[8];
     I3dMatrix model[8], local[8];
-    root.m_unk18 = lists;
-    lists[3].m_unk4 = (test % 9) | 0xA0000000u;
+    root.m_itemLists = lists;
+    lists[3].m_typeAndCount = (test % 9) | 0xA0000000u;
     lists[3].m_entries = entries;
     unsigned int seed = test + 1;
     for (int i = 0; i < 8; ++i) {
@@ -612,9 +612,9 @@ static void centerOutputs(const unsigned int *args, I3dWrites &writes)
 static unsigned int centerOfVertices(const unsigned int *args)
 {
     const I3dDmaBuffer &buffer = *(const I3dDmaBuffer *)i3dAddress(args[0]);
-    const I3dVector *vertices = (const I3dVector *)i3dAddress(buffer.m_unk00);
+    const I3dVector *vertices = (const I3dVector *)i3dAddress(buffer.m_bufferAddr);
     I3dVector result = {0.0f, 0.0f, 0.0f, 1.0f};
-    unsigned int count = buffer.m_unk08;
+    unsigned int count = buffer.m_vertexCount;
     for (unsigned int i = 0; i < count; ++i)
         for (int lane = 0; lane < 3; ++lane)
             result[lane] = vuAdd(result[lane], vertices[i][lane]);
@@ -638,10 +638,10 @@ static void testCenter(unsigned int test)
 {
     I3dDmaBuffer buffer = {};
     I3dVector vertices[32], out = {};
-    buffer.m_unk00 = (unsigned int)vertices;
-    buffer.m_unk08 = 1 + test % 32;
+    buffer.m_bufferAddr = (unsigned int)vertices;
+    buffer.m_vertexCount = 1 + test % 32;
     unsigned int seed = test + 1;
-    for (unsigned int i = 0; i < buffer.m_unk08; ++i)
+    for (unsigned int i = 0; i < buffer.m_vertexCount; ++i)
         for (int lane = 0; lane < 4; ++lane) {
             seed = 1664525u * seed + 1013904223u;
             vertices[i][lane] = (int)(seed >> 16) / 32768.0f - 1.0f;
@@ -659,7 +659,7 @@ static unsigned int singleKey(const unsigned int *args)
     I3dVector *out = (I3dVector *)i3dAddress(args[0]);
     const unsigned short *key = (const unsigned short *)i3dAddress(args[1]);
     const QuantizedRoot &root = *(const QuantizedRoot *)i3dAddress(args[2]);
-    unsigned int flags = root.root.m_unk10;
+    unsigned int flags = root.root.m_encodingMask;
     decodeKey(out[0], root, key[2], flags & 8, root.translationScale, root.translationBase);
     decodeKey(out[1], root, key[3], flags & 1, 0, 0);
     if (flags & 2) {
@@ -686,9 +686,9 @@ static void testSingle(unsigned int test)
     I3dVector table[4], out[3] = {};
     PackedVector packed[4];
     unsigned short key[5] = {0, 0, 1, 2, 3};
-    root.root.m_unk10 = test & 31;
-    root.root.m_unk20 = (unsigned int)table;
-    root.root.m_unk28 = (unsigned int)packed;
+    root.root.m_encodingMask = test & 31;
+    root.root.m_vectorTable = (unsigned int)table;
+    root.root.m_packedTable = (unsigned int)packed;
     unsigned int seed = test + 1;
     for (int i = 0; i < 4; ++i)
         for (int lane = 0; lane < 4; ++lane) {
@@ -1056,12 +1056,12 @@ static void skinOutputs(const unsigned int *args, I3dWrites &writes)
         buffers[i] = (const I3dDmaBuffer *)i3dAddress(args[i]);
         writes.add(buffers[i], sizeof(I3dDmaBuffer));
     }
-    unsigned int size = buffers[0]->m_unk08 * sizeof(I3dVector);
+    unsigned int size = buffers[0]->m_vertexCount * sizeof(I3dVector);
     for (int i = 0; i < 2; ++i) {
-        unsigned int start = buffers[i]->m_unk00;
-        if (buffers[i]->m_unk10 == 0) {
+        unsigned int start = buffers[i]->m_bufferAddr;
+        if (buffers[i]->m_isDynamic == 0) {
             start = out;
-            out += buffers[i]->m_unk08 * sizeof(I3dVector);
+            out += buffers[i]->m_vertexCount * sizeof(I3dVector);
         }
         writes.add(i3dAddress(start), size);
     }
@@ -1072,12 +1072,12 @@ static SkinPad *skinBegin(const unsigned int *args)
 {
     const I3dDmaBuffer &positions = *(const I3dDmaBuffer *)i3dAddress(args[0]);
     const I3dDmaBuffer &normals = *(const I3dDmaBuffer *)i3dAddress(args[1]);
-    unsigned int size = positions.m_unk08 * sizeof(I3dVector);
+    unsigned int size = positions.m_vertexCount * sizeof(I3dVector);
     SkinPad *pad = skinPad();
 
-    memcpy(pad->positions, i3dAddress(positions.m_unk00), size);
+    memcpy(pad->positions, i3dAddress(positions.m_bufferAddr), size);
     memset(pad->skinnedPositions, 0, size);
-    memcpy(pad->normals, i3dAddress(normals.m_unk00), size);
+    memcpy(pad->normals, i3dAddress(normals.m_bufferAddr), size);
     memset(pad->skinnedNormals, 0, size);
     return pad;
 }
@@ -1086,11 +1086,11 @@ static unsigned int skinEnd(const unsigned int *args, const SkinPad *pad)
 {
     I3dDmaBuffer *positions = (I3dDmaBuffer *)i3dAddress(args[0]);
     I3dDmaBuffer *normals = (I3dDmaBuffer *)i3dAddress(args[1]);
-    unsigned int size = positions->m_unk08 * sizeof(I3dVector);
+    unsigned int size = positions->m_vertexCount * sizeof(I3dVector);
     unsigned int end = i3dDmaBufferBindVertexScratch(normals, i3dDmaBufferBindVertexScratch(positions, skinAligned(args[2])));
 
-    memcpy(i3dAddress(positions->m_unk00), pad->skinnedPositions, size);
-    memcpy(i3dAddress(normals->m_unk00), pad->skinnedNormals, size);
+    memcpy(i3dAddress(positions->m_bufferAddr), pad->skinnedPositions, size);
+    memcpy(i3dAddress(normals->m_bufferAddr), pad->skinnedNormals, size);
     return skinAligned(end);
 }
 
@@ -1154,16 +1154,16 @@ static SkinTest &skinTest(unsigned int test)
             *to = special.value;    // any number at all, infinities and denormals too
     }
     for (int i = 0; i < 2; ++i) {
-        data.buffers[i].m_unk00 = (unsigned int)data.sources[i];
-        data.buffers[i].m_unk04 = data.buffers[i].m_unk08 = 1 + test % 32;
-        data.buffers[i].m_unk10 = test >> (5 + i) & 1;
+        data.buffers[i].m_bufferAddr = (unsigned int)data.sources[i];
+        data.buffers[i].m_qwordCount = data.buffers[i].m_vertexCount = 1 + test % 32;
+        data.buffers[i].m_isDynamic = test >> (5 + i) & 1;
         data.parts[i].influences = data.influences[i];
         data.parts[i].matrix = (test + i) % 3;
         data.parts[i].count = 3 + (test + 7 * i) % 37;
         data.entries[i].m_unk0 = (int)&data.parts[i];
         for (int j = 0; j < 40; ++j) {
             seed = seed * 1664525u + 1013904223u;
-            data.influences[i][j].offset = (seed >> 16) % data.buffers[0].m_unk08 * sizeof(I3dVector);
+            data.influences[i][j].offset = (seed >> 16) % data.buffers[0].m_vertexCount * sizeof(I3dVector);
             data.influences[i][j].weight = (seed >> 8 & 0xFF) / 255.0f;
         }
     }
@@ -1285,16 +1285,16 @@ static unsigned int makeFog(const unsigned int *args)
         value = value < 1.0f ? value : 1.0f;
         color.bits |= (unsigned int)(int)vuMul(value, 255.0f) << (8 * lane);
     }
-    fog->m_unk10 = color.value;
-    fog->m_unk14 = 0.0f;
+    fog->m_fogColor = color.value;
+    fog->m_fogColorHigh = 0.0f;
 
     float base = vuMul(vuAdd(1.0f, -settings.nearestLight), 255.0f);
     float range = vuAdd(base, -vuMul(vuAdd(1.0f, -settings.farthestLight), 255.0f));
     float slope = fpuDivide(vuMul(settings.farthest, range), vuAdd(settings.farthest, -settings.nearest));
-    fog->m_unk00[0] = 0.0f;
-    fog->m_unk00[1] = 0.0f;
-    fog->m_unk00[2] = vuAdd(base, -slope);
-    fog->m_unk00[3] = vuMul(settings.nearest, slope);
+    fog->m_fogParams[0] = 0.0f;
+    fog->m_fogParams[1] = 0.0f;
+    fog->m_fogParams[2] = vuAdd(base, -slope);
+    fog->m_fogParams[3] = vuMul(settings.nearest, slope);
 
     unsigned int packet = i3dDrawGetWriteCursor(draw);
     fog->m_packet = (packet << 4) >> 4;     // for a DMA tag
@@ -1336,7 +1336,7 @@ static unsigned int textureMaps(const unsigned int *args)
     unsigned int *start = (unsigned int *)args[0];
     const I3rItemData &list = ((const I3rItemEntry *)args[1])->m_itemData[3];
     const I3dViewState &view = *(const I3dViewState *)args[2];
-    unsigned int count = I3D_U24(list.m_unk4);
+    unsigned int count = I3D_U24(list.m_typeAndCount);
     unsigned int *packet = start;
     bool used = false;
 
@@ -1362,7 +1362,7 @@ static unsigned int textureMaps(const unsigned int *args)
                     I3dMatrix matrix;
                     if (map.kind == 1) {
                         I3dMatrix turn = {{0}, {0}, {0}, {0.0f, 0.0f, 0.0f, 1.0f}};
-                        memcpy(turn, view.m_unkE0, 3 * sizeof(I3dVector));
+                        memcpy(turn, view.m_viewMatrix, 3 * sizeof(I3dVector));
                         vuProduct(matrix, D_00303800, turn);
                     } else {
                         memcpy(matrix, map.matrix, sizeof matrix);
@@ -1456,9 +1456,9 @@ static unsigned int materialPacket(const unsigned int *args)
             const RegisterList &list = *(const RegisterList *)lists->m_unk0;
             for (unsigned int i = 0; i < list.count; ++i) {
                 const RegisterSetting &setting = list.settings[i];
-                const I3dRenderStageEntry &fixed = stage.m_unk838[setting.index];
-                unsigned long long mask = twoWords(setting.mask) | fixed.m_unk8;
-                packet[0] = (fixed.m_unk0 & mask) | (twoWords(setting.value) & ~mask);
+                const I3dRenderStageEntry &fixed = stage.m_gsRegDefaults[setting.index];
+                unsigned long long mask = twoWords(setting.mask) | fixed.m_maskBits;
+                packet[0] = (fixed.m_defaultBits & mask) | (twoWords(setting.value) & ~mask);
                 packet[1] = setting.index;
                 packet += 2;
             }
@@ -1482,7 +1482,7 @@ static unsigned int materialPacket(const unsigned int *args)
     if (material.lighting == 0)
         memcpy(packet + 6, white, sizeof(I3dVector));
     else if (material.ambientLight != 0)
-        memcpy(packet + 6, &light->m_unk00, sizeof(I3dVector));
+        memcpy(packet + 6, &light->m_ambientColor, sizeof(I3dVector));
     else
         memcpy(packet + 6, black, sizeof(I3dVector));
     packet += 8;
@@ -1569,18 +1569,18 @@ static unsigned int drawItem(const unsigned int *args)
     I3dRenderItemContext *context = (I3dRenderItemContext *)args[3];
     unsigned int binds = (unsigned int)item.m_info;
 
-    context->m_unkA4 = binds;
+    context->m_bindMatrixDesc = binds;
     if (mode == 2) {
-        unsigned int bounds[8] = {(unsigned int)stage->m_unk834, context->m_unkA0, binds,
+        unsigned int bounds[8] = {(unsigned int)stage->m_viewState, context->m_boneDesc, binds,
                                   (unsigned int)context->m_unk94, (unsigned int)context->m_unk98, 0, 0, 0};
         mode = bounds26920.run(bounds);
         if (mode == 0)
             return 0;
     }
 
-    const BoneIndices &bones = *(const BoneIndices *)context->m_unkA0;
-    context->m_unk248 = (void *)0x70002000;     // the scratchpad's; skinning looks for them there
-    context->m_unk24C = (void *)0x70003000;
+    const BoneIndices &bones = *(const BoneIndices *)context->m_boneDesc;
+    context->m_skinPosMatrices = (void *)0x70002000;     // the scratchpad's; skinning looks for them there
+    context->m_skinNormMatrices = (void *)0x70003000;
     context->m_unk250 = bones.count <= 0x40;
     if (bones.count <= 0x40) {
         unsigned int matrices[8] = {0x70002000, 0x70003000, (unsigned int)context->m_unk98,
@@ -1589,18 +1589,18 @@ static unsigned int drawItem(const unsigned int *args)
     }
 
     const I3rItemEntry *entry = item.m_data->m_entries;
-    const I3rItemEntry *end = entry + I3D_U24(item.m_data->m_unk4);
+    const I3rItemEntry *end = entry + I3D_U24(item.m_data->m_typeAndCount);
     do {
         const ItemGroup &group = *(const ItemGroup *)entry->m_unk0;
         bool oneBone = (group.flags & 8) != 0;
         const I3dMatrix &world = *(const I3dMatrix *)context->m_unk94;
 
         if (oneBone)
-            vuProduct(context->m_unk40, world, context->m_unk98[bones.indices[*group.bone]]);
-        addItemMatrices(stage->m_draw, context, oneBone ? context->m_unk40 : world);
+            vuProduct(context->m_itemMatrix, world, context->m_unk98[bones.indices[*group.bone]]);
+        addItemMatrices(stage->m_draw, context, oneBone ? context->m_itemMatrix : world);
 
         const I3rItemData &parts = *entry->m_itemData;
-        const I3rItemEntry *partsEnd = parts.m_entries + I3D_U24(parts.m_unk4);
+        const I3rItemEntry *partsEnd = parts.m_entries + I3D_U24(parts.m_typeAndCount);
         // Both are in C, but the PC may round a depth differently. A check is of
         // this function only, so there they are the original's.
         if (i3dChecking) {
@@ -1743,7 +1743,7 @@ static unsigned int interpolatePose(const unsigned int *args)
     I3dVector frames[4][3];
     unsigned int decode[8] = {(unsigned int)frames, args[0], args[1], 0, 0, 0, 0, 0};
     decodePair(decode);
-    bool unitScale = (root.m_unk10 & 2) != 0;
+    bool unitScale = (root.m_encodingMask & 2) != 0;
     if (flags & 0x222) {
         // The tangent indices are interleaved with the values of the two keys.
         decode[0] = (unsigned int)frames[2];
@@ -1775,8 +1775,8 @@ static void testPose(unsigned int test)
     QuantizedRoot root = {};
     I3dVector table[8], out[3] = {};
     unsigned short keys[16] = {0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4};
-    root.root.m_unk20 = (unsigned int)table;
-    root.root.m_unk12 = 5;
+    root.root.m_vectorTable = (unsigned int)table;
+    root.root.m_keyStride = 5;
     unsigned int seed = test + 1;
     for (int i = 0; i < 8; ++i) {
         for (int lane = 0; lane < 4; ++lane) {

@@ -280,10 +280,10 @@ float DogModel::collide(DogModelHit *theHit, const float *theFrom, const float *
     ASSERT(m_colli_tbl);
     query.m_colli_tbl = m_colli_tbl;
     query.m_func = segmentContactCallback;
-    query.m_unk20 = 1;
+    query.m_allGroups = 1;
     theHit->m_node = -1;
     theHit->m_pos.m_w = -1.0f;
-    query.m_unk14 = 0;
+    query.m_nodeFunc = 0;
     query.m_user = theHit;
 
 
@@ -369,10 +369,10 @@ float DogModel::collideSphere(DogModelHit *theHit, const float *thePos, float th
     ASSERT(m_colli_tbl);
     query.m_colli_tbl = m_colli_tbl;
     query.m_func = segmentContactCallback;
-    query.m_unk20 = 1;
+    query.m_allGroups = 1;
     theHit->m_node = -1;
     theHit->m_pos.m_w = -1.0f;
-    query.m_unk14 = 0;
+    query.m_nodeFunc = 0;
     query.m_user = theHit;
 
 
@@ -455,7 +455,7 @@ float DogModel::getGroundY(const float *theFrom, const float *theTo)
     query.m_colli_tbl = m_colli_tbl;
     query.m_func = segmentContactCallback;
     query.m_user = &hit;
-    query.m_unk14 = 0;
+    query.m_nodeFunc = 0;
     int ng = get_nGroup();
 
 
@@ -548,8 +548,8 @@ float DogModel::collideWall(const float *theFrom, const float *theTo, float theR
     query.m_colli_tbl = m_colli_tbl;
     query.m_group = -1;
     query.m_func = wallContactCallback;
-    query.m_unk20 = 1;
-    query.m_unk14 = 0;
+    query.m_allGroups = 1;
+    query.m_nodeFunc = 0;
     query.m_user = theHit;
     int ng = get_nGroup();
 

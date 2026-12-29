@@ -392,7 +392,7 @@ int i3dPictureSwizzleMipLevels(struct I3dPicture *thePicture)
             unsigned int pageConverted[2048];
         } bits8;
     } buffer;
-    unsigned int count = thePicture->m_unk120;
+    unsigned int count = thePicture->m_levelCount;
     unsigned int level;
 
     for (level = 0; level < count; ++level) {
@@ -924,7 +924,7 @@ static inline void setPictureSize(struct I3dPicture *thePicture, const int *theW
 // BITBLTBUF (same source and destination) and TRXREG of a level.
 static inline void setLevelTransfer(I3dPictureLevel *theLevel, int theFormat, int theWidth, int theHeight)
 {
-    unsigned long long buffer = theLevel->m_unk18;
+    unsigned long long buffer = theLevel->m_baseBlock;
     unsigned long long width;
     unsigned long long low;
     register unsigned long long format PS2_REG("$15");
@@ -935,7 +935,7 @@ static inline void setLevelTransfer(I3dPictureLevel *theLevel, int theFormat, in
     format = (unsigned long long)(theFormat & 0x3F) << 56;
     low = (buffer << 32) | ((unsigned long long)(theFormat & 0x3F) << 24);
     buffer |= format;
-    width = theLevel->m_unk1C;
+    width = theLevel->m_bufferWidth;
     width &= 0x3F;
     buffer |= low;
     buffer |= (width << 16) | (width << 48);
@@ -947,9 +947,9 @@ static inline void setLevelTransfer(I3dPictureLevel *theLevel, int theFormat, in
 
 // MIPTBP1/2: base and width of three levels.
 #define MIP_BASES(l) \
-    ((signedBits((l)[0].m_unk18) & 0x3FFF) | ((signedBits((l)[0].m_unk1C) & 0x3F) << 14) | \
-     ((signedBits((l)[1].m_unk18) & 0x3FFF) << 20) | ((signedBits((l)[1].m_unk1C) & 0x3F) << 34) | \
-     ((signedBits((l)[2].m_unk18) & 0x3FFF) << 40) | ((signedBits((l)[2].m_unk1C) & 0x3F) << 54))
+    ((signedBits((l)[0].m_baseBlock) & 0x3FFF) | ((signedBits((l)[0].m_bufferWidth) & 0x3F) << 14) | \
+     ((signedBits((l)[1].m_baseBlock) & 0x3FFF) << 20) | ((signedBits((l)[1].m_bufferWidth) & 0x3F) << 34) | \
+     ((signedBits((l)[2].m_baseBlock) & 0x3FFF) << 40) | ((signedBits((l)[2].m_bufferWidth) & 0x3F) << 54))
 
 // Fills a picture from picture theIndex of a TM2 file: the pixels, buffer
 // address and transfer registers of each level, TEX0, TEX1 and MIPTBP1/2.
@@ -970,7 +970,7 @@ int i3dLoadPicture(struct I3dPicture *thePicture, struct Tm2Header *theFile,
     picture = i3dGetTm2PictureHeader(theFile, theIndex);
     i3dGetTm2MipByteSize(picture, 0, &width, &height);
     setPictureSize(thePicture, &width, &height);
-    thePicture->m_unk120 = picture->MipMapTextures;
+    thePicture->m_levelCount = picture->MipMapTextures;
 
     if (picture->ImageType == 1) {
         format = theFlag ? 0xA : 2;
@@ -986,7 +986,7 @@ int i3dLoadPicture(struct I3dPicture *thePicture, struct Tm2Header *theFile,
         format = 0;
     }
 
-    for (level = 0; level < thePicture->m_unk120; ++level) {
+    for (level = 0; level < thePicture->m_levelCount; ++level) {
         I3dPictureLevel *info;
         int levelWidth = 0;
         int levelHeight = 0;
@@ -1005,38 +1005,38 @@ int i3dLoadPicture(struct I3dPicture *thePicture, struct Tm2Header *theFile,
                 int blockWidth = *columns;
                 int blockHeight = *rows;
 
-                info->m_unk18 = block;
+                info->m_baseBlock = block;
                 block = i3dAdvanceVramBlock(block, blockWidth, blockHeight, format);
             }
         }
         if (format == 0x13 || format == 0x14) {
-            info->m_unk1C = ((levelWidth + 0x7F) >> 7) * 2;
+            info->m_bufferWidth = ((levelWidth + 0x7F) >> 7) * 2;
         } else {
-            info->m_unk1C = (levelWidth + 0x3F) >> 6;
+            info->m_bufferWidth = (levelWidth + 0x3F) >> 6;
         }
         setLevelTransfer(info, format, levelWidth, levelHeight);
     }
     {
         unsigned int unused;
 
-        for (unused = thePicture->m_unk120; unused < 7; ++unused) {
+        for (unused = thePicture->m_levelCount; unused < 7; ++unused) {
             thePicture->m_levels[unused].m_pixels = 0;
             thePicture->m_levels[unused].m_qwordCount = 0;
-            thePicture->m_levels[unused].m_unk18 = 0;
-            thePicture->m_levels[unused].m_unk1C = 0;
+            thePicture->m_levels[unused].m_baseBlock = 0;
+            thePicture->m_levels[unused].m_bufferWidth = 0;
             thePicture->m_levels[unused].m_bitbltbuf = 0;
             thePicture->m_levels[unused].m_trxreg = 0;
         }
     }
 
-    thePicture->m_resource.m_unk00 = &thePicture->m_resource;
-    thePicture->m_resource.m_unk04 = (block + 0x1F) >> 5;
+    thePicture->m_resource.m_owner = &thePicture->m_resource;
+    thePicture->m_resource.m_blockCount = (block + 0x1F) >> 5;
     {
-        unsigned long long tex0 = (unsignedBits(thePicture->m_levels[0].m_unk18) & 0x3FFF) |
+        unsigned long long tex0 = (unsignedBits(thePicture->m_levels[0].m_baseBlock) & 0x3FFF) |
                                   (picture->GsTex0 & (3ULL << 35));
         long long rowBits = i3dCalcLogSize(height);
         long long columnBits = i3dCalcLogSize(width);
-        unsigned long long rest = ((unsignedBits(thePicture->m_levels[0].m_unk1C) & 0x3F) << 14) |
+        unsigned long long rest = ((unsignedBits(thePicture->m_levels[0].m_bufferWidth) & 0x3F) << 14) |
                                   (picture->GsTex0 & (1ULL << 34));
 
         tex0 |= ((rowBits & 0xF) << 30) | ((columnBits & 0xF) << 26);
@@ -1044,11 +1044,11 @@ int i3dLoadPicture(struct I3dPicture *thePicture, struct Tm2Header *theFile,
         thePicture->m_tex0 = tex0;
     }
     thePicture->m_tex1 = picture->GsTex1;
-    thePicture->m_unk28 = (long long)(format & 0x3F) << 20;
-    thePicture->m_unk30 = MIP_BASES(&thePicture->m_levels[1]);
-    thePicture->m_unk38 = MIP_BASES(&thePicture->m_levels[4]);
+    thePicture->m_tex2 = (long long)(format & 0x3F) << 20;
+    thePicture->m_mipBasesLow = MIP_BASES(&thePicture->m_levels[1]);
+    thePicture->m_mipBasesHigh = MIP_BASES(&thePicture->m_levels[4]);
     thePicture->m_unk10 = 1;
-    thePicture->m_unk14 = 0;
+    thePicture->m_isVramResident = 0;
     return 0;
 }
 
@@ -1061,16 +1061,16 @@ int i3dPictureInitFromDesc(struct I3dPicture *thePicture, const I3dPictureDesc *
     i3dPictureReleaseResource(thePicture);
     thePicture->m_width = theDesc->m_width;
     thePicture->m_height = theDesc->m_height;
-    thePicture->m_unk120 = theDesc->m_levelCount;
-    for (level = 0; level < thePicture->m_unk120; ++level) {
+    thePicture->m_levelCount = theDesc->m_levelCount;
+    for (level = 0; level < thePicture->m_levelCount; ++level) {
         I3dPictureLevel *info = &thePicture->m_levels[level];
         int width = theDesc->m_width >> level;
 
-        info->m_unk18 = theDesc->m_levelBase[level];
+        info->m_baseBlock = theDesc->m_levelBase[level];
         if (theDesc->m_format == 0x13 || theDesc->m_format == 0x14) {
-            info->m_unk1C = ((width + 0x7F) >> 7) * 2;
+            info->m_bufferWidth = ((width + 0x7F) >> 7) * 2;
         } else {
-            info->m_unk1C = (width + 0x3F) >> 6;
+            info->m_bufferWidth = (width + 0x3F) >> 6;
         }
         info->m_pixels = 0;
         info->m_qwordCount = 0;
@@ -1080,27 +1080,27 @@ int i3dPictureInitFromDesc(struct I3dPicture *thePicture, const I3dPictureDesc *
     {
         unsigned int unused;
 
-        for (unused = thePicture->m_unk120; unused < 7; ++unused) {
+        for (unused = thePicture->m_levelCount; unused < 7; ++unused) {
             thePicture->m_levels[unused].m_pixels = 0;
             thePicture->m_levels[unused].m_qwordCount = 0;
-            thePicture->m_levels[unused].m_unk18 = 0;
-            thePicture->m_levels[unused].m_unk1C = 0;
+            thePicture->m_levels[unused].m_baseBlock = 0;
+            thePicture->m_levels[unused].m_bufferWidth = 0;
             thePicture->m_levels[unused].m_bitbltbuf = 0;
             thePicture->m_levels[unused].m_trxreg = 0;
         }
     }
 
-    thePicture->m_resource.m_unk04 = 0;
-    thePicture->m_resource.m_unk00 = &thePicture->m_resource;
+    thePicture->m_resource.m_blockCount = 0;
+    thePicture->m_resource.m_owner = &thePicture->m_resource;
     {
-        unsigned long long tex0 = (unsignedBits(thePicture->m_levels[0].m_unk18) & 0x3FFF) |
+        unsigned long long tex0 = (unsignedBits(thePicture->m_levels[0].m_baseBlock) & 0x3FFF) |
                                   (((unsigned long long)theDesc->m_texFunction & 3) << 35);
         long long rowBits = i3dCalcLogSize(theDesc->m_height);
         long long columnBits = i3dCalcLogSize(theDesc->m_width);
 
         tex0 |= ((rowBits & 0xF) << 30) | ((columnBits & 0xF) << 26);
         thePicture->m_tex0 = tex0 |
-        (((unsignedBits(thePicture->m_levels[0].m_unk1C) & 0x3F) << 14) |
+        (((unsignedBits(thePicture->m_levels[0].m_bufferWidth) & 0x3F) << 14) |
                                (((unsigned long long)theDesc->m_hasAlpha & 1) << 34));
     }
     thePicture->m_tex1 = ((unsigned long long)theDesc->m_lodMethod & 1) |
@@ -1110,11 +1110,11 @@ int i3dPictureInitFromDesc(struct I3dPicture *thePicture, const I3dPictureDesc *
         (((unsigned long long)theDesc->m_mipAddress & 1) << 9) |
         (((unsigned long long)theDesc->m_lodL & 3) << 19) |
         (((unsigned long long)theDesc->m_lodK & 0xFFF) << 32);
-    thePicture->m_unk28 = ((unsigned long long)theDesc->m_format & 0x3F) << 20;
-    thePicture->m_unk30 = MIP_BASES(&thePicture->m_levels[1]);
-    thePicture->m_unk38 = MIP_BASES(&thePicture->m_levels[4]);
+    thePicture->m_tex2 = ((unsigned long long)theDesc->m_format & 0x3F) << 20;
+    thePicture->m_mipBasesLow = MIP_BASES(&thePicture->m_levels[1]);
+    thePicture->m_mipBasesHigh = MIP_BASES(&thePicture->m_levels[4]);
     thePicture->m_unk10 = 1;
-    thePicture->m_unk14 = 1;
+    thePicture->m_isVramResident = 1;
     return 0;
 }
 
@@ -1163,22 +1163,22 @@ int i3dClutLoadTm2(I3dClut *theClut, struct Tm2Header *theFile, unsigned int the
             psm = format;
             savedFormat = format;
         }
-        theClut->m_unk30 = savedFormat;
+        theClut->m_format = savedFormat;
         if (imageType == 4) {
             theClut->m_unk28 = (picture->ClutColors + 15) >> 4;
         } else if (imageType == 5) {
             theClut->m_unk28 = (picture->ClutColors + 255) >> 8;
         }
         size = picture->ClutColors;
-        theClut->m_unk2C = size;
-        theClut->m_unk34 = (int)(__SIZE_TYPE__)i3dGetTm2ClutData(picture);
+        theClut->m_colorCount = size;
+        theClut->m_pixels = (int)(__SIZE_TYPE__)i3dGetTm2ClutData(picture);
         size *= i3dGetPageBpp(psm);
-        theClut->m_resource.m_unk04 = (size + 0x1FFF) >> 13;
-        theClut->m_resource.m_unk00 = &theClut->m_resource;
-        theClut->m_unk18 = ((unsigned long long)psm << 51) | 0x8000000001300000ULL;
-        theClut->m_unk20 = (unsigned long long)psm << 51;
+        theClut->m_resource.m_blockCount = (size + 0x1FFF) >> 13;
+        theClut->m_resource.m_owner = &theClut->m_resource;
+        theClut->m_tex0Bits = ((unsigned long long)psm << 51) | 0x8000000001300000ULL;
+        theClut->m_tex2Bits = (unsigned long long)psm << 51;
         theClut->m_unk10 = 2;
-        theClut->m_unk14 = 0;
+        theClut->m_isVramResident = 0;
         result = 0;
     }
     return result;
@@ -1189,15 +1189,15 @@ int i3dClutInitFromDesc(I3dClut *theClut, const I3dClutDesc *theDesc)
 {
     i3dClutReleaseResource(theClut);
     theClut->m_unk28 = theDesc->m_unk00;
-    theClut->m_resource.m_unk04 = 0;
-    theClut->m_resource.m_unk00 = &theClut->m_resource;
-    theClut->m_unk2C = 0;
-    theClut->m_unk34 = 0;
-    theClut->m_unk30 = 0;
-    theClut->m_unk18 = ((unsigned long long)theDesc->m_unk04 << 51) | 0x8000000001300000ULL;
-    theClut->m_unk20 = (unsigned long long)theDesc->m_unk04 << 51;
+    theClut->m_resource.m_blockCount = 0;
+    theClut->m_resource.m_owner = &theClut->m_resource;
+    theClut->m_colorCount = 0;
+    theClut->m_pixels = 0;
+    theClut->m_format = 0;
+    theClut->m_tex0Bits = ((unsigned long long)theDesc->m_clutFormat << 51) | 0x8000000001300000ULL;
+    theClut->m_tex2Bits = (unsigned long long)theDesc->m_clutFormat << 51;
     theClut->m_unk10 = 2;
-    theClut->m_unk14 = 1;
+    theClut->m_isVramResident = 1;
     return 0;
 }
 
@@ -1211,7 +1211,7 @@ unsigned long long *i3dPicturePackUpload(const struct I3dPicture *thePicture, un
 {
     unsigned int level;
 
-    for (level = 0; level < thePicture->m_unk120; ++level) {
+    for (level = 0; level < thePicture->m_levelCount; ++level) {
         const I3dPictureLevel *image = &thePicture->m_levels[level];
 
         thePacket = i3dPackImageTransfer(thePacket, ((unsigned long long)theDestination << 32) + image->m_bitbltbuf,
@@ -1222,14 +1222,14 @@ unsigned long long *i3dPicturePackUpload(const struct I3dPicture *thePicture, un
 
 void *i3dClutPackUpload(I3dClut *theClut, void *thePacket, int theSize)
 {
-    return i3dPackClutTransfer((unsigned long long *)thePacket, theSize, theClut->m_unk2C,
-                         theClut->m_unk30, theClut->m_unk34);
+    return i3dPackClutTransfer((unsigned long long *)thePacket, theSize, theClut->m_colorCount,
+                         theClut->m_format, theClut->m_pixels);
 }
 
 unsigned long long *i3dTextureResourcePackCopy(const I3dTextureResource *theResource, unsigned long long *thePacket,
                                   unsigned int theSource, unsigned int theDestination)
 {
-    register unsigned int count PS2_REG("$15") = theResource->m_unk04;
+    register unsigned int count PS2_REG("$15") = theResource->m_blockCount;
 
     return i3dPackVramCopy(thePacket, theSource, theDestination, count);
 }
@@ -1280,7 +1280,7 @@ int i3dPictureZeroFields(struct I3dPicture *thePicture)
     __builtin_memset(thePicture, 0, sizeof(*thePicture));
     i3dTextureResourceZeroFields(&thePicture->m_resource);
     thePicture->m_unk10 = 0;
-    thePicture->m_unk14 = 0;
+    thePicture->m_isVramResident = 0;
     return 0;
 }
 
@@ -1295,7 +1295,7 @@ int i3dClutZeroFields(I3dClut *theClut)
     __builtin_memset(theClut, 0, sizeof(*theClut));
     i3dTextureResourceZeroFields(&theClut->m_resource);
     theClut->m_unk10 = 0;
-    theClut->m_unk14 = 0;
+    theClut->m_isVramResident = 0;
     return 0;
 }
 
@@ -1379,11 +1379,11 @@ void i3dSwizzleNibblePage(const unsigned char *theSource, unsigned int *theDesti
 
 void i3dFogStateZeroFog(I3dFogState *theFog)
 {
-    i3dZeroVectorQuad(theFog->m_unk00);
+    i3dZeroVectorQuad(theFog->m_fogParams);
     theFog->m_unk18 = 0.0f;
     theFog->m_unk1C = 0.0f;
-    theFog->m_unk10 = 0.0f;
-    theFog->m_unk14 = 0.0f;
+    theFog->m_fogColor = 0.0f;
+    theFog->m_fogColorHigh = 0.0f;
 }
 
 INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00302388);
@@ -1469,7 +1469,7 @@ int i3rRootRebuildPackets(I3rRoot *theRoot)
     I3rItemData *list = &rootItem->m_data[2];
     I3rQuadwordList *packetList = (I3rQuadwordList *)(__SIZE_TYPE__)packetData->m_unk0;
     u_long128 *packet = packetList->m_entries;
-    unsigned int count = I3D_U24(list->m_unk4);
+    unsigned int count = I3D_U24(list->m_typeAndCount);
 
     if (count != 0) {
         I3rItemEntry *item = list->m_entries;
@@ -1479,12 +1479,12 @@ int i3rRootRebuildPackets(I3rRoot *theRoot)
             if (i3rItemHasInitPrimaryGroups((I3rItem *)item)) {
                 I3rItemData *groups = (I3rItemData *)i3rItemGetInitPrimaryGroups((I3rItem *)item)->m_entries;
                 I3rItemEntry *group = groups->m_entries;
-                I3rItemEntry *groupEnd = group + I3D_U24(groups->m_unk4);
+                I3rItemEntry *groupEnd = group + I3D_U24(groups->m_typeAndCount);
 
                 do {
                     I3rItemData *entries = (I3rItemData *)(__SIZE_TYPE__)group->m_unk8;
                     I3rItemEntry *entry = entries->m_entries;
-                    I3rItemEntry *entryEnd = entry + I3D_U24(entries->m_unk4);
+                    I3rItemEntry *entryEnd = entry + I3D_U24(entries->m_typeAndCount);
 
                     do {
                         packet = i3rItemEntryBuildItemPackets(entry, packet);
@@ -1496,12 +1496,12 @@ int i3rRootRebuildPackets(I3rRoot *theRoot)
                 I3rItemData *groups = (I3rItemData *)i3rItemGetInitSecondaryGroups((I3rItem *)item)->m_entries;
                 ++groups;
                 I3rItemEntry *group = groups->m_entries;
-                I3rItemEntry *groupEnd = group + I3D_U24(groups->m_unk4);
+                I3rItemEntry *groupEnd = group + I3D_U24(groups->m_typeAndCount);
 
                 do {
                     I3rItemData *entries = (I3rItemData *)(__SIZE_TYPE__)group->m_unk8;
                     I3rItemEntry *entry = entries->m_entries;
-                    I3rItemEntry *entryEnd = entry + I3D_U24(entries->m_unk4);
+                    I3rItemEntry *entryEnd = entry + I3D_U24(entries->m_typeAndCount);
 
                     do {
                         packet = i3rItemEntryBuildItemPackets(entry, packet);
@@ -1536,7 +1536,7 @@ int i3rRootClearPackets(I3rRoot *theRoot)
 int i3rRootAssignTextures(I3rRoot *theRoot, const struct tag_I3dTexInfo_s *theTex, int theNum)
 {
     const I3rItemData *rootData = &theRoot->m_itemData;
-    unsigned int groupCount = I3D_U24(((const I3rItemData *)rootData->m_entries)->m_unk4);
+    unsigned int groupCount = I3D_U24(((const I3rItemData *)rootData->m_entries)->m_typeAndCount);
     unsigned int textureCount = theNum;
     unsigned int groupIndex;
 
@@ -1544,7 +1544,7 @@ int i3rRootAssignTextures(I3rRoot *theRoot, const struct tag_I3dTexInfo_s *theTe
         const I3rItemEntry *group =
             &((const I3rItemData *)rootData->m_entries)->m_entries[groupIndex];
         unsigned int entryCount =
-            I3D_U24(((const I3rItemData *)(__SIZE_TYPE__)group->m_unk8)->m_unk4);
+            I3D_U24(((const I3rItemData *)(__SIZE_TYPE__)group->m_unk8)->m_typeAndCount);
         unsigned int entryIndex;
 
         for (entryIndex = 0; entryIndex < entryCount; ++entryIndex) {
@@ -1565,7 +1565,7 @@ int i3rRootAssignTextures(I3rRoot *theRoot, const struct tag_I3dTexInfo_s *theTe
                     }
                 }
             }
-            data->m_unk1C = assigned;
+            data->m_texIndex = assigned;
         }
     }
     return 0;
@@ -1573,11 +1573,11 @@ int i3rRootAssignTextures(I3rRoot *theRoot, const struct tag_I3dTexInfo_s *theTe
 
 int i3rRootCopyLocalMatrices(const I3rRoot *theRoot, I3dMatrix *theOut)
 {
-    const I3rItemData *lists = theRoot->m_unk18;
+    const I3rItemData *lists = theRoot->m_itemLists;
     unsigned int index = 0;
-    const I3rRootInfo *info = theRoot->m_unk10;
-    unsigned int count = I3D_U24(lists[3].m_unk4);
-    const I3dMatrix *matrices = (const I3dMatrix *)info->m_unk10;
+    const I3rRootInfo *info = theRoot->m_rootHeader;
+    unsigned int count = I3D_U24(lists[3].m_typeAndCount);
+    const I3dMatrix *matrices = (const I3dMatrix *)info->m_localMatrices;
 
     if (count != 0) {
         do {
@@ -1604,7 +1604,7 @@ INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_0030241C);
 
 int i3rRootGetClipSphere(I3rRoot *theRoot, I3dVector theCenter, float *theRadius)
 {
-    const I3rRootInfo *info = theRoot->m_unk10;
+    const I3rRootInfo *info = theRoot->m_rootHeader;
     I3rClipSphere *center = (I3rClipSphere *)theCenter;
 
     *theRadius = info->m_clipSphere.m_vector[3];
@@ -1615,12 +1615,12 @@ int i3rRootGetClipSphere(I3rRoot *theRoot, I3dVector theCenter, float *theRadius
 
 int i3rRootAdvanceAnimationAt(I3rRoot *theRoot, int theIndex, float theAmount)
 {
-    const I3rItemData *list = theRoot->m_unk18;
+    const I3rItemData *list = theRoot->m_itemLists;
     register I3rAnimationEntry *entry PS2_REG("$15");
     register float *value PS2_REG("$15");
 
     entry = (I3rAnimationEntry *)list->m_entries + theIndex;
-    value = entry->m_unk0;
+    value = entry->m_state;
     if (value != 0) {
         *value += theAmount;
     }
@@ -1631,7 +1631,7 @@ int i3rRootAdvanceAnimationAt(I3rRoot *theRoot, int theIndex, float theAmount)
 int i3rRootAdvanceAnimations(I3rRoot *theRoot, float theAmount)
 {
     const I3rItem *item = &theRoot->m_item;
-    unsigned int count = I3D_U24(item->m_data->m_unk4);
+    unsigned int count = I3D_U24(item->m_data->m_typeAndCount);
     unsigned int index = 0;
 
     while (index < count) {
@@ -1639,7 +1639,7 @@ int i3rRootAdvanceAnimations(I3rRoot *theRoot, float theAmount)
         float *value;
 
         ++index;
-        value = entry->m_unk0;
+        value = entry->m_state;
         if (value != 0) {
             *value += theAmount;
         }
@@ -1656,7 +1656,7 @@ int i3rRootTickAnimationStates(I3rRoot *theRoot)
 
     item = &theRoot->m_item;
     list = item->m_data;
-    count = I3D_U24(list->m_unk4);
+    count = I3D_U24(list->m_typeAndCount);
     index = 0;
 
     if (count != 0) {
@@ -1669,11 +1669,11 @@ int i3rRootTickAnimationStates(I3rRoot *theRoot)
             list = item->m_data;
         process:
             entry = (I3rAnimationEntry *)list->m_entries + index;
-            animation = (I3rAnimationState *)entry->m_unk0;
+            animation = (I3rAnimationState *)entry->m_state;
             ++index;
-            active = animation->m_unkC;
+            active = animation->m_isActive;
             if (active != 0) {
-                ++animation->m_unk8;
+                ++animation->m_tickCount;
             }
         } while (index < count);
     }
@@ -1685,27 +1685,27 @@ int i3rRootTickAnimationStates(I3rRoot *theRoot)
 int i3rRootBindStqMapEntity(I3rRoot *theRoot, I3rStqMapEntity *theEntity)
 {
     I3rItemData *root = &theRoot->m_itemData;
-    unsigned int id = theEntity->m_unk41;
+    unsigned int id = theEntity->m_mapId;
     // The list of groups is read again for each group.
-    int groupCount = I3D_U24(((I3rItemData *)*(I3rItemEntry *volatile *)&root->m_entries)->m_unk4);
+    int groupCount = I3D_U24(((I3rItemData *)*(I3rItemEntry *volatile *)&root->m_entries)->m_typeAndCount);
     int i;
 
     for (i = 0; i < groupCount; ++i) {
         I3rItemEntry *group = &((I3rItemData *)root->m_entries)->m_entries[i];
-        int itemCount = I3D_U24(group->m_itemData->m_unk4);
+        int itemCount = I3D_U24(group->m_itemData->m_typeAndCount);
         int j;
 
         for (j = 0; j < itemCount; ++j) {
             I3rItemEntry *item = &group->m_itemData->m_entries[j];
-            int mapCount = I3D_U24(item->m_itemData[3].m_unk4);
+            int mapCount = I3D_U24(item->m_itemData[3].m_typeAndCount);
             int k;
 
             for (k = 0; k < mapCount; ++k) {
                 I3rItemEntry *entry = &item->m_itemData[3].m_entries[k];
 
-                if (((I3rStqMapEntity *)(__SIZE_TYPE__)entry->m_unk0)->m_unk41 == id) {
+                if (((I3rStqMapEntity *)(__SIZE_TYPE__)entry->m_unk0)->m_mapId == id) {
                     entry->m_unk0 = (int)(__SIZE_TYPE__)theEntity;
-                    ((I3rAnimationState *)(__SIZE_TYPE__)group->m_unk0)->m_unkC = 1;
+                    ((I3rAnimationState *)(__SIZE_TYPE__)group->m_unk0)->m_isActive = 1;
                 }
             }
         }
@@ -1807,24 +1807,24 @@ int i3rItemSetTextureDataTwo(I3rItem *theTexture, void *theData)
 
 void i3dRenderDataClearLights(I3dRenderData *theData)
 {
-    i3dZeroVectorQuad((float *)&theData->m_unk00);
-    theData->m_unk10 = 0;
-    theData->m_unk14 = 0;
-    theData->m_unk18 = 0;
-    theData->m_unk1C = 0;
-    theData->m_unk20 = 0;
-    theData->m_unk24 = 0;
-    theData->m_unk28 = 0;
-    theData->m_unk2C = 0;
-    theData->m_unk30 = 0;
-    theData->m_unk34 = 0;
+    i3dZeroVectorQuad((float *)&theData->m_ambientColor);
+    theData->m_directLightCount = 0;
+    theData->m_directLights = 0;
+    theData->m_pointLightCount = 0;
+    theData->m_pointLights = 0;
+    theData->m_spotLightCount = 0;
+    theData->m_spotLights = 0;
+    theData->m_hemiLightCount = 0;
+    theData->m_hemiLights = 0;
+    theData->m_distLightCount = 0;
+    theData->m_distLights = 0;
 }
 
 int i3dRenderDataSetDirectLights(I3dRenderData *theData, unsigned int theCount, const I3dVector (*theSource)[2])
 {
-    theData->m_unk10 = theCount;
+    theData->m_directLightCount = theCount;
     if (theCount != 0) {
-        I3dVector (*buffer)[2] = (I3dVector (*)[2])i3dDrawAllocTailQuadwords(theData->m_unk38, theCount * 2);
+        I3dVector (*buffer)[2] = (I3dVector (*)[2])i3dDrawAllocTailQuadwords(theData->m_draw, theCount * 2);
         unsigned int index;
 
         for (index = 0; index < theCount; ++index) {
@@ -1834,18 +1834,18 @@ int i3dRenderDataSetDirectLights(I3dRenderData *theData, unsigned int theCount, 
             i3dVuNormalizeVector(target[0], source[0]);
             *(u_long128 *)target[1] = *(const u_long128 *)source[1];
         }
-        theData->m_unk14 = buffer;
+        theData->m_directLights = buffer;
     } else {
-        theData->m_unk14 = 0;
+        theData->m_directLights = 0;
     }
     return 0;
 }
 
 int i3dRenderDataSetHemiLights(I3dRenderData *theData, unsigned int theCount, const I3dVector (*theSource)[3])
 {
-    theData->m_unk28 = theCount;
+    theData->m_hemiLightCount = theCount;
     if (theCount != 0) {
-        I3dVector (*buffer)[3] = (I3dVector (*)[3])i3dDrawAllocTailQuadwords(theData->m_unk38, theCount * 3);
+        I3dVector (*buffer)[3] = (I3dVector (*)[3])i3dDrawAllocTailQuadwords(theData->m_draw, theCount * 3);
         unsigned int index;
 
         for (index = 0; index < theCount; ++index) {
@@ -1856,35 +1856,35 @@ int i3dRenderDataSetHemiLights(I3dRenderData *theData, unsigned int theCount, co
             *(u_long128 *)target[1] = *(const u_long128 *)source[1];
             *(u_long128 *)target[2] = *(const u_long128 *)source[2];
         }
-        theData->m_unk2C = buffer;
+        theData->m_hemiLights = buffer;
     } else {
-        theData->m_unk2C = 0;
+        theData->m_hemiLights = 0;
     }
     return 0;
 }
 
 int i3dRenderDataSetDistLights(I3dRenderData *theData, unsigned int theCount, const void *theSource)
 {
-    theData->m_unk30 = theCount;
+    theData->m_distLightCount = theCount;
     if (theCount != 0) {
-        void *buffer = i3dDrawAllocTailQuadwords(theData->m_unk38, theCount * 3);
+        void *buffer = i3dDrawAllocTailQuadwords(theData->m_draw, theCount * 3);
         __builtin_memcpy(buffer, theSource, theCount * (3 * sizeof(u_long128)));
-        theData->m_unk34 = buffer;
+        theData->m_distLights = buffer;
     } else {
-        theData->m_unk34 = 0;
+        theData->m_distLights = 0;
     }
     return 0;
 }
 
 int i3dRenderDataSetPointLights(I3dRenderData *theData, unsigned int theCount, const void *theSource)
 {
-    theData->m_unk18 = theCount;
+    theData->m_pointLightCount = theCount;
     if (theCount != 0) {
-        void *buffer = i3dDrawAllocTailQuadwords(theData->m_unk38, theCount * 2);
+        void *buffer = i3dDrawAllocTailQuadwords(theData->m_draw, theCount * 2);
         __builtin_memcpy(buffer, theSource, theCount * 2 * sizeof(u_long128));
-        theData->m_unk1C = buffer;
+        theData->m_pointLights = buffer;
     } else {
-        theData->m_unk1C = 0;
+        theData->m_pointLights = 0;
     }
     return 0;
 }
@@ -1906,10 +1906,10 @@ int i3dRenderDataSetSpotLights(I3dRenderData *theData, unsigned int theCount, co
 {
     const I3dSpotLightSource *source = (const I3dSpotLightSource *)theSource;
 
-    theData->m_unk20 = theCount;
+    theData->m_spotLightCount = theCount;
     if (theCount != 0) {
         I3dSpotLight *lights =
-            (I3dSpotLight *)i3dDrawAllocTailQuadwords(theData->m_unk38, theData->m_unk20 * 4);
+            (I3dSpotLight *)i3dDrawAllocTailQuadwords(theData->m_draw, theData->m_spotLightCount * 4);
         unsigned int i;
 
         for (i = 0; i < theCount; ++i) {
@@ -1920,9 +1920,9 @@ int i3dRenderDataSetSpotLights(I3dRenderData *theData, unsigned int theCount, co
             float innerCos;
             float outerCos;
 
-            out->m_unk00 = in->m_unk00;
+            out->m_position = in->m_position;
             i3dVuNormalizeVector(out->m_direction, in->m_direction);
-            out->m_unk20 = in->m_unk20;
+            out->m_color = in->m_color;
             outerAngle = in->m_outerAngle;
             innerAngle = in->m_innerAngle;
             if (outerAngle > 1.569796324f) {
@@ -1942,14 +1942,14 @@ int i3dRenderDataSetSpotLights(I3dRenderData *theData, unsigned int theCount, co
             }
             innerCos = __builtin_cosf(innerAngle);
             outerCos = __builtin_cosf(outerAngle);
-            out->m_unk30 = outerCos;
-            out->m_unk34 = 1.0f / (innerCos - outerCos);
-            out->m_unk38 = outerCos * outerCos;
-            out->m_unk3C = 1.0f / __builtin_sinf(outerAngle);
+            out->m_outerCos = outerCos;
+            out->m_invAngleDiff = 1.0f / (innerCos - outerCos);
+            out->m_outerCosSq = outerCos * outerCos;
+            out->m_invOuterSin = 1.0f / __builtin_sinf(outerAngle);
         }
-        theData->m_unk24 = lights;
+        theData->m_spotLights = lights;
     } else {
-        theData->m_unk24 = 0;
+        theData->m_spotLights = 0;
     }
     return 0;
 }
@@ -1966,21 +1966,21 @@ void i3dRenderDataInitZero(I3dRenderData *theData)
     volatile I3dRenderData *data = theData;
 
 #ifdef TARGET_PS2
-    data->m_unk00 = i3dZeroQuadword;
+    data->m_ambientColor = i3dZeroQuadword;
 #else
-    theData->m_unk00 = u_long128();
+    theData->m_ambientColor = u_long128();
 #endif
-    data->m_unk38 = 0;
-    data->m_unk10 = 0;
-    data->m_unk14 = 0;
-    data->m_unk18 = 0;
-    data->m_unk1C = 0;
-    data->m_unk20 = 0;
-    data->m_unk24 = 0;
-    data->m_unk28 = 0;
-    data->m_unk2C = 0;
-    data->m_unk30 = 0;
-    data->m_unk34 = 0;
+    data->m_draw = 0;
+    data->m_directLightCount = 0;
+    data->m_directLights = 0;
+    data->m_pointLightCount = 0;
+    data->m_pointLights = 0;
+    data->m_spotLightCount = 0;
+    data->m_spotLights = 0;
+    data->m_hemiLightCount = 0;
+    data->m_hemiLights = 0;
+    data->m_distLightCount = 0;
+    data->m_distLights = 0;
 }
 
 I3dRenderData *i3dDrawCreateLightState(I3dDraw *theDraw, const I3dRenderData *theLights)
@@ -1988,22 +1988,22 @@ I3dRenderData *i3dDrawCreateLightState(I3dDraw *theDraw, const I3dRenderData *th
     I3dRenderData *data = (I3dRenderData *)i3dDrawAllocTailQuadwords(theDraw, 4);
 
     i3dRenderDataInitZero(data);
-    data->m_unk38 = theDraw;
+    data->m_draw = theDraw;
     i3dCopyQuadword(data, theLights);
-    if (theLights->m_unk14 != 0) {
-        i3dRenderDataSetDirectLights(data, theLights->m_unk10, (const I3dVector (*)[2])theLights->m_unk14);
+    if (theLights->m_directLights != 0) {
+        i3dRenderDataSetDirectLights(data, theLights->m_directLightCount, (const I3dVector (*)[2])theLights->m_directLights);
     }
-    if (theLights->m_unk1C != 0) {
-        i3dRenderDataSetPointLights(data, theLights->m_unk18, theLights->m_unk1C);
+    if (theLights->m_pointLights != 0) {
+        i3dRenderDataSetPointLights(data, theLights->m_pointLightCount, theLights->m_pointLights);
     }
-    if (theLights->m_unk24 != 0) {
-        i3dRenderDataSetSpotLights(data, theLights->m_unk20, theLights->m_unk24);
+    if (theLights->m_spotLights != 0) {
+        i3dRenderDataSetSpotLights(data, theLights->m_spotLightCount, theLights->m_spotLights);
     }
-    if (theLights->m_unk2C != 0) {
-        i3dRenderDataSetHemiLights(data, theLights->m_unk28, (const I3dVector (*)[3])theLights->m_unk2C);
+    if (theLights->m_hemiLights != 0) {
+        i3dRenderDataSetHemiLights(data, theLights->m_hemiLightCount, (const I3dVector (*)[3])theLights->m_hemiLights);
     }
-    if (theLights->m_unk34 != 0) {
-        i3dRenderDataSetDistLights(data, theLights->m_unk30, theLights->m_unk34);
+    if (theLights->m_distLights != 0) {
+        i3dRenderDataSetDistLights(data, theLights->m_distLightCount, theLights->m_distLights);
     }
     return data;
 }
@@ -2038,8 +2038,8 @@ unsigned long long *i3dRenderNodeGetPacketSlot(I3dRenderNode *theNode, unsigned 
 {
     unsigned long long **slots;
 
-    ++theNode->m_unk14[theIndex];
-    __builtin_memcpy(&slots, &theNode->m_unk10, sizeof(slots));
+    ++theNode->m_texUseCounts[theIndex];
+    __builtin_memcpy(&slots, &theNode->m_texPackets, sizeof(slots));
     return slots[theIndex];
 }
 
@@ -2047,11 +2047,11 @@ int i3dRenderNodeInitUsedSlots(I3dRenderNode *theNode)
 {
     register unsigned int i PS2_REG("$16") = 0;
     register I3dRenderNode *node PS2_REG("$17") = theNode;
-    register unsigned int count PS2_REG("$18") = theNode->m_unk28;
+    register unsigned int count PS2_REG("$18") = theNode->m_texCount;
 
     for (; i < count; ++i) {
-        if (node->m_unk14[i] != 0) {
-            i3dWriteTexFlushPacket(node->m_unk10[i]);
+        if (node->m_texUseCounts[i] != 0) {
+            i3dWriteTexFlushPacket(node->m_texPackets[i]);
         }
     }
     return 0;
@@ -2059,11 +2059,11 @@ int i3dRenderNodeInitUsedSlots(I3dRenderNode *theNode)
 
 void i3dRenderNodeParamsClearNodeParams(I3dRenderNodeParams *theParams)
 {
-    theParams->m_unk00 = 0.0f;
-    theParams->m_unk04 = 0;
-    theParams->m_unk08 = 0;
-    theParams->m_unk0C = 0;
-    theParams->m_unk10 = 0;
+    theParams->m_depth = 0.0f;
+    theParams->m_texIndices = 0;
+    theParams->m_texCount = 0;
+    theParams->m_sortMode = 0;
+    theParams->m_sortOrder = 0;
     theParams->m_unk14 = 0;
 }
 
@@ -2076,42 +2076,42 @@ int i3dRenderNodeInitNode(I3dRenderNode *theNode, I3dRenderStage *theStage,
     unsigned int i;
     unsigned int *keys;
 
-    theNode->m_unk0 = theKey;
+    theNode->m_hash = theKey;
     theNode->m_next = theNode;
     theNode->m_prev = theNode;
-    theNode->m_unk0C = i3dDrawCreatePacketState(draw, theParams->m_unk0C, theParams->m_unk10, theParams->m_unk14);
+    theNode->m_packetState = i3dDrawCreatePacketState(draw, theParams->m_sortMode, theParams->m_sortOrder, theParams->m_unk14);
     theNode->m_unk18 = theStage;
-    theNode->m_unk10 = 0;
-    theNode->m_unk1C = 0;
-    theNode->m_unk24 = 0;
+    theNode->m_texPackets = 0;
+    theNode->m_nextPending = 0;
+    theNode->m_texIndices = 0;
     {
-        unsigned int count = theParams->m_unk08;
-        float depth = theParams->m_unk00;
+        unsigned int count = theParams->m_texCount;
+        float depth = theParams->m_depth;
         unsigned int unk0C;
         unsigned int unk10;
         unsigned int unk14;
 
-        theNode->m_unk28 = count;
-        unk0C = theParams->m_unk0C;
-        unk10 = theParams->m_unk10;
+        theNode->m_texCount = count;
+        unk0C = theParams->m_sortMode;
+        unk10 = theParams->m_sortOrder;
         unk14 = theParams->m_unk14;
-        theNode->m_unk20 = depth;
-        theNode->m_unk2C = unk0C;
-        theNode->m_unk30 = unk10;
+        theNode->m_depth = depth;
+        theNode->m_sortMode = unk0C;
+        theNode->m_sortOrder = unk10;
         theNode->m_unk34 = unk14;
     }
-    if (theParams->m_unk08 != 0) {
-        keys = (unsigned int *)i3dDrawAllocTailQuadwords(draw, (theParams->m_unk08 * 4 + 15) >> 4);
-        theNode->m_unk10 = (unsigned long long **)i3dDrawAllocTailQuadwords(draw, (theParams->m_unk08 * 4 + 15) >> 4);
-        theNode->m_unk14 = (unsigned int *)i3dDrawAllocTailQuadwords(draw, (theParams->m_unk08 * 4 + 15) >> 4);
-        theNode->m_unk24 = keys;
-        for (i = 0; i < theParams->m_unk08; ++i) {
+    if (theParams->m_texCount != 0) {
+        keys = (unsigned int *)i3dDrawAllocTailQuadwords(draw, (theParams->m_texCount * 4 + 15) >> 4);
+        theNode->m_texPackets = (unsigned long long **)i3dDrawAllocTailQuadwords(draw, (theParams->m_texCount * 4 + 15) >> 4);
+        theNode->m_texUseCounts = (unsigned int *)i3dDrawAllocTailQuadwords(draw, (theParams->m_texCount * 4 + 15) >> 4);
+        theNode->m_texIndices = keys;
+        for (i = 0; i < theParams->m_texCount; ++i) {
             unsigned long long *packet;
 
-            keys[i] = theParams->m_unk04[i];
+            keys[i] = theParams->m_texIndices[i];
             packet = (unsigned long long *)i3dDrawAllocTailQuadwords(draw, 6);
-            theNode->m_unk10[i] = packet;
-            theNode->m_unk14[i] = 0;
+            theNode->m_texPackets[i] = packet;
+            theNode->m_texUseCounts[i] = 0;
         }
     }
     return 0;
@@ -2159,11 +2159,11 @@ unsigned long long *i3dPackGsRegWrite(unsigned long long *thePacket, unsigned lo
 // The DMA tag that calls the stage's view, when it has one.
 unsigned long long *i3dPackViewDmaCall(unsigned long long *thePacket, const I3dRenderStage *theStage)
 {
-    const I3dViewState *view = theStage->m_unk834;
+    const I3dViewState *view = theStage->m_viewState;
     I3dGsWord *packet = (I3dGsWord *)thePacket;
 
     if (view != 0) {
-        packet[0].m_value = ((unsigned long long)view->m_unk3F8 << 32) | 0x50000000ULL;
+        packet[0].m_value = ((unsigned long long)view->m_dmaPacket << 32) | 0x50000000ULL;
         packet[1].m_value = 0;
         return thePacket + 2;
     }
@@ -2172,7 +2172,7 @@ unsigned long long *i3dPackViewDmaCall(unsigned long long *thePacket, const I3dR
 
 unsigned long long *i3dPackFogDmaCall(unsigned long long *thePacket, const I3dRenderStage *theStage)
 {
-    const I3dFogState *fog = theStage->m_unk830;
+    const I3dFogState *fog = theStage->m_fogState;
     unsigned long long *next = thePacket + 2;
 
     if (fog != 0) {
@@ -4029,14 +4029,14 @@ int i3dDrawSetVramPartition(I3dDraw *theDraw, int theX, unsigned int theY)
     unsigned int rows = (theY >> 4) + 1;
     unsigned int remaining = theY - rows;
 
-    theDraw->m_unk108 = remaining;
-    theDraw->m_unk104 = theX;
-    theDraw->m_unk110 = rows * 8;
-    theDraw->m_unk10C = (theX + remaining) * 8;
-    i3dTextureCacheSetBaseBlock(&theDraw->m_unk00, theX);
-    i3dTextureCacheSetCapacityBlocks(&theDraw->m_unk00, theDraw->m_unk108);
-    i3dTextureCacheSetBaseBlock(&theDraw->m_unk70, theDraw->m_unk10C);
-    i3dTextureCacheSetCapacityBlocks(&theDraw->m_unk70, theDraw->m_unk110);
+    theDraw->m_texPageCount = remaining;
+    theDraw->m_texBasePage = theX;
+    theDraw->m_clutBlockCount = rows * 8;
+    theDraw->m_clutBaseBlock = (theX + remaining) * 8;
+    i3dTextureCacheSetBaseBlock(&theDraw->m_texCache, theX);
+    i3dTextureCacheSetCapacityBlocks(&theDraw->m_texCache, theDraw->m_texPageCount);
+    i3dTextureCacheSetBaseBlock(&theDraw->m_clutCache, theDraw->m_clutBaseBlock);
+    i3dTextureCacheSetCapacityBlocks(&theDraw->m_clutCache, theDraw->m_clutBlockCount);
     return 0;
 }
 
@@ -4055,7 +4055,7 @@ extern const unsigned int D_00302AD0_table[38] ALIGNED(8) = {
 unsigned long long *i3dDrawBuildTextureUploads(I3dDraw *theDraw, unsigned long long *thePacket)
 {
     I3dPacketCursor16 packet;
-    I3dTextureCache *textures = &theDraw->m_unk00;
+    I3dTextureCache *textures = &theDraw->m_texCache;
     I3dTextureCache *palettes;
     I3dTextureCacheNode *lastTexture = &textures->m_sentinel;
     I3dTextureCacheNode *lastPalette;
@@ -4079,34 +4079,34 @@ unsigned long long *i3dDrawBuildTextureUploads(I3dDraw *theDraw, unsigned long l
 
     for (moved = (I3dTextureCacheNode *)((I3dPointerWord *)&textures->m_sentinel.m_links[5].m_next)->m_pointer; moved != lastTexture;
          moved = moved->m_links[5].m_next) {
-        unsigned int destination = moved->m_unk34;
-        unsigned int source = moved->m_unk3C;
-        I3dTextureResource *resource = moved->m_unk40->m_unk00;
+        unsigned int destination = moved->m_vramBlock;
+        unsigned int source = moved->m_prevVramBlock;
+        I3dTextureResource *resource = moved->m_resource->m_owner;
 
         packet.p = i3dTextureResourcePackCopy(resource, (unsigned long long *)packet.p, source << 5,
                                  destination << 5);
     }
     for (sent = textures->m_sentinel.m_links[4].m_next; sent != lastTexture;
          sent = sent->m_links[4].m_next) {
-        int destination = sent->m_unk34;
-        const struct I3dPicture *picture = (const struct I3dPicture *)sent->m_unk40->m_unk00;
+        int destination = sent->m_vramBlock;
+        const struct I3dPicture *picture = (const struct I3dPicture *)sent->m_resource->m_owner;
 
         packet.p = i3dPicturePackUpload(picture, (unsigned long long *)packet.p, destination << 5);
     }
 
-    palettes = &theDraw->m_unk70;
+    palettes = &theDraw->m_clutCache;
     lastPalette = &palettes->m_sentinel;
     for (movedPalette = palettes->m_sentinel.m_links[5].m_next; movedPalette != lastPalette;
          movedPalette = movedPalette->m_links[5].m_next) {
-        int destination = movedPalette->m_unk34;
-        int source = movedPalette->m_unk3C;
-        I3dClut *clut = (I3dClut *)movedPalette->m_unk40->m_unk00;
+        int destination = movedPalette->m_vramBlock;
+        int source = movedPalette->m_prevVramBlock;
+        I3dClut *clut = (I3dClut *)movedPalette->m_resource->m_owner;
 
         packet.p = i3dClutPackUploadAligned(clut, packet.p, source << 2, destination << 2);
     }
     for (sentPalette = palettes->m_sentinel.m_links[4].m_next; sentPalette != lastPalette;
          sentPalette = sentPalette->m_links[4].m_next) {
-        packet.p = i3dClutPackUpload((I3dClut *)sentPalette->m_unk40->m_unk00, packet.p, sentPalette->m_unk34 << 2);
+        packet.p = i3dClutPackUpload((I3dClut *)sentPalette->m_resource->m_owner, packet.p, sentPalette->m_vramBlock << 2);
     }
 
     {
@@ -4285,15 +4285,15 @@ int i3dGetStructSize(int theType)
 
 int i3dDrawSetEndCallback(I3dDraw *theDraw, I3dDrawEndCallback callback, void *context)
 {
-    theDraw->m_unk12120 = callback;
-    theDraw->m_unk12124 = context;
+    theDraw->m_endCallback = callback;
+    theDraw->m_endCallbackContext = context;
     return 0;
 }
 
 int i3dDrawSetTexTable(I3dDraw *theDraw, struct tag_I3dTexInfo_s *theInfo, int theNum)
 {
-    theDraw->m_unkFC = theInfo;
-    theDraw->m_unk100 = theNum;
+    theDraw->m_texTable = theInfo;
+    theDraw->m_texCount = theNum;
     return 0;
 }
 
@@ -4305,12 +4305,12 @@ void *i3dDrawGetDmaHead(I3dDraw *theDraw)
 // Bytes used past the start of the draw's buffer, never negative.
 int i3dDrawGetRemainingBytes(const I3dDraw *theDraw)
 {
-    unsigned int end = (unsigned int)(__SIZE_TYPE__)theDraw->m_unkF8;
+    unsigned int end = (unsigned int)(__SIZE_TYPE__)theDraw->m_tailCursor;
     unsigned int start;
     int used;
 
     end = (end << 4) >> 4;
-    start = theDraw->m_unkF4;
+    start = theDraw->m_writeCursor;
     start = (start << 4) >> 4;
     used = end - start;
     if (used < 0) {
@@ -4321,7 +4321,7 @@ int i3dDrawGetRemainingBytes(const I3dDraw *theDraw)
 
 int i3dDrawGetBytesToEnd(const I3dDraw *theDraw, unsigned int theAddress)
 {
-    register unsigned int end PS2_REG("$15") = (unsigned int)(__SIZE_TYPE__)theDraw->m_unkF8;
+    register unsigned int end PS2_REG("$15") = (unsigned int)(__SIZE_TYPE__)theDraw->m_tailCursor;
     int remaining = (int)((theAddress << 4) >> 4);
 
     end <<= 4;
@@ -4336,12 +4336,12 @@ int i3dDrawGetBytesToEnd(const I3dDraw *theDraw, unsigned int theAddress)
 // Bytes left before the start address, zero once the buffer has reached it.
 int i3dDrawGetOverrunBytes(const I3dDraw *theDraw)
 {
-    unsigned int end = (unsigned int)(__SIZE_TYPE__)theDraw->m_unkF8;
+    unsigned int end = (unsigned int)(__SIZE_TYPE__)theDraw->m_tailCursor;
     unsigned int start;
     int used;
 
     end = (end << 4) >> 4;
-    start = theDraw->m_unkF4;
+    start = theDraw->m_writeCursor;
     start = (start << 4) >> 4;
     used = end - start;
     return used < 0 ? -used : 0;
@@ -4349,18 +4349,18 @@ int i3dDrawGetOverrunBytes(const I3dDraw *theDraw)
 
 void *i3dDrawAllocTailQuadwords(I3dDraw *theDraw, unsigned int theCount)
 {
-    unsigned char *end = theDraw->m_unkF8 - theCount * 16;
+    unsigned char *end = theDraw->m_tailCursor - theCount * 16;
 
     end = (unsigned char *)((__SIZE_TYPE__)end & ~(__SIZE_TYPE__)15);
-    theDraw->m_unkF8 = end;
+    theDraw->m_tailCursor = end;
     return end;
 }
 
 unsigned int i3dDrawAllocHeadQuadwords(I3dDraw *theDraw, unsigned int theCount)
 {
-    unsigned int start = theDraw->m_unkF4;
+    unsigned int start = theDraw->m_writeCursor;
 
-    theDraw->m_unkF4 = (start + theCount * 16 + 15) & ~15U;
+    theDraw->m_writeCursor = (start + theCount * 16 + 15) & ~15U;
     return start;
 }
 
@@ -4381,12 +4381,12 @@ int i3dDrawSetAlignedUncachedCursor(I3dDraw *theDraw, unsigned int theAddress)
 
 unsigned int i3dDrawGetWriteCursor(I3dDraw *theDraw)
 {
-    return theDraw->m_unkF4;
+    return theDraw->m_writeCursor;
 }
 
 int i3dDrawSetWriteCursor(I3dDraw *theDraw, unsigned int theAddress)
 {
-    theDraw->m_unkF4 = theAddress;
+    theDraw->m_writeCursor = theAddress;
     return 0;
 }
 
@@ -4402,33 +4402,33 @@ extern unsigned long long *i3dDrawBuildTextureUploads(I3dDraw *, unsigned long l
 extern void i3dWriteTexRegsPacket(unsigned long long [12], struct I3dPicture *, I3dClut *, unsigned int);
 int i3dDrawEmitNodeTextures(I3dDraw *theDraw, const I3dRenderNode *theNode)
 {
-    I3dPacketCursor *cursor = &((I3dPacketContext *)theDraw)->m_unk12150;
+    I3dPacketCursor *cursor = &((I3dPacketContext *)theDraw)->m_packetCursor;
     unsigned int addr = i3dDrawGetWriteCursor(theDraw);
-    unsigned long long *packet = cursor->m_unk04;
+    unsigned long long *packet = cursor->m_prevTag;
     register int physical PS2_REG("$15") = (addr << 4) >> 4;
     I3dRenderNode *node;
 
     packet[1] = 0;
     packet[0] = ((unsigned long long)physical << 32) | 0x20000000;
     addr = (unsigned int)(__SIZE_TYPE__)i3dDrawBuildTextureUploads(theDraw, (unsigned long long *)(__SIZE_TYPE__)addr);
-    cursor->m_unk04 = (unsigned long long *)(__SIZE_TYPE__)addr;
+    cursor->m_prevTag = (unsigned long long *)(__SIZE_TYPE__)addr;
     addr += 0x10;
     i3dDrawSetWriteCursor(theDraw, addr);
 
-    node = theDraw->m_unk1211C;
+    node = theDraw->m_pendingTexNodes;
     while (node != 0) {
-        unsigned int *indices = node->m_unk24;
-        unsigned int count = node->m_unk28;
+        unsigned int *indices = node->m_texIndices;
+        unsigned int count = node->m_texCount;
         unsigned int i = 0;
 
         if (count != 0) {
             do {
-                if (node->m_unk14[i] != 0) {
+                if (node->m_texUseCounts[i] != 0) {
                     unsigned int index = indices[i];
-                    unsigned long long *pkt = node->m_unk10[i];
+                    unsigned long long *pkt = node->m_texPackets[i];
 
-                    if (index < theDraw->m_unk100) {
-                        struct tag_I3dTexInfo_s *info = &theDraw->m_unkFC[index];
+                    if (index < theDraw->m_texCount) {
+                        struct tag_I3dTexInfo_s *info = &theDraw->m_texTable[index];
 
                         i3dWriteTexRegsPacket(pkt, (struct I3dPicture *)info->pPicture,
                                       (I3dClut *)info->pUnk08, info->nUnk0C);
@@ -4439,14 +4439,14 @@ int i3dDrawEmitNodeTextures(I3dDraw *theDraw, const I3dRenderNode *theNode)
                 ++i;
             } while (i < count);
         }
-        node = node->m_unk1C;
+        node = node->m_nextPending;
     }
 
-    theDraw->m_unk1211C = 0;
+    theDraw->m_pendingTexNodes = 0;
     {
         I3dPacketState *list;
 
-        __builtin_memcpy(&list, &theNode->m_unk0C, sizeof(list));
+        __builtin_memcpy(&list, &theNode->m_packetState, sizeof(list));
         i3dPacketContextBuildDmaChain((I3dPacketContext *)theDraw, list);
     }
     return 0;
@@ -4466,46 +4466,46 @@ int i3dRenderStageFlushTextureBatches(I3dRenderStage *theStage, int theUnk)
     I3dPacketCommand *list;
 
     __builtin_memcpy(&theStage->m_tail->m_next, &none, 4);
-    if (theStage->m_unk10 != 0) {
-        I3dTextureCache *cache = &draw->m_unk70;
+    if (theStage->m_commandCount != 0) {
+        I3dTextureCache *cache = &draw->m_clutCache;
 
-        list = (I3dPacketCommand *)i3dSortPacketChain((I3dPacketList *)theStage->m_unk04, 1, 0, theStage->m_unk10);
+        list = (I3dPacketCommand *)i3dSortPacketChain((I3dPacketList *)theStage->m_commandHead, 1, 0, theStage->m_commandCount);
         do {
             I3dRenderNode *first = (I3dRenderNode *)(__SIZE_TYPE__)list->m_unk08;
 
             if (first == 0) {
-                i3dTextureCacheResetCache(&draw->m_unk00);
+                i3dTextureCacheResetCache(&draw->m_texCache);
                 i3dTextureCacheResetCache(cache);
                 list = list->m_next;
                 if (list == 0) {
                     break;
                 }
             } else {
-                float depth = first->m_unk20;
-                unsigned int order = first->m_unk2C;
+                float depth = first->m_depth;
+                unsigned int order = first->m_sortMode;
                 I3dRenderNode *node = first;
 
-                i3dTextureCacheFinishBatchTransfer(&draw->m_unk00);
+                i3dTextureCacheFinishBatchTransfer(&draw->m_texCache);
                 i3dTextureCacheFinishBatchTransfer(cache);
                 do {
-                    if (node->m_unk0C->m_unk28 != 0 && i3dDrawRegisterRenderNode(draw, node) == 0xF) {
+                    if (node->m_packetState->m_byteCount != 0 && i3dDrawRegisterRenderNode(draw, node) == 0xF) {
                         if (first == node) {
                             // It does not fit even alone.
-                            draw->m_unk1212C = 1;
+                            draw->m_texOverflow = 1;
                             i3dRenderNodeInitUsedSlots(first);
                         } else {
                             // Draw what is joined so far; go on from this one.
-                            i3dTextureCacheCompactVram(&draw->m_unk00);
+                            i3dTextureCacheCompactVram(&draw->m_texCache);
                             i3dTextureCacheCompactVram(cache);
                             i3dDrawEmitNodeTextures(draw, first);
                             first = node;
-                            i3dTextureCacheFinishBatchTransfer(&draw->m_unk00);
+                            i3dTextureCacheFinishBatchTransfer(&draw->m_texCache);
                             i3dTextureCacheFinishBatchTransfer(cache);
                             continue;
                         }
                     }
                     if (first != node) {
-                        i3dPacketStateAppendPacketChain(first->m_unk0C, node->m_unk0C);
+                        i3dPacketStateAppendPacketChain(first->m_packetState, node->m_packetState);
                     }
                     list = list->m_next;
                     if (list == 0) {
@@ -4515,8 +4515,8 @@ int i3dRenderStageFlushTextureBatches(I3dRenderStage *theStage, int theUnk)
                     if (node == 0) {
                         break;
                     }
-                } while (depth == node->m_unk20 && order == node->m_unk2C);
-                i3dTextureCacheCompactVram(&draw->m_unk00);
+                } while (depth == node->m_depth && order == node->m_sortMode);
+                i3dTextureCacheCompactVram(&draw->m_texCache);
                 i3dTextureCacheCompactVram(cache);
                 i3dDrawEmitNodeTextures(draw, first);
             }
@@ -4527,12 +4527,12 @@ int i3dRenderStageFlushTextureBatches(I3dRenderStage *theStage, int theUnk)
 
 int i3dDrawBeginFrame(I3dDraw *theDraw)
 {
-    register unsigned int index PS2_REG("$13") = theDraw->m_unkE8;
-    register unsigned int size PS2_REG("$14") = theDraw->m_unkF0;
+    register unsigned int index PS2_REG("$13") = theDraw->m_bufferIndex;
+    register unsigned int size PS2_REG("$14") = theDraw->m_packetBufferSize;
     unsigned int nextIndex = index + 1;
-    register unsigned int count PS2_REG("$12") = theDraw->m_unkE4;
+    register unsigned int count PS2_REG("$12") = theDraw->m_bufferCount;
     unsigned int product = size * index;
-    register unsigned int frame PS2_REG("$15") = theDraw->m_unk114;
+    register unsigned int frame PS2_REG("$15") = theDraw->m_frameCount;
     register int hasNext PS2_REG("$9") = nextIndex < count;
     register unsigned int offset PS2_REG("$13");
     register unsigned int nextProduct PS2_REG("$14");
@@ -4540,22 +4540,22 @@ int i3dDrawBeginFrame(I3dDraw *theDraw)
     register unsigned int start PS2_REG("$13");
     register unsigned int aligned PS2_REG("$15");
 
-    theDraw->m_unk114 = frame + 1;
+    theDraw->m_frameCount = frame + 1;
     offset = product / count;
     nextProduct = size * nextIndex;
-    buffer = (unsigned char *)theDraw->m_unkEC;
+    buffer = (unsigned char *)theDraw->m_packetBuffer;
     start = (unsigned int)(__SIZE_TYPE__)(buffer + offset);
     aligned = start + 0x7FU;
-    theDraw->m_unkF4 = start;
-    theDraw->m_unkF8 = buffer + nextProduct / count;
-    theDraw->m_unkE8 = nextIndex;
+    theDraw->m_writeCursor = start;
+    theDraw->m_tailCursor = buffer + nextProduct / count;
+    theDraw->m_bufferIndex = nextIndex;
     aligned &= ~0x7FU;
-    theDraw->m_unkF4 = ((aligned << 4) >> 4) | I3D_UNCACHED;
+    theDraw->m_writeCursor = ((aligned << 4) >> 4) | I3D_UNCACHED;
     if (!hasNext) {
-        theDraw->m_unkE8 = 0;
+        theDraw->m_bufferIndex = 0;
     }
     theDraw->m_dmaTag = 0;
-    theDraw->m_unkE0 = i3dDrawCreatePacketState(theDraw, 1, 1, 0);
+    theDraw->m_rootPacketState = i3dDrawCreatePacketState(theDraw, 1, 1, 0);
     return 0;
 }
 
@@ -4566,15 +4566,15 @@ int i3dDrawFinishFrame(I3dDraw *theDraw)
     theDraw->m_unk12138 = 0;
     theDraw->m_unk1213C = 0;
     i3dFlushDataCache();
-    theDraw->m_unk1212C = 0;
+    theDraw->m_texOverflow = 0;
     i3dDrawFinalizeDmaChain(theDraw);
     i3dFlushDataCache();
-    return theDraw->m_unk1212C != 0 ? 9 : 0;
+    return theDraw->m_texOverflow != 0 ? 9 : 0;
 }
 
 int i3dDrawSetSortBias(I3dDraw *theDraw, float value)
 {
-    theDraw->m_unk12128 = value;
+    theDraw->m_guardBandWeight = value;
     return 0;
 }
 
@@ -4595,7 +4595,7 @@ I3dRenderStage *i3dDrawCreateStage(I3dDraw *theDraw, float theDepth)
     i3dRenderStageInitRenderStage(stage, theDraw);
     signBit = 0x80000000U;
     mask = (bits >> 31) | signBit;
-    i3dPacketStateQueueChildState(theDraw->m_unkE0, bits ^ mask, stage->m_unk81C);
+    i3dPacketStateQueueChildState(theDraw->m_rootPacketState, bits ^ mask, stage->m_stagePacketState);
     return stage;
 }
 
@@ -4629,16 +4629,16 @@ extern int i3dTextureCacheInitCache(I3dTextureCache *, I3dTextureCacheNode *, un
 int i3dDrawInitDraw(I3dDraw *theDraw, void *theBuffer, int theSize, int theCount)
 {
     __builtin_memset(theDraw, 0, sizeof(*theDraw));
-    i3dTextureCacheInitCache(&theDraw->m_unk00, theDraw->m_unk11C, 0x200, theDraw->m_unk891C);
-    i3dTextureCacheInitCache(&theDraw->m_unk70, theDraw->m_unk911C, 0x200, theDraw->m_unk1191C);
+    i3dTextureCacheInitCache(&theDraw->m_texCache, theDraw->m_texCacheNodes, 0x200, theDraw->m_texCacheFreeNodes);
+    i3dTextureCacheInitCache(&theDraw->m_clutCache, theDraw->m_clutCacheNodes, 0x200, theDraw->m_clutCacheFreeNodes);
     register float depth PS2_REG("$f0") = 0.35f;
     register I3dDrawEndCallback callback PS2_REG("$15") = i3dWriteDmaEndTag;
-    theDraw->m_unkE4 = theCount;
-    theDraw->m_unkEC = theBuffer;
-    theDraw->m_unkF0 = theSize;
-    theDraw->m_unk12128 = depth;
-    theDraw->m_unk1211C = 0;
-    theDraw->m_unk12120 = callback;
+    theDraw->m_bufferCount = theCount;
+    theDraw->m_packetBuffer = theBuffer;
+    theDraw->m_packetBufferSize = theSize;
+    theDraw->m_guardBandWeight = depth;
+    theDraw->m_pendingTexNodes = 0;
+    theDraw->m_endCallback = callback;
     return 0;
 }
 
@@ -4656,12 +4656,12 @@ int i3dDrawRegisterRenderNode(I3dDraw *theDraw, I3dRenderNode *theNode)
     unsigned int index = 0;
     register int hasTextures PS2_REG("$18") = 0;
     register unsigned int clutCount PS2_REG("$19") = 0;
-    unsigned int count = theNode->m_unk28;
-    const unsigned int *textureIndices = theNode->m_unk24;
+    unsigned int count = theNode->m_texCount;
+    const unsigned int *textureIndices = theNode->m_texIndices;
     register int result PS2_REG("$14");
 
     if (count != 0) {
-        const unsigned int *uses = theNode->m_unk14;
+        const unsigned int *uses = theNode->m_texUseCounts;
         I3dTextureResource **cluts = pending.cluts;
         I3dTextureResource **pictures = pending.pictures;
 
@@ -4669,14 +4669,14 @@ int i3dDrawRegisterRenderNode(I3dDraw *theDraw, I3dRenderNode *theNode)
             if (uses[index] != 0) {
                 unsigned int textureIndex = textureIndices[index];
 
-                if (textureIndex < theDraw->m_unk100) {
-                    struct tag_I3dTexInfo_s *texture = &theDraw->m_unkFC[textureIndex];
+                if (textureIndex < theDraw->m_texCount) {
+                    struct tag_I3dTexInfo_s *texture = &theDraw->m_texTable[textureIndex];
                     struct I3dPicture *picture = (struct I3dPicture *)texture->pPicture;
                     I3dClut *clut = (I3dClut *)texture->pUnk08;
 
                     if (picture != 0) {
                         hasTextures = 1;
-                        if (picture->m_unk14 == 0) {
+                        if (picture->m_isVramResident == 0) {
                             if (pictureCount >= 0x200) {
                                 result = 0xF;
                                 goto done;
@@ -4686,7 +4686,7 @@ int i3dDrawRegisterRenderNode(I3dDraw *theDraw, I3dRenderNode *theNode)
                         }
                     }
                     if (clut != 0) {
-                        if (clut->m_unk14 == 0) {
+                        if (clut->m_isVramResident == 0) {
                             if (clutCount++ >= 0x200) {
                                 goto full;
                             }
@@ -4700,7 +4700,7 @@ int i3dDrawRegisterRenderNode(I3dDraw *theDraw, I3dRenderNode *theNode)
     }
 
     if (pictureCount != 0) {
-        int status = i3dTextureCacheAcquireResources(&theDraw->m_unk00, pending.pictures, pictureCount);
+        int status = i3dTextureCacheAcquireResources(&theDraw->m_texCache, pending.pictures, pictureCount);
 
         result = 0xF;
         if (status == 0xF) {
@@ -4708,7 +4708,7 @@ int i3dDrawRegisterRenderNode(I3dDraw *theDraw, I3dRenderNode *theNode)
         }
     }
     if (clutCount != 0) {
-        int status = i3dTextureCacheAcquireResources(&theDraw->m_unk70, pending.cluts, clutCount);
+        int status = i3dTextureCacheAcquireResources(&theDraw->m_clutCache, pending.cluts, clutCount);
 
         result = 0xF;
         if (status == 0xF) {
@@ -4716,8 +4716,8 @@ int i3dDrawRegisterRenderNode(I3dDraw *theDraw, I3dRenderNode *theNode)
         }
     }
     if (hasTextures) {
-        theNode->m_unk1C = theDraw->m_unk1211C;
-        theDraw->m_unk1211C = theNode;
+        theNode->m_nextPending = theDraw->m_pendingTexNodes;
+        theDraw->m_pendingTexNodes = theNode;
     }
     result = 0;
 done:
@@ -4730,11 +4730,11 @@ full:
 
 void i3dRenderNodeParamsClearParams(I3dRenderNodeParams *theParams)
 {
-    theParams->m_unk00 = 0.0f;
-    theParams->m_unk04 = 0;
-    theParams->m_unk08 = 0;
-    theParams->m_unk0C = 0;
-    theParams->m_unk10 = 0;
+    theParams->m_depth = 0.0f;
+    theParams->m_texIndices = 0;
+    theParams->m_texCount = 0;
+    theParams->m_sortMode = 0;
+    theParams->m_sortOrder = 0;
     theParams->m_unk14 = 0;
 }
 
@@ -4748,15 +4748,15 @@ extern const unsigned int D_00302C40[][12];
 // Takes the data of a strip (texture coordinates or colours), if it has any.
 static inline void loadStripBuffer(I3dDmaBuffer *theBuf, const I3rItemData *theData, unsigned int theDest)
 {
-    if (I3D_U24(theData->m_unk4) != 0) {
+    if (I3D_U24(theData->m_typeAndCount) != 0) {
         const I3dDmaBufferRef *ref = (const I3dDmaBufferRef *)theData->m_entries;
 
         i3dDmaBufferInitFromRef(theBuf, ref);
-        if (ref->m_unk04 >= 0) {
+        if (ref->m_isPatchable >= 0) {
             i3dDmaBufferPatchVifUnpackAddr(theBuf, theDest, 1);
         }
     } else {
-        theBuf->m_unk00 = 0;
+        theBuf->m_bufferAddr = 0;
     }
 }
 
@@ -4773,7 +4773,7 @@ u_long128 *i3rItemEntryBuildItemPackets(const I3rItemEntry *theItem, u_long128 *
     unsigned long long *next;
     const I3rItemData *entries = theItem->m_itemData;
     const I3rItemEntry *entry = entries->m_entries;
-    const I3rItemEntry *end = entry + I3D_U24(entries->m_unk4);
+    const I3rItemEntry *end = entry + I3D_U24(entries->m_typeAndCount);
 
     do {
         I3rRenderItemLink *link = entry->m_renderLink;
@@ -4787,28 +4787,28 @@ u_long128 *i3rItemEntryBuildItemPackets(const I3rItemEntry *theItem, u_long128 *
             const I3dDmaBufferRef *ref = (const I3dDmaBufferRef *)entry->m_itemData[4].m_entries;
 
             i3dDmaBufferInitFromRef(&positions, ref);
-            if (ref->m_unk04 >= 0) {
+            if (ref->m_isPatchable >= 0) {
                 i3dDmaBufferPatchVifUnpackAddr(&positions, 0x1DC, 0);
             }
         }
         {
             const I3rItemData *data = &entry->m_itemData[2];
 
-            if (I3D_U24(data->m_unk4) != 0) {
+            if (I3D_U24(data->m_typeAndCount) != 0) {
                 const I3dDmaBufferRef *ref = (const I3dDmaBufferRef *)data->m_entries;
 
                 i3dDmaBufferInitFromRef(&normals, ref);
-                if (ref->m_unk04 >= 0) {
+                if (ref->m_isPatchable >= 0) {
                     i3dDmaBufferPatchVifUnpackAddr(&normals, 0x22C, 0);
                 }
             } else {
-                normals.m_unk00 = 0;
+                normals.m_bufferAddr = 0;
             }
         }
         {
             unsigned int aligned = ((unsigned int)(__SIZE_TYPE__)out + 0xF) & ~0xF;
 
-            link->m_unk04 = (aligned << 4) >> 4;
+            link->m_vertexPacket = (aligned << 4) >> 4;
             packet = i3dDmaBufferWriteDmaUnpackTag(&positions, (unsigned long long *)(__SIZE_TYPE__)aligned, 0x1DC, 0);
             packet = i3dDmaBufferWriteDmaUnpackTag(&normals, packet, 0x22C, 0);
         }
@@ -4821,10 +4821,10 @@ u_long128 *i3rItemEntryBuildItemPackets(const I3rItemEntry *theItem, u_long128 *
         packet += 2;
         out = packet;
 
-        addresses = (I3dAddressWord *)(__SIZE_TYPE__)link->m_unk00;
+        addresses = (I3dAddressWord *)(__SIZE_TYPE__)link->m_stripPackets;
         groups = entry->m_itemData;
         group = groups->m_entries;
-        groupEnd = group + I3D_U24(groups->m_unk4);
+        groupEnd = group + I3D_U24(groups->m_typeAndCount);
         do {
             const I3rItemEntry *strip;
             const I3rItemEntry *stripEnd;
@@ -4833,7 +4833,7 @@ u_long128 *i3rItemEntryBuildItemPackets(const I3rItemEntry *theItem, u_long128 *
             packet = (unsigned long long *)(__SIZE_TYPE__)(((unsigned int)(__SIZE_TYPE__)out + 0xF) & ~0xF);
             addresses->m_word = ((unsigned int)(__SIZE_TYPE__)packet << 4) >> 4;
             strip = group->m_itemData->m_entries;
-            stripEnd = strip + I3D_U24(group->m_itemData->m_unk4);
+            stripEnd = strip + I3D_U24(group->m_itemData->m_typeAndCount);
             do {
                 const I3dStripInfo *info;
                 int count;
@@ -4911,8 +4911,8 @@ int i3dRenderStageDrawRoot(I3dRenderStage *theStage, I3rRoot *theRoot, const I3d
     register I3dRenderStage *stage PS2_REG("$22") = theStage;
     register const I3dMatrix *matrices PS2_REG("$23") = theMatrices;
     I3rItem *item = &theRoot->m_item;
-    const I3rRootInfo *info = theRoot->m_unk10;
-    I3dViewState *view = stage->m_unk834;
+    const I3rRootInfo *info = theRoot->m_rootHeader;
+    I3dViewState *view = stage->m_viewState;
     int mode = 2;
     int rendered;
     const I3rItemData *list;
@@ -4932,14 +4932,14 @@ int i3dRenderStageDrawRoot(I3dRenderStage *theStage, I3rRoot *theRoot, const I3d
 
     rendered = 0;
     if (matrices == 0) {
-        matrices = info->m_unk14;
+        matrices = info->m_invBindMatrices;
     }
     context.m_worldMatrix.m_pointer = (void *)theWorldMatrix;
     list = &item->m_data[3];
     context.m_unk98 = (I3dMatrix *)matrices;
-    context.m_unkAC = theBlendControl;
-    context.m_unk9C = item;
-    count = I3D_U24(list->m_unk4);
+    context.m_blendControl = theBlendControl;
+    context.m_rootItem = item;
+    count = I3D_U24(list->m_typeAndCount);
     if (count != 0) {
         const I3rItemEntry *entry = list->m_entries;
         const I3rItemEntry *end = entry + count;
@@ -4949,20 +4949,20 @@ int i3dRenderStageDrawRoot(I3dRenderStage *theStage, I3rRoot *theRoot, const I3d
             const I3rRenderItemAdjustment *adj =
                 (const I3rRenderItemAdjustment *)entry->m_itemData->m_unk0;
 
-            if (adj == 0 || adj->m_unk25 != 0) {
+            if (adj == 0 || adj->m_isVisible != 0) {
                 const I3rItemData *subList;
                 unsigned int subCount;
 
-                context.m_unkA8 = adj;
+                context.m_adjustment = adj;
                 subList = entry->m_itemData + 1;
-                subCount = I3D_U24(subList->m_unk4);
+                subCount = I3D_U24(subList->m_typeAndCount);
                 if (subCount != 0) {
                     const I3rDmaBufferItem *subEntry = (const I3rDmaBufferItem *)subList->m_entries;
                     const I3rDmaBufferItem *subEnd = subEntry + subCount;
                     register int offset PS2_REG("$6");  // of the part's matrix
 
                     offset = index << 6;
-                    i3dMultiplyMatrix(context.m_unk00, theWorldMatrix,
+                    i3dMultiplyMatrix(context.m_partWorldMatrix, theWorldMatrix,
                                   (I3dVector *)((const char *)matrices + offset));
                     do {
                         const I3dDmaBufferDesc *desc = subEntry->m_item.m_dmaBuffer;
@@ -4972,7 +4972,7 @@ int i3dRenderStageDrawRoot(I3dRenderStage *theStage, I3rRoot *theRoot, const I3d
                                 ((I3dPointerWord *)&item->m_data[2].m_entries)->m_pointer;
                             const I3rItemEntry *entry2 = entries + (short)desc->m_unk04;
 
-                            context.m_unkA0 = (unsigned int)(__SIZE_TYPE__)desc;
+                            context.m_boneDesc = (unsigned int)(__SIZE_TYPE__)desc;
                             i3rItemEvalBlendWeights((I3rItem *)subEntry, theBlendControl, &context);
                             if (entry2->m_itemData[1].m_unk0 != 0) {
                                 if (i3dRenderStageDrawModel(stage, (const I3rItem *)&entry2->m_itemData[1],
@@ -5024,15 +5024,15 @@ int i3dRenderStageDrawModel(I3dRenderStage *theStage, const I3rItem *theItem, in
 
     if (mode == 2) {
         unkMatrix = (I3dVector *)(__SIZE_TYPE__)theItem->m_data->m_unk0;
-        i3dMultiplyMatrix(localMatrix, theContext->m_unk00, unkMatrix);
-        mode = i3dViewStateClassifyBox(theStage->m_unk834, localMatrix);
+        i3dMultiplyMatrix(localMatrix, theContext->m_partWorldMatrix, unkMatrix);
+        mode = i3dViewStateClassifyBox(theStage->m_viewState, localMatrix);
         if (mode == 0) {
             return 0;
         }
     }
 
     info = *(const u_long128 *)theItem->m_info;
-    __builtin_memcpy(&theContext->m_unk80, &info, sizeof(info));
+    __builtin_memcpy(&theContext->m_materialColor, &info, sizeof(info));
     aligned = (i3dDrawGetWriteCursor(((volatile I3dRenderStage *)theStage)->m_draw) + 0xFU) & ~0xFU;
     theContext->m_unk90 = (aligned << 4) >> 4;
     words = (unsigned int *)i3dPackDmaVifTag((unsigned long long *)(__SIZE_TYPE__)aligned, 0x11, 0x60, 0,
@@ -5040,11 +5040,11 @@ int i3dRenderStageDrawModel(I3dRenderStage *theStage, const I3rItem *theItem, in
     words[0] = 0x190;
     words[1] = 0x3E1;
     words[2] = 0x3D2;
-    i3dNormalizeVector(normalMatrix[0], theContext->m_unk00[0]);
-    i3dNormalizeVector(normalMatrix[1], theContext->m_unk00[1]);
-    i3dNormalizeVector(normalMatrix[2], theContext->m_unk00[2]);
-    i3dCopyMatrixQuads((I3dVector *)(words + 4), (const I3dVector *)theContext->m_unk00);
-    i3dInvertAffineMatrix((I3dVector *)(words + 20), (const I3dVector *)theContext->m_unk00);
+    i3dNormalizeVector(normalMatrix[0], theContext->m_partWorldMatrix[0]);
+    i3dNormalizeVector(normalMatrix[1], theContext->m_partWorldMatrix[1]);
+    i3dNormalizeVector(normalMatrix[2], theContext->m_partWorldMatrix[2]);
+    i3dCopyMatrixQuads((I3dVector *)(words + 4), (const I3dVector *)theContext->m_partWorldMatrix);
+    i3dInvertAffineMatrix((I3dVector *)(words + 20), (const I3dVector *)theContext->m_partWorldMatrix);
     {
         u_long128 *dst = (u_long128 *)(words + 36);
         u_long128 row0 = *(u_long128 *)normalMatrix[0];
@@ -5066,12 +5066,12 @@ int i3dRenderStageDrawModel(I3dRenderStage *theStage, const I3rItem *theItem, in
 
     list = theItem->m_data + 1;
     entry = list->m_entries;
-    end = entry + I3D_U24(list->m_unk4);
+    end = entry + I3D_U24(list->m_typeAndCount);
     do {
         const I3rItemData *sub = entry->m_itemData;
         const I3rItemEntry *subBegin = sub->m_entries;
 
-        i3dRenderStageDrawModelEntries(theStage, subBegin, subBegin + I3D_U24(sub->m_unk4), unkMatrix, mode,
+        i3dRenderStageDrawModelEntries(theStage, subBegin, subBegin + I3D_U24(sub->m_typeAndCount), unkMatrix, mode,
                       *(const unsigned char *)entry->m_renderData, theContext);
         ++entry;
     } while (entry != end);
@@ -5120,7 +5120,7 @@ void i3rItemEvalBlendWeights(I3rItem *theItem, const I3rBlendControl *theControl
                 do {
                     float w = i3dAnimatedValueEvalScalar(value++, t);
                     if (w != 0.0f) {
-                        I3dBlendState *blend = &theContext->m_unkF0;
+                        I3dBlendState *blend = &theContext->m_blendState;
                         blend->m_channels[channel].m_weights[count].m_weight = w;
                         blend->m_channels[channel].m_weights[count++].m_index = index;
                     }
@@ -5130,16 +5130,16 @@ void i3rItemEvalBlendWeights(I3rItem *theItem, const I3rBlendControl *theControl
                 const I3dAnimatedValue *value = begin;
 
                 do {
-                    float w = *(const float *)value++->m_unk00;
+                    float w = *(const float *)value++->m_constant;
                     if (w != 0.0f) {
-                        I3dBlendState *blend = &theContext->m_unkF0;
+                        I3dBlendState *blend = &theContext->m_blendState;
                         blend->m_channels[channel].m_weights[count].m_weight = w;
                         blend->m_channels[channel].m_weights[count++].m_index = index;
                     }
                     ++index;
                 } while (value != end);
             }
-            __builtin_memcpy(&theContext->m_unkF0.m_channels[channel].m_count, &count, sizeof(count));
+            __builtin_memcpy(&theContext->m_blendState.m_channels[channel].m_count, &count, sizeof(count));
         }
     }
 }
@@ -5166,7 +5166,7 @@ void i3dRenderStageDrawModelEntries(I3dRenderStage *theStage, const I3rItemEntry
     unsigned char enabled;
 
     if (theFlags & 3) {
-        if (context->m_unkAC != 0) {
+        if (context->m_blendControl != 0) {
             use = 1;
         }
     }
@@ -5194,8 +5194,8 @@ void i3dRenderStageDrawModelEntries(I3dRenderStage *theStage, const I3rItemEntry
                     bounds = own;
                     break;
                 }
-                i3dMultiplyMatrix(localMatrix, context->m_unk00, own);
-                mode = i3dViewStateClassifyBox(theStage->m_unk834, localMatrix);
+                i3dMultiplyMatrix(localMatrix, context->m_partWorldMatrix, own);
+                mode = i3dViewStateClassifyBox(theStage->m_viewState, localMatrix);
                 if (mode == 0) {
                     ++item;
                     if (item == theEnd) {
@@ -5206,22 +5206,22 @@ void i3dRenderStageDrawModelEntries(I3dRenderStage *theStage, const I3rItemEntry
             }
         }
         link = item->m_renderLink;
-        entry = &context->m_unk9C->m_data->m_entries[link->m_unk0C];
-        cached = i3dRenderStageAcquireBatch(theStage, entry, context->m_unkA8);
-        packetState = cached->m_unk10;
-        listCount = entry->m_itemData->m_unk4;
-        linkValue = link->m_unk08;
+        entry = &context->m_rootItem->m_data->m_entries[link->m_entryIndex];
+        cached = i3dRenderStageAcquireBatch(theStage, entry, context->m_adjustment);
+        packetState = cached->m_packetState;
+        listCount = entry->m_itemData->m_typeAndCount;
+        linkValue = link->m_stripIndices;
         count = I3D_U24(listCount);
         address = context->m_address;
-        size = cached->m_unk20Word;
-        indices = cached->m_unk1C;
+        size = cached->m_startOffsetWord;
+        indices = cached->m_packetOffsets;
 
         if (!enabled) {
-            if (cached->m_unk14 == 0) {
+            if (cached->m_isSorted == 0) {
                 if (mode == 1) {
                     const unsigned long long zero = 0;
                     const I3rItemEntry *subEnd;
-                    const I3dVector *ctxVec = (const I3dVector *)&context->m_unk80;
+                    const I3dVector *ctxVec = (const I3dVector *)&context->m_materialColor;
                     I3rItemEntry *subEntry = i3rItemGetPartsBegin((I3rItem *)item);
                     unsigned long long *packet;
 
@@ -5237,16 +5237,16 @@ void i3dRenderStageDrawModelEntries(I3dRenderStage *theStage, const I3rItemEntry
                     }
                     do {
                         const I3rRenderItemLink *subLink = subEntry->m_renderLink;
-                        unsigned long long linkTag = (unsigned long long)subLink->m_unk04 << 32;
+                        unsigned long long linkTag = (unsigned long long)subLink->m_vertexPacket << 32;
 
                         subEntry++;
                         __builtin_memcpy(&packet[1], &zero, sizeof(zero));
                         linkTag |= 0x50000000ULL;
                         packet[0] = linkTag;
                         packet += 2;
-                        packet = i3dWriteModelDrawCall(packet, *ctxVec, 0, subLink->m_unk09);
+                        packet = i3dWriteModelDrawCall(packet, *ctxVec, 0, subLink->m_drawMode);
                         packet = i3dWriteStripCallList(packet, (const signed char *)(__SIZE_TYPE__)linkValue,
-                                               indices, (const unsigned int *)(__SIZE_TYPE__)subLink->m_unk00,
+                                               indices, (const unsigned int *)(__SIZE_TYPE__)subLink->m_stripPackets,
                                                count);
                     } while (subEntry != subEnd);
                     i3dPacketStateFinishRawDmaPair(packetState, packet);
@@ -5266,7 +5266,7 @@ void i3dRenderStageDrawModelEntries(I3dRenderStage *theStage, const I3rItemEntry
         } else {
             i3rItemEntryDrawBlendedStrips(item, packetState, (const I3rItemEntry *)(__SIZE_TYPE__)size, address,
                           indices, linkValue, count, (unsigned int)(__SIZE_TYPE__)bounds, mode,
-                          theFlags, cached->m_unk14 != 0, theStage, context);
+                          theFlags, cached->m_isSorted != 0, theStage, context);
         }
 
         ++item;
@@ -5291,7 +5291,7 @@ void i3dRenderStageDrawSkinnedUnsorted(I3dRenderStage *theStage, const I3rItemEn
     register const I3rItemEntry *item PS2_REG("$18");
 
     if (theFlags & 3) {
-        if (context->m_unkAC != 0) {
+        if (context->m_blendControl != 0) {
             useContext = 1;
         }
     }
@@ -5300,18 +5300,18 @@ void i3dRenderStageDrawSkinnedUnsorted(I3dRenderStage *theStage, const I3rItemEn
     item = first;
     do {
         register const I3rRenderItemLink *link PS2_REG("$17") = item->m_renderLink;
-        register const I3rItemEntry *entry PS2_REG("$16") = &context->m_unk9C->m_data->m_entries[link->m_unk0C];
-        I3dRenderCacheEntry *cached = i3dRenderStageAcquireBatch(stage, entry, context->m_unkA8);
-        register unsigned int listCount PS2_REG("$15") = entry->m_itemData->m_unk4;
-        register unsigned int linkValue PS2_REG("$17") = link->m_unk08;
-        register I3dPacketState *packet PS2_REG("$14") = cached->m_unk10;
-        register const I3rItemEntry *end PS2_REG("$12") = cached->m_unk20;
+        register const I3rItemEntry *entry PS2_REG("$16") = &context->m_rootItem->m_data->m_entries[link->m_entryIndex];
+        I3dRenderCacheEntry *cached = i3dRenderStageAcquireBatch(stage, entry, context->m_adjustment);
+        register unsigned int listCount PS2_REG("$15") = entry->m_itemData->m_typeAndCount;
+        register unsigned int linkValue PS2_REG("$17") = link->m_stripIndices;
+        register I3dPacketState *packet PS2_REG("$14") = cached->m_packetState;
+        register const I3rItemEntry *end PS2_REG("$12") = cached->m_startOffset;
         register unsigned int count PS2_REG("$16") = I3D_U24(listCount);
-        register unsigned int *indices PS2_REG("$3") = cached->m_unk1C;
+        register unsigned int *indices PS2_REG("$3") = cached->m_packetOffsets;
         register unsigned int address PS2_REG("$13") = context->m_unk90;
 
         if (!contextEnabled) {
-            if (cached->m_unk14 == 0) {
+            if (cached->m_isSorted == 0) {
                 unsigned char modeTwo = theMode == 2;
                 i3rItemEntryDrawBoneBatchUnsorted(item, packet, end, address, indices, linkValue, count,
                               modeTwo, stage->m_draw, context);
@@ -5321,7 +5321,7 @@ void i3dRenderStageDrawSkinnedUnsorted(I3dRenderStage *theStage, const I3rItemEn
             }
         } else {
             i3rItemEntryDrawBlendedStrips(item, packet, end, address, indices, linkValue, count, 0,
-                          theMode, theFlags, cached->m_unk14 != 0, stage, context);
+                          theMode, theFlags, cached->m_isSorted != 0, stage, context);
         }
         ++item;
     } while (item != limit);
@@ -5340,7 +5340,7 @@ void i3dRenderStageDrawSkinnedSorted(I3dRenderStage *theStage, const I3rItemEntr
     register const I3rItemEntry *item PS2_REG("$18");
 
     if (theFlags & 3) {
-        if (context->m_unkAC != 0) {
+        if (context->m_blendControl != 0) {
             useContext = 1;
         }
     }
@@ -5349,22 +5349,22 @@ void i3dRenderStageDrawSkinnedSorted(I3dRenderStage *theStage, const I3rItemEntr
     item = first;
     do {
         register const I3rRenderItemLink *link PS2_REG("$17") = item->m_renderLink;
-        register const I3rItemEntry *entry PS2_REG("$16") = &context->m_unk9C->m_data->m_entries[link->m_unk0C];
-        I3dRenderCacheEntry *cached = i3dRenderStageAcquireBatch(stage, entry, context->m_unkA8);
-        register unsigned int linkValue PS2_REG("$23") = link->m_unk08;
-        I3dPacketState *packetState = cached->m_unk10;
+        register const I3rItemEntry *entry PS2_REG("$16") = &context->m_rootItem->m_data->m_entries[link->m_entryIndex];
+        I3dRenderCacheEntry *cached = i3dRenderStageAcquireBatch(stage, entry, context->m_adjustment);
+        register unsigned int linkValue PS2_REG("$23") = link->m_stripIndices;
+        I3dPacketState *packetState = cached->m_packetState;
         register unsigned int address PS2_REG("$19") = context->m_unk90;
-        register unsigned int listCount PS2_REG("$15") = entry->m_itemData->m_unk4;
-        register unsigned int size PS2_REG("$16") = (unsigned int)cached->m_unk20;
+        register unsigned int listCount PS2_REG("$15") = entry->m_itemData->m_typeAndCount;
+        register unsigned int size PS2_REG("$16") = (unsigned int)cached->m_startOffset;
         unsigned int count = I3D_U24(listCount);
-        register unsigned int *indices PS2_REG("$21") = cached->m_unk1C;
+        register unsigned int *indices PS2_REG("$21") = cached->m_packetOffsets;
 
         if (!contextEnabled) {
-            if (cached->m_unk14 == 0) {
+            if (cached->m_isSorted == 0) {
                 if (theMode == 1) {
                     const unsigned long long zero = 0;
                     const I3rItemEntry *subEnd;
-                    const I3dVector *ctxVec = (const I3dVector *)&context->m_unk80;
+                    const I3dVector *ctxVec = (const I3dVector *)&context->m_materialColor;
                     I3rItemEntry *subEntry = i3rItemGetPartsBegin((I3rItem *)item);
                     unsigned long long *packet;
 
@@ -5380,16 +5380,16 @@ void i3dRenderStageDrawSkinnedSorted(I3dRenderStage *theStage, const I3rItemEntr
                     }
                     do {
                         const I3rRenderItemLink *subLink = subEntry->m_renderLink;
-                        unsigned long long linkTag = (unsigned long long)subLink->m_unk04 << 32;
+                        unsigned long long linkTag = (unsigned long long)subLink->m_vertexPacket << 32;
 
                         subEntry++;
                         __builtin_memcpy(&packet[1], &zero, sizeof(zero));
                         linkTag |= 0x50000000ULL;
                         packet[0] = linkTag;
                         packet += 2;
-                        packet = i3dWriteModelDrawCall(packet, *ctxVec, 0, subLink->m_unk09);
+                        packet = i3dWriteModelDrawCall(packet, *ctxVec, 0, subLink->m_drawMode);
                         packet = i3dWriteStripCallList(packet, (const signed char *)(__SIZE_TYPE__)linkValue,
-                                               indices, (const unsigned int *)(__SIZE_TYPE__)subLink->m_unk00,
+                                               indices, (const unsigned int *)(__SIZE_TYPE__)subLink->m_stripPackets,
                                                count);
                     } while (subEntry != subEnd);
                     i3dPacketStateFinishRawDmaPair(packetState, packet);
@@ -5407,7 +5407,7 @@ void i3dRenderStageDrawSkinnedSorted(I3dRenderStage *theStage, const I3rItemEntr
         } else {
             i3rItemEntryDrawBlendedStrips(item, packetState, (const I3rItemEntry *)(__SIZE_TYPE__)size, address,
                           indices, linkValue, count, 0, theMode, theFlags,
-                          cached->m_unk14 != 0, stage, context);
+                          cached->m_isSorted != 0, stage, context);
         }
         ++item;
     } while (item != limit);
@@ -5535,7 +5535,7 @@ void i3rItemEntryDrawBlendedStrips(const I3rItemEntry *theItem, I3dPacketState *
 
     entry = i3rItemGetPartsBegin((I3rItem *)theItem);
     end = i3rItemGetPartsEnd((I3rItem *)theItem);
-    blend = (const I3rBlendControl *)theContext->m_unkAC;
+    blend = (const I3rBlendControl *)theContext->m_blendControl;
     if (blend != 0) {
         blendMask = blend->m_mask;
     }
@@ -5548,12 +5548,12 @@ void i3rItemEntryDrawBlendedStrips(const I3rItemEntry *theItem, I3dPacketState *
     normalMode = 0;
     matrices = theContext->m_partMatrices;
     draw = theStage->m_draw;
-    itemMatrix = &theContext->m_unk40;
-    positionMode = theContext->m_unkA0Words->m_word[0];
-    view = (I3dViewState *)((const I3dPointerWord *)&theStage->m_unk834)->m_pointer;
+    itemMatrix = &theContext->m_itemMatrix;
+    positionMode = theContext->m_boneDescWords->m_word[0];
+    view = (I3dViewState *)((const I3dPointerWord *)&theStage->m_viewState)->m_pointer;
     kind = theFlags & 0xC;
     if (kind == 4) {
-        normalMode = theContext->m_unkA4Words->m_word[0];
+        normalMode = theContext->m_bindMatrixWords->m_word[0];
     }
 
     do {
@@ -5578,7 +5578,7 @@ void i3rItemEntryDrawBlendedStrips(const I3rItemEntry *theItem, I3dPacketState *
                         own = entry->m_itemData[3].m_bounds;
                         if (bounds != own) {
                             bounds = own;
-                            i3dMultiplyMatrix(localMatrix, (I3dVector *)theContext->m_unk00, (I3dVector *)own);
+                            i3dMultiplyMatrix(localMatrix, (I3dVector *)theContext->m_partWorldMatrix, (I3dVector *)own);
                             mode = i3dViewStateClassifyBox(view, localMatrix);
                         }
                         break;
@@ -5610,35 +5610,35 @@ void i3rItemEntryDrawBlendedStrips(const I3rItemEntry *theItem, I3dPacketState *
 
                     out = (unsigned int)(__SIZE_TYPE__)i3dDmaBufferBlendMorphTargets(
                         &positions, (I3dVector *)(__SIZE_TYPE__)out,
-                        (const I3rDmaBufferItem *)data->m_entries, I3D_U24(data->m_unk4),
-                        theContext->m_unkF0.m_channels[0].m_weights, theContext->m_unkF0.m_channels[0].m_count,
+                        (const I3rDmaBufferItem *)data->m_entries, I3D_U24(data->m_typeAndCount),
+                        theContext->m_blendState.m_channels[0].m_weights, theContext->m_blendState.m_channels[0].m_count,
                         theFlags, blend->m_times[0]);
                 } else {
                     i3dDmaBufferInitFromRef(&positions, (const I3dDmaBufferRef *)entry->m_itemData[4].m_entries);
                 }
                 {
                     const I3rItemData *data = &entry->m_itemData[2];
-                    unsigned int count = I3D_U24(data->m_unk4);
+                    unsigned int count = I3D_U24(data->m_typeAndCount);
 
                     if (count != 0) {
                         if (blendMask & 2) {
                             out = (unsigned int)(__SIZE_TYPE__)i3dDmaBufferBlendMorphTargets(
                                 &normals, (I3dVector *)(__SIZE_TYPE__)out,
                                 (const I3rDmaBufferItem *)data->m_entries, count,
-                                theContext->m_unkF0.m_channels[1].m_weights,
-                                theContext->m_unkF0.m_channels[1].m_count, theFlags, blend->m_times[1]);
+                                theContext->m_blendState.m_channels[1].m_weights,
+                                theContext->m_blendState.m_channels[1].m_count, theFlags, blend->m_times[1]);
                         } else {
                             i3dDmaBufferInitFromRef(&normals, (const I3dDmaBufferRef *)data->m_entries);
                         }
                     } else {
-                        normals.m_unk00 = 0;
+                        normals.m_bufferAddr = 0;
                     }
                 }
                 if (kind == 4) {
                     const I3rItemData *data = &entry->m_itemData[5];
 
                     out = i3dSkinWithBones(&positions, &normals, (unsigned long long *)(__SIZE_TYPE__)out,
-                                        data->m_entries, data->m_entries + I3D_U24(data->m_unk4),
+                                        data->m_entries, data->m_entries + I3D_U24(data->m_typeAndCount),
                                         matrices, normalMode, positionMode);
                 }
                 {
@@ -5653,7 +5653,7 @@ void i3rItemEntryDrawBlendedStrips(const I3rItemEntry *theItem, I3dPacketState *
                 next += 2;
                 out = (unsigned int)(__SIZE_TYPE__)next;
             } else {
-                part->m_vertexPacket = entry->m_renderLink->m_unk04;
+                part->m_vertexPacket = entry->m_renderLink->m_vertexPacket;
             }
 
             if (theFlag) {
@@ -5661,7 +5661,7 @@ void i3rItemEntryDrawBlendedStrips(const I3rItemEntry *theItem, I3dPacketState *
 
                 switch (kind) {
                 case 0:
-                    i3dTransformVector(position, theContext->m_unk00, entry->m_itemData[3].m_bounds->m_unk30);
+                    i3dTransformVector(position, theContext->m_partWorldMatrix, entry->m_itemData[3].m_bounds->m_center);
                     break;
                 case 4: {
                     I3dVector center ALIGNED(16);
@@ -5671,13 +5671,13 @@ void i3rItemEntryDrawBlendedStrips(const I3rItemEntry *theItem, I3dPacketState *
                     break;
                 }
                 case 12:
-                    i3dTransformVector(position, *itemMatrix, entry->m_itemData[3].m_bounds->m_unk30);
+                    i3dTransformVector(position, *itemMatrix, entry->m_itemData[3].m_bounds->m_center);
                     break;
                 }
                 part->m_depth = i3dViewStateComputeDepth(view, position);
             }
 
-            part->m_mode = entry->m_renderLink->m_unk09;
+            part->m_mode = entry->m_renderLink->m_drawMode;
             if (blendMask & 0x18) {
                 I3dDmaBuffer texCoords[80];
                 I3dDmaBuffer colors[80];
@@ -5693,7 +5693,7 @@ void i3rItemEntryDrawBlendedStrips(const I3rItemEntry *theItem, I3dPacketState *
                 base = ((((out + 0x7F) & ~0x7F) << 4) >> 4) | I3D_SAME_VIEW;
                 part->m_addresses = base;
                 groups = entry->m_itemData;
-                groupCount = I3D_U24(groups->m_unk4);
+                groupCount = I3D_U24(groups->m_typeAndCount);
                 group = groups->m_entries;
                 groupEnd = group + groupCount;
                 out = ((((base + groupCount * 4 + 0x7F) & ~0x7F) << 4) >> 4) | I3D_UNCACHED;
@@ -5704,38 +5704,38 @@ void i3rItemEntryDrawBlendedStrips(const I3rItemEntry *theItem, I3dPacketState *
                         I3dDmaBuffer *texCoord = texCoords;
                         I3dDmaBuffer *color = colors;
                         const I3rItemEntry *strip = group->m_itemData->m_entries;
-                        const I3rItemEntry *stripEnd = strip + I3D_U24(group->m_itemData->m_unk4);
+                        const I3rItemEntry *stripEnd = strip + I3D_U24(group->m_itemData->m_typeAndCount);
                         do {
                             const I3rItemData *data = &strip->m_itemData[0];
-                            unsigned int count = I3D_U24(data->m_unk4);
+                            unsigned int count = I3D_U24(data->m_typeAndCount);
 
                             if (count != 0) {
                                 if (blendMask & 8) {
                                     out = (unsigned int)(__SIZE_TYPE__)i3dDmaBufferBlendMorphTargets(
                                         texCoord, (I3dVector *)(__SIZE_TYPE__)out,
                                         (const I3rDmaBufferItem *)data->m_entries, count,
-                                        theContext->m_unkF0.m_channels[3].m_weights, theContext->m_unkF0.m_channels[3].m_count,
+                                        theContext->m_blendState.m_channels[3].m_weights, theContext->m_blendState.m_channels[3].m_count,
                                         theFlags, blend->m_times[3]);
                                 } else {
                                     i3dDmaBufferInitFromRef(texCoord, (const I3dDmaBufferRef *)data->m_entries);
                                 }
                             } else {
-                                texCoord->m_unk00 = 0;
+                                texCoord->m_bufferAddr = 0;
                             }
                             data = &strip->m_itemData[1];
-                            count = I3D_U24(data->m_unk4);
+                            count = I3D_U24(data->m_typeAndCount);
                             if (count != 0) {
                                 if (blendMask & 0x10) {
                                     out = (unsigned int)(__SIZE_TYPE__)i3dDmaBufferBlendMorphTargets(
                                         color, (I3dVector *)(__SIZE_TYPE__)out,
                                         (const I3rDmaBufferItem *)data->m_entries, count,
-                                        theContext->m_unkF0.m_channels[4].m_weights, theContext->m_unkF0.m_channels[4].m_count,
+                                        theContext->m_blendState.m_channels[4].m_weights, theContext->m_blendState.m_channels[4].m_count,
                                         theFlags, blend->m_times[4]);
                                 } else {
                                     i3dDmaBufferInitFromRef(color, (const I3dDmaBufferRef *)data->m_entries);
                                 }
                             } else {
-                                color->m_unk00 = 0;
+                                color->m_bufferAddr = 0;
                             }
                             ++strip;
                             ++texCoord;
@@ -5748,7 +5748,7 @@ void i3rItemEntryDrawBlendedStrips(const I3rItemEntry *theItem, I3dPacketState *
                         I3dDmaBuffer *texCoord = texCoords;
                         I3dDmaBuffer *color = colors;
                         const I3rItemEntry *strip = group->m_itemData->m_entries;
-                        const I3rItemEntry *stripEnd = strip + I3D_U24(group->m_itemData->m_unk4);
+                        const I3rItemEntry *stripEnd = strip + I3D_U24(group->m_itemData->m_typeAndCount);
                         unsigned int kindSize = 0x30; /* sizeof(D_00302C40[0]) */
 
                         // Each strip: its own packet, the texture coordinates
@@ -5801,13 +5801,13 @@ void i3rItemEntryDrawBlendedStrips(const I3rItemEntry *theItem, I3dPacketState *
                     ++addresses;
                 } while (group != groupEnd);
             } else {
-                part->m_addresses = entry->m_renderLink->m_unk00;
+                part->m_addresses = entry->m_renderLink->m_stripPackets;
             }
             ++entry;
             ++part;
         } while (entry != batchEnd);
 
-        color = (const I3dVector *)&theContext->m_unk80;
+        color = (const I3dVector *)&theContext->m_materialColor;
         i3dDrawSetWriteCursor(draw, out);
         if (theFlag) {
             const I3dBatchPart *current;
@@ -5876,9 +5876,9 @@ void i3rItemDrawClippedUnsorted(I3rItem *theItem, I3dPacketState *thePacket, uns
     I3dMatrix localMatrix ALIGNED(16);
     const I3rItemEntry *entry = i3rItemGetPartsBegin(theItem);
     const I3rItemEntry *end = i3rItemGetPartsEnd(theItem);
-    const I3dVector *color = (const I3dVector *)&theContext->m_unk80;
+    const I3dVector *color = (const I3dVector *)&theContext->m_materialColor;
     unsigned long long *packet = i3dPacketStateBeginRawDmaPair(thePacket, 0, 0, theSize);
-    I3dViewState *view = theStage->m_unk834;
+    I3dViewState *view = theStage->m_viewState;
 
     for (;;) {
         const I3rRenderItemBounds *bounds = entry->m_itemData[3].m_bounds;
@@ -5886,7 +5886,7 @@ void i3rItemDrawClippedUnsorted(I3rItem *theItem, I3dPacketState *thePacket, uns
         int vis = 2;
 
         if (theBounds != bounds) {
-            i3dMultiplyMatrix(localMatrix, (I3dVector *)theContext->m_unk00, (I3dVector *)bounds);
+            i3dMultiplyMatrix(localMatrix, (I3dVector *)theContext->m_partWorldMatrix, (I3dVector *)bounds);
             vis = i3dViewStateClassifyBox(view, localMatrix);
             if (vis == 0) {
                 if (++entry == end) { break; } continue;
@@ -5904,15 +5904,15 @@ void i3rItemDrawClippedUnsorted(I3rItem *theItem, I3dPacketState *thePacket, uns
         link = entry->m_renderLink;
         {
             I3dGsWord *words = (I3dGsWord *)packet;
-            unsigned long long address = (unsigned long long)link->m_unk04 << 32;
+            unsigned long long address = (unsigned long long)link->m_vertexPacket << 32;
 
             words[1].m_value = 0;
             words[0].m_value = address | 0x50000000ULL;
             packet += 2;
         }
-        packet = addDrawWords(packet, *color, vis == 2, link->m_unk09);
+        packet = addDrawWords(packet, *color, vis == 2, link->m_drawMode);
         packet = addCalls(packet, theIndices, theAddresses,
-                          (const unsigned int *)(__SIZE_TYPE__)link->m_unk00, theCount);
+                          (const unsigned int *)(__SIZE_TYPE__)link->m_stripPackets, theCount);
     if (++entry == end) { break; } }
     i3dPacketStateFinishRawDmaPair(thePacket, packet);
 }
@@ -5937,9 +5937,9 @@ void i3rItemDrawInsideSorted(I3rItem *theItem, I3dPacketState *thePacket, unsign
 
     address = theAddress;
     entry = i3rItemGetPartsBegin(theItem);
-    color = (const I3dVector *)&theContext->m_unk80;
+    color = (const I3dVector *)&theContext->m_materialColor;
     end = i3rItemGetPartsEnd(theItem);
-    __builtin_memcpy(&stageView, &theStage->m_unk834, sizeof(stageView));
+    __builtin_memcpy(&stageView, &theStage->m_viewState, sizeof(stageView));
     call = 0x50000000ULL;
     view = stageView;
     tag = (address << 32) | call;
@@ -5949,17 +5949,17 @@ void i3rItemDrawInsideSorted(I3rItem *theItem, I3dPacketState *thePacket, unsign
         const I3rRenderItemLink *link;
         unsigned long long *packet;
 
-        i3dTransformVector(pos, theContext->m_unk00, entry->m_itemData[3].m_bounds->m_unk30);
+        i3dTransformVector(pos, theContext->m_partWorldMatrix, entry->m_itemData[3].m_bounds->m_center);
         key = depthKey(i3dViewStateComputeDepth(view, pos));
         packet = i3dPacketStateBeginRawDmaPair(thePacket, key, 0, theSize);
         ((I3dGsWord *)packet)[0].m_value = tag;
         ((I3dGsWord *)packet)[1].m_value = 0;
         packet += 2;
         link = entry->m_renderLink;
-        packet = addCallTag(packet, link->m_unk04, call);
-        packet = addDrawWords(packet, *color, 0, link->m_unk09);
+        packet = addCallTag(packet, link->m_vertexPacket, call);
+        packet = addDrawWords(packet, *color, 0, link->m_drawMode);
         packet = addCalls(packet, theIndices, theAddresses,
-                          (const unsigned int *)(__SIZE_TYPE__)link->m_unk00, theCount);
+                          (const unsigned int *)(__SIZE_TYPE__)link->m_stripPackets, theCount);
         i3dPacketStateFinishRawDmaPair(thePacket, packet);
     } while (++entry != end);
 }
@@ -5992,9 +5992,9 @@ void i3rItemDrawClippedSorted(I3rItem *theItem, I3dPacketState *thePacket, unsig
         entry = i3rItemGetPartsBegin(first);
         theItem = first;
     }
-    color = (const I3dVector *)&theContext->m_unk80;
+    color = (const I3dVector *)&theContext->m_materialColor;
     end = i3rItemGetPartsEnd(theItem);
-    __builtin_memcpy(&view, &theStage->m_unk834, sizeof(view));
+    __builtin_memcpy(&view, &theStage->m_viewState, sizeof(view));
     call = 0x50000000ULL;
     tag = (address << 32) | call;
     for (;;) {
@@ -6005,7 +6005,7 @@ void i3rItemDrawClippedSorted(I3rItem *theItem, I3dPacketState *thePacket, unsig
         int vis = 2;
 
         if (theBounds != bounds) {
-            i3dMultiplyMatrix(localMatrix, (I3dVector *)theContext->m_unk00, (I3dVector *)bounds);
+            i3dMultiplyMatrix(localMatrix, (I3dVector *)theContext->m_partWorldMatrix, (I3dVector *)bounds);
             vis = i3dViewStateClassifyBox(view, localMatrix);
             if (vis == 0) {
                 if (++entry == end) {
@@ -6015,7 +6015,7 @@ void i3rItemDrawClippedSorted(I3rItem *theItem, I3dPacketState *thePacket, unsig
             }
             key = depthKey(i3dViewStateComputeDepth(view, localMatrix[3]));
         } else {
-            i3dTransformVector(pos, theContext->m_unk00, bounds->m_unk30);
+            i3dTransformVector(pos, theContext->m_partWorldMatrix, bounds->m_center);
             key = depthKey(i3dViewStateComputeDepth(view, pos));
         }
 
@@ -6024,10 +6024,10 @@ void i3rItemDrawClippedSorted(I3rItem *theItem, I3dPacketState *thePacket, unsig
         ((I3dGsWord *)packet)[1].m_value = 0;
         packet += 2;
         link = entry->m_renderLink;
-        packet = addCallTag(packet, link->m_unk04, call);
-        packet = addDrawWords(packet, *color, vis == 2, link->m_unk09);
+        packet = addCallTag(packet, link->m_vertexPacket, call);
+        packet = addDrawWords(packet, *color, vis == 2, link->m_drawMode);
         packet = addCalls(packet, theIndices, theAddresses,
-                          (const unsigned int *)(__SIZE_TYPE__)link->m_unk00, theCount);
+                          (const unsigned int *)(__SIZE_TYPE__)link->m_stripPackets, theCount);
         i3dPacketStateFinishRawDmaPair(thePacket, packet);
         if (++entry == end) {
             break;
@@ -6074,8 +6074,8 @@ void i3rItemEntryDrawBoneBatchUnsorted(const I3rItemEntry *theItem, I3dPacketSta
         i3dPacketStateFinishRawDmaPair(thePacket, packet);
     }
     matrices = theContext->m_partMatrices;
-    normalMode = theContext->m_unkA4Words->m_word[0];
-    positionMode = theContext->m_unkA0Words->m_word[0];
+    normalMode = theContext->m_bindMatrixWords->m_word[0];
+    positionMode = theContext->m_boneDescWords->m_word[0];
     hasBlend = theContext->m_hasBlend != 0;
 
     do {
@@ -6094,12 +6094,12 @@ void i3rItemEntryDrawBoneBatchUnsorted(const I3rItemEntry *theItem, I3dPacketSta
             if (hasBlend) {
                 data = &entry->m_itemData[5];
                 out = i3dSkinWithMatrices(&positions, &normals, (unsigned long long *)(__SIZE_TYPE__)out,
-                                    data->m_entries, data->m_entries + I3D_U24(data->m_unk4),
-                                    theContext->m_unk248, theContext->m_unk24C);
+                                    data->m_entries, data->m_entries + I3D_U24(data->m_typeAndCount),
+                                    theContext->m_skinPosMatrices, theContext->m_skinNormMatrices);
             } else {
                 data = &entry->m_itemData[5];
                 out = i3dSkinWithBones(&positions, &normals, (unsigned long long *)(__SIZE_TYPE__)out,
-                                    data->m_entries, data->m_entries + I3D_U24(data->m_unk4),
+                                    data->m_entries, data->m_entries + I3D_U24(data->m_typeAndCount),
                                     matrices, normalMode, positionMode);
             }
             out = (out + 0xF) & ~0xF;
@@ -6112,12 +6112,12 @@ void i3rItemEntryDrawBoneBatchUnsorted(const I3rItemEntry *theItem, I3dPacketSta
             out = (unsigned int)(__SIZE_TYPE__)next;
             link = entry->m_renderLink;
             ++entry;
-            part->m_mode = link->m_unk09;
-            part->m_addresses = link->m_unk00;
+            part->m_mode = link->m_drawMode;
+            part->m_addresses = link->m_stripPackets;
             part->m_flag = theFlag;
             ++part;
         } while (entry != batchEnd);
-        color = (const I3dVector *)&theContext->m_unk80;
+        color = (const I3dVector *)&theContext->m_materialColor;
 
         i3dDrawSetWriteCursor(theDraw, (unsigned int)(__SIZE_TYPE__)next);
         {
@@ -6158,11 +6158,11 @@ void i3rItemEntryDrawBoneBatchSorted(const I3rItemEntry *theItem, I3dPacketState
 
     entry = i3rItemGetPartsBegin((I3rItem *)theItem);
     end = i3rItemGetPartsEnd((I3rItem *)theItem);
-    normalMode = theContext->m_unkA4Words->m_word[0];
-    positionMode = theContext->m_unkA0Words->m_word[0];
+    normalMode = theContext->m_bindMatrixWords->m_word[0];
+    positionMode = theContext->m_boneDescWords->m_word[0];
     matrices = theContext->m_partMatrices;
     draw = theStage->m_draw;
-    view = (I3dViewState *)((const I3dPointerWord *)&theStage->m_unk834)->m_pointer;
+    view = (I3dViewState *)((const I3dPointerWord *)&theStage->m_viewState)->m_pointer;
 
     do {
         I3dBatchPart *part = parts;
@@ -6178,7 +6178,7 @@ void i3rItemEntryDrawBoneBatchSorted(const I3rItemEntry *theItem, I3dPacketState
                 const I3rItemData *data = &entry->m_itemData[5];
 
                 out = i3dSkinWithBones(&positions, &normals, (unsigned long long *)(__SIZE_TYPE__)out,
-                                    data->m_entries, data->m_entries + I3D_U24(data->m_unk4),
+                                    data->m_entries, data->m_entries + I3D_U24(data->m_typeAndCount),
                                     matrices, normalMode, positionMode);
             }
             i3dComputeVertexCenter(&positions, position);
@@ -6194,14 +6194,14 @@ void i3rItemEntryDrawBoneBatchSorted(const I3rItemEntry *theItem, I3dPacketState
             {
                 const I3rRenderItemLink *link = entry->m_renderLink;
 
-                part->m_mode = link->m_unk09;
-                part->m_addresses = link->m_unk00;
+                part->m_mode = link->m_drawMode;
+                part->m_addresses = link->m_stripPackets;
             }
             part->m_flag = theFlag;
             ++entry;
             ++part;
         } while (entry != batchEnd);
-        color = (const I3dVector *)&theContext->m_unk80;
+        color = (const I3dVector *)&theContext->m_materialColor;
         i3dDrawSetWriteCursor(draw, (unsigned int)(__SIZE_TYPE__)next);
         {
             const I3dBatchPart *current;
@@ -6245,17 +6245,17 @@ void i3rItemDrawShiftedUnsorted(I3rItem *theItem, I3dPacketState *thePacket, uns
     I3dViewState *view;
     const unsigned long long zero = 0;
 
-    ctxVec = (const I3dVector *)&theContext->m_unk80;
+    ctxVec = (const I3dVector *)&theContext->m_materialColor;
     entry = i3rItemGetPartsBegin(theItem);
-    ctxMat = (const I3dVector *)&theContext->m_unk40;
+    ctxMat = (const I3dVector *)&theContext->m_itemMatrix;
     end = i3rItemGetPartsEnd(theItem);
     packet = i3dPacketStateBeginRawDmaPair(thePacket, 0, 0, theSize);
-    view = theStage->m_unk834;
+    view = theStage->m_viewState;
 
     do {
         int vis;
 
-        i3dMultiplyMatrix(localMatrix, (I3dVector *)ctxMat, (I3dVector *)entry->m_itemData[3].m_bounds->m_unk00);
+        i3dMultiplyMatrix(localMatrix, (I3dVector *)ctxMat, (I3dVector *)entry->m_itemData[3].m_bounds->m_axes);
         vis = i3dViewStateClassifyBox(view, localMatrix);
         if (vis != 0) {
             unsigned int visFlag;
@@ -6278,10 +6278,10 @@ void i3rItemDrawShiftedUnsorted(I3rItem *theItem, I3dPacketState *thePacket, uns
             }
             visFlag = (vis == 2);
             link = entry->m_renderLink;
-            linkTag = ((unsigned long long)link->m_unk04 << 32) | 0x50000000ULL;
+            linkTag = ((unsigned long long)link->m_vertexPacket << 32) | 0x50000000ULL;
             __builtin_memcpy(&packet[1], &zero, sizeof(zero));
             packet[0] = linkTag;
-            mode = link->m_unk09;
+            mode = link->m_drawMode;
             packet += 2;
             visFlag <<= 15;
             words = (unsigned int *)i3dPackDmaVifTag(packet, 4, 0x10, 0, 0x01000101, 0x6C038000);
@@ -6307,7 +6307,7 @@ void i3rItemDrawShiftedUnsorted(I3rItem *theItem, I3dPacketState *thePacket, uns
             words[14] = 0;
             cur = (unsigned long long *)(words + 16);
             i = 0;
-            indexedAddresses = (const unsigned int *)(__SIZE_TYPE__)link->m_unk00;
+            indexedAddresses = (const unsigned int *)(__SIZE_TYPE__)link->m_stripPackets;
             if (theCount != 0) {
                 const unsigned int *addr = theAddresses;
 
@@ -6356,23 +6356,23 @@ void i3rItemDrawShiftedInsideSorted(I3rItem *theItem, I3dPacketState *thePacket,
 {
     const I3rItemEntry *entry = i3rItemGetPartsBegin(theItem);
     const I3rItemEntry *end = i3rItemGetPartsEnd(theItem);
-    I3dViewState *view = (I3dViewState *)((const I3dPointerWord *)&theStage->m_unk834)->m_pointer;
-    const I3dVector *color = (const I3dVector *)&theContext->m_unk80;
-    const I3dVector *matrix = (const I3dVector *)&theContext->m_unk40;
+    I3dViewState *view = (I3dViewState *)((const I3dPointerWord *)&theStage->m_viewState)->m_pointer;
+    const I3dVector *color = (const I3dVector *)&theContext->m_materialColor;
+    const I3dVector *matrix = (const I3dVector *)&theContext->m_itemMatrix;
 
     do {
         I3dVector position;
         unsigned long long *packet;
         const I3rRenderItemLink *link;
 
-        i3dTransformVector(position, matrix, entry->m_itemData[3].m_bounds->m_unk30);
+        i3dTransformVector(position, matrix, entry->m_itemData[3].m_bounds->m_center);
         packet = i3dPacketStateBeginRawDmaPair(thePacket, depthKey(i3dViewStateComputeDepth(view, position)), 0, theSize);
         packet = addCallTag(packet, theAddress, 0x50000000ULL);
         link = entry->m_renderLink;
-        packet = addCallTag(packet, link->m_unk04, 0x50000000ULL);
-        packet = addDrawWords(packet, *color, 0, link->m_unk09);
+        packet = addCallTag(packet, link->m_vertexPacket, 0x50000000ULL);
+        packet = addDrawWords(packet, *color, 0, link->m_drawMode);
         packet = addCalls(packet, theIndices, theAddresses,
-                          (const unsigned int *)(__SIZE_TYPE__)link->m_unk00, theCount);
+                          (const unsigned int *)(__SIZE_TYPE__)link->m_stripPackets, theCount);
         i3dPacketStateFinishRawDmaPair(thePacket, packet);
     } while (++entry != end);
 }
@@ -6401,10 +6401,10 @@ void i3rItemDrawShiftedClippedSorted(I3rItem *theItem, I3dPacketState *thePacket
         entry = i3rItemGetPartsBegin(first);
         theItem = first;
     }
-    ctxVec = (const I3dVector *)&theContext->m_unk80;
-    ctxMat = (const I3dVector *)&theContext->m_unk40;
+    ctxVec = (const I3dVector *)&theContext->m_materialColor;
+    ctxMat = (const I3dVector *)&theContext->m_itemMatrix;
     end = i3rItemGetPartsEnd(theItem);
-    __builtin_memcpy(&view, &theStage->m_unk834, sizeof(view));
+    __builtin_memcpy(&view, &theStage->m_viewState, sizeof(view));
 
     while (1) {
         int vis;
@@ -6422,7 +6422,7 @@ void i3rItemDrawShiftedClippedSorted(I3rItem *theItem, I3dPacketState *thePacket
         const unsigned int *indexedAddresses;
         unsigned int i;
 
-        i3dMultiplyMatrix(localMatrix, (I3dVector *)ctxMat, (I3dVector *)entry->m_itemData[3].m_bounds->m_unk00);
+        i3dMultiplyMatrix(localMatrix, (I3dVector *)ctxMat, (I3dVector *)entry->m_itemData[3].m_bounds->m_axes);
         vis = i3dViewStateClassifyBox(view, localMatrix);
         if (vis == 0) {
             if (++entry == end) {
@@ -6440,10 +6440,10 @@ void i3rItemDrawShiftedClippedSorted(I3rItem *theItem, I3dPacketState *thePacket
         __builtin_memcpy(&packet[1], &zero, sizeof(zero));
         packet += 2;
         link = entry->m_renderLink;
-        linkTag = ((unsigned long long)link->m_unk04 << 32) | 0x50000000ULL;
+        linkTag = ((unsigned long long)link->m_vertexPacket << 32) | 0x50000000ULL;
         __builtin_memcpy(&packet[1], &zero, sizeof(zero));
         packet[0] = linkTag;
-        mode = link->m_unk09;
+        mode = link->m_drawMode;
         packet += 2;
         words = (unsigned int *)i3dPackDmaVifTag(packet, 4, 0x10, 0, 0x01000101, 0x6C038000);
         command = 0x190;
@@ -6468,7 +6468,7 @@ void i3rItemDrawShiftedClippedSorted(I3rItem *theItem, I3dPacketState *thePacket
         words[14] = 0;
         cur = (unsigned long long *)(words + 16);
         i = 0;
-        indexedAddresses = (const unsigned int *)(__SIZE_TYPE__)link->m_unk00;
+        indexedAddresses = (const unsigned int *)(__SIZE_TYPE__)link->m_stripPackets;
         if (theCount != 0) {
             const unsigned int *addr = theAddresses;
 
@@ -6573,53 +6573,53 @@ int i3dRenderStageDrawDebugCube(I3dRenderStage *theStage, const I3dMatrix theLoc
 
 int i3dRenderStageSetRenderNode(I3dRenderStage *theStage, I3dRenderNode *theNode)
 {
-    theStage->m_unk828 = theNode;
-    __builtin_memcpy(&theStage->m_unk818, &theNode->m_unk0C, sizeof(theStage->m_unk818));
+    theStage->m_activeNode = theNode;
+    __builtin_memcpy(&theStage->m_activePacketState, &theNode->m_packetState, sizeof(theStage->m_activePacketState));
     return 0;
 }
 
 int i3dRenderStageSetLightState(I3dRenderStage *theStage, I3dLightState *theLight)
 {
-    theStage->m_unk82C = theLight;
+    theStage->m_lightState = theLight;
     return 0;
 }
 
 int i3dRenderStageSetFogState(I3dRenderStage *theStage, I3dFogState *theFog)
 {
-    theStage->m_unk830 = theFog;
+    theStage->m_fogState = theFog;
     return 0;
 }
 
 int i3dRenderStageSetViewState(I3dRenderStage *theStage, I3dViewState *theView)
 {
-    theStage->m_unk834 = theView;
+    theStage->m_viewState = theView;
     return 0;
 }
 
 I3dRenderNode *i3dRenderStageGetOwnRenderNode(I3dRenderStage *theStage)
 {
-    return theStage->m_unk824;
+    return theStage->m_ownNode;
 }
 
 I3dRenderNode *i3dRenderStageGetActiveRenderNode(I3dRenderStage *theStage)
 {
-    return theStage->m_unk828;
+    return theStage->m_activeNode;
 }
 
 I3dLightState *i3dRenderStageGetLightState(I3dRenderStage *theStage)
 {
-    return theStage->m_unk82C;
+    return theStage->m_lightState;
 }
 
 // The stage's fog as a number, 0 for none: its caller compares 64 bits.
 unsigned long long i3dRenderStageGetFogStateBits(I3dRenderStage *theStage)
 {
-    return (__PTRDIFF_TYPE__)theStage->m_unk830;
+    return (__PTRDIFF_TYPE__)theStage->m_fogState;
 }
 
 I3dViewState *i3dRenderStageGetViewState(I3dRenderStage *theStage)
 {
-    return theStage->m_unk834;
+    return theStage->m_viewState;
 }
 
 unsigned int i3dRenderStageOpenSortedColorPacket(I3dRenderStage *theStage, float theDepth)
@@ -6636,17 +6636,17 @@ unsigned int i3dRenderStageOpenSortedColorPacket(I3dRenderStage *theStage, float
     bits = key.bits;
     sortKey = bits;
     mask = (bits >> 31) | 0x80000000U;
-    return i3dPacketStateBeginAlignedDmaCall(theStage->m_unk818, sortKey ^ mask, 0);
+    return i3dPacketStateBeginAlignedDmaCall(theStage->m_activePacketState, sortKey ^ mask, 0);
 }
 
 unsigned int i3dRenderStageOpenKeyedColorPacket(I3dRenderStage *theStage, unsigned int theSortKey)
 {
-    return i3dPacketStateBeginAlignedDmaCall(theStage->m_unk818, theSortKey, 0);
+    return i3dPacketStateBeginAlignedDmaCall(theStage->m_activePacketState, theSortKey, 0);
 }
 
 int i3dRenderStageCloseColorPacket(I3dRenderStage *theStage, void *thePacketEnd)
 {
-    return i3dPacketStateFinishAlignedDmaCall(theStage->m_unk818, thePacketEnd);
+    return i3dPacketStateFinishAlignedDmaCall(theStage->m_activePacketState, thePacketEnd);
 }
 
 unsigned int i3dRenderStageOpenRawDepthColorPacket(I3dRenderStage *theStage, float theDepth)
@@ -6663,79 +6663,79 @@ unsigned int i3dRenderStageOpenRawDepthColorPacket(I3dRenderStage *theStage, flo
     bits = key.bits;
     sortKey = bits;
     mask = (bits >> 31) | 0x80000000U;
-    return i3dPacketStateBeginRawDmaCall(theStage->m_unk818, sortKey ^ mask, 0);
+    return i3dPacketStateBeginRawDmaCall(theStage->m_activePacketState, sortKey ^ mask, 0);
 }
 
 unsigned int i3dRenderStageOpenRawKeyedColorPacket(I3dRenderStage *theStage, unsigned int theSortKey)
 {
-    return i3dPacketStateBeginRawDmaCall(theStage->m_unk818, theSortKey, 0);
+    return i3dPacketStateBeginRawDmaCall(theStage->m_activePacketState, theSortKey, 0);
 }
 
 int i3dRenderStageCloseRawColorPacket(I3dRenderStage *theStage, void *thePacketEnd)
 {
-    return i3dPacketStateFinishRawDmaCall(theStage->m_unk818, thePacketEnd);
+    return i3dPacketStateFinishRawDmaCall(theStage->m_activePacketState, thePacketEnd);
 }
 
 unsigned int i3dRenderStageOpenStagePacket(I3dRenderStage *theStage)
 {
-    return i3dPacketStateBeginAlignedDmaCall(theStage->m_unk81C, 0, 0);
+    return i3dPacketStateBeginAlignedDmaCall(theStage->m_stagePacketState, 0, 0);
 }
 
 int i3dRenderStageCloseStagePacket(I3dRenderStage *theStage, void *thePacketEnd)
 {
-    return i3dPacketStateFinishAlignedDmaCall(theStage->m_unk81C, thePacketEnd);
+    return i3dPacketStateFinishAlignedDmaCall(theStage->m_stagePacketState, thePacketEnd);
 }
 
 unsigned int i3dRenderStageOpenRawStagePacket(I3dRenderStage *theStage)
 {
-    return i3dPacketStateBeginRawDmaCall(theStage->m_unk81C, 0, 0);
+    return i3dPacketStateBeginRawDmaCall(theStage->m_stagePacketState, 0, 0);
 }
 
 int i3dRenderStageCloseRawStagePacket(I3dRenderStage *theStage, void *thePacketEnd)
 {
-    return i3dPacketStateFinishRawDmaCall(theStage->m_unk81C, thePacketEnd);
+    return i3dPacketStateFinishRawDmaCall(theStage->m_stagePacketState, thePacketEnd);
 }
 
 unsigned int i3dRenderStageOpenFrontPacket(I3dRenderStage *theStage)
 {
-    return i3dPacketStateBeginAlignedDmaCall(theStage->m_unk81C, 2, 0);
+    return i3dPacketStateBeginAlignedDmaCall(theStage->m_stagePacketState, 2, 0);
 }
 
 int i3dRenderStageCloseFrontPacket(I3dRenderStage *theStage, void *thePacketEnd)
 {
-    return i3dPacketStateFinishAlignedDmaCall(theStage->m_unk81C, thePacketEnd);
+    return i3dPacketStateFinishAlignedDmaCall(theStage->m_stagePacketState, thePacketEnd);
 }
 
 unsigned int i3dRenderStageOpenRawFrontPacket(I3dRenderStage *theStage)
 {
-    return i3dPacketStateBeginRawDmaCall(theStage->m_unk81C, 2, 0);
+    return i3dPacketStateBeginRawDmaCall(theStage->m_stagePacketState, 2, 0);
 }
 
 int i3dRenderStageCloseRawFrontPacket(I3dRenderStage *theStage, void *thePacketEnd)
 {
-    return i3dPacketStateFinishRawDmaCall(theStage->m_unk81C, thePacketEnd);
+    return i3dPacketStateFinishRawDmaCall(theStage->m_stagePacketState, thePacketEnd);
 }
 
 int i3dRenderStageSetUserSlotFirst(I3dRenderStage *theStage, int theIndex, unsigned long long theValue)
 {
-    theStage->m_unk838[theIndex].m_unk0 = theValue;
+    theStage->m_gsRegDefaults[theIndex].m_defaultBits = theValue;
     return 0;
 }
 
 int i3dRenderStageSetUserSlotSecond(I3dRenderStage *theStage, int theIndex, unsigned long long theValue)
 {
-    theStage->m_unk838[theIndex].m_unk8 = theValue;
+    theStage->m_gsRegDefaults[theIndex].m_maskBits = theValue;
     return 0;
 }
 
 unsigned long long i3dRenderStageGetUserSlotFirst(const I3dRenderStage *theStage, int theIndex)
 {
-    return theStage->m_unk838[theIndex].m_unk0;
+    return theStage->m_gsRegDefaults[theIndex].m_defaultBits;
 }
 
 unsigned long long i3dRenderStageGetUserSlotSecond(const I3dRenderStage *theStage, int theIndex)
 {
-    return theStage->m_unk838[theIndex].m_unk8;
+    return theStage->m_gsRegDefaults[theIndex].m_maskBits;
 }
 
 I3dRenderNode *i3dRenderStageAcquireItemNode(I3dRenderStage *theStage, const I3rItem *theItem,
@@ -6745,7 +6745,7 @@ I3dRenderNode *i3dRenderStageAcquireItemNode(I3dRenderStage *theStage, const I3r
     unsigned int indices[16] ALIGNED(16);
     unsigned int count = 0;
     const I3rItemData *list = theItem->m_data;
-    unsigned int size = I3D_U24(list->m_unk4);
+    unsigned int size = I3D_U24(list->m_typeAndCount);
     const I3rRenderItemInfo *info = theItem->m_info;
 
     if (size != 0) {
@@ -6753,7 +6753,7 @@ I3dRenderNode *i3dRenderStageAcquireItemNode(I3dRenderStage *theStage, const I3r
         const I3rItemEntry *end = entry + size;
         do {
             const I3rRenderItemEntryData *data = entry->m_renderData;
-            unsigned int index = data->m_unk1C;
+            unsigned int index = data->m_texIndex;
             ++entry;
             if (index != (unsigned int)-1) {
                 indices[count++] = index;
@@ -6761,16 +6761,16 @@ I3dRenderNode *i3dRenderStageAcquireItemNode(I3dRenderStage *theStage, const I3r
         } while (entry != end);
     }
 
-    float base = info->m_unk00;
+    float base = info->m_sortDepth;
     const unsigned int *indexList = indices;
-    __builtin_memcpy(&params.m_unk04, &indexList, sizeof(indexList));
-    __builtin_memcpy(&params.m_unk08, &count, sizeof(count));
-    params.m_unk00 = base;
-    params.m_unk0C = info->m_unk0A;
-    params.m_unk10 = info->m_unk0B;
+    __builtin_memcpy(&params.m_texIndices, &indexList, sizeof(indexList));
+    __builtin_memcpy(&params.m_texCount, &count, sizeof(count));
+    params.m_depth = base;
+    params.m_sortMode = info->m_sortMode;
+    params.m_sortOrder = info->m_sortOrder;
     params.m_unk14 = info->m_unk04;
     if (theAdjustment != 0) {
-        params.m_unk00 = base + theAdjustment->m_unk20;
+        params.m_depth = base + theAdjustment->m_depthBias;
     }
     return i3dRenderStageReserveRenderNode(theStage, &params);
 }
@@ -6782,11 +6782,11 @@ static __inline__ int sameKeys(const I3dRenderNode *theNode, const float *theDep
     const unsigned int *keys;
     unsigned int i;
 
-    if (theNode->m_unk20 != *theDepth || theNode->m_unk28 != theCount || theNode->m_unk2C != theArg0C
-        || theNode->m_unk30 != theArg10 || theNode->m_unk34 != theArg14) {
+    if (theNode->m_depth != *theDepth || theNode->m_texCount != theCount || theNode->m_sortMode != theArg0C
+        || theNode->m_sortOrder != theArg10 || theNode->m_unk34 != theArg14) {
         return 0;
     }
-    keys = theNode->m_unk24;
+    keys = theNode->m_texIndices;
     for (i = 0; i < theCount; i++) {
         if (keys[i] != theKeys[i]) {
             return 0;
@@ -6799,12 +6799,12 @@ static __inline__ int sameKeys(const I3dRenderNode *theNode, const float *theDep
 // makes one, and queues it with its depth as the sort key.
 I3dRenderNode *i3dRenderStageReserveRenderNode(I3dRenderStage *theStage, const I3dRenderNodeParams *theParams)
 {
-    unsigned int count = theParams->m_unk08;
-    unsigned int depth = *(const unsigned int *)&theParams->m_unk00;
-    unsigned int arg10 = theParams->m_unk10;
-    unsigned int arg0C = theParams->m_unk0C;
+    unsigned int count = theParams->m_texCount;
+    unsigned int depth = *(const unsigned int *)&theParams->m_depth;
+    unsigned int arg10 = theParams->m_sortOrder;
+    unsigned int arg0C = theParams->m_sortMode;
     unsigned int arg14 = theParams->m_unk14;
-    const unsigned int *keys = theParams->m_unk04;
+    const unsigned int *keys = theParams->m_texIndices;
     unsigned int hash = depth + arg0C + (arg10 + count) + arg14;
     unsigned int index;
     unsigned int i;
@@ -6825,8 +6825,8 @@ I3dRenderNode *i3dRenderStageReserveRenderNode(I3dRenderStage *theStage, const I
     if (first) {
         node = first;
         do {
-            if (hash == node->m_unk0
-                && (unsigned char)sameKeys(node, &theParams->m_unk00, keys, count, arg0C, arg10, arg14)) {
+            if (hash == node->m_hash
+                && (unsigned char)sameKeys(node, &theParams->m_depth, keys, count, arg0C, arg10, arg14)) {
                 if (node != first) {
                     i3dRenderNodeMoveAfter(node, first);
                     theStage->m_nodes[index] = node;
@@ -6847,13 +6847,13 @@ I3dRenderNode *i3dRenderStageReserveRenderNode(I3dRenderStage *theStage, const I
 
     command = (I3dPacketCommand *)i3dDrawAllocTailQuadwords(theStage->m_draw, 1);
     result = node;
-    key = *(const int *)&theParams->m_unk00;
+    key = *(const int *)&theParams->m_depth;
     /* the list is volatile, as in appendCommand() */
     stage->m_tail->m_next = (I3dPacketCommand *)command;
     command->m_unk08 = (unsigned int)(__SIZE_TYPE__)node;
     stage->m_tail = (I3dPacketCommand *)command;
     command->m_sortKey = key ^ ((key >> 31) | 0x80000000);
-    theStage->m_unk10++;
+    theStage->m_commandCount++;
     return result;
 }
 
@@ -6870,16 +6870,16 @@ I3dRenderStage *i3dRenderStageCreateChildStage(I3dRenderStage *theStage, float t
     unsigned int mask;
 
     key.f = theDepth;
-    if (theStage->m_unk820 == 0) {
-        theStage->m_unk820 = i3dDrawCreatePacketState(theStage->m_draw, 1, 1, 0);
-        i3dPacketStateQueueChildState(theStage->m_unk81C, 3, theStage->m_unk820);
+    if (theStage->m_childPacketState == 0) {
+        theStage->m_childPacketState = i3dDrawCreatePacketState(theStage->m_draw, 1, 1, 0);
+        i3dPacketStateQueueChildState(theStage->m_stagePacketState, 3, theStage->m_childPacketState);
     }
     stage = (I3dRenderStage *)i3dDrawAllocTailQuadwords(theStage->m_draw, 0xE6);
     i3dRenderStageInitRenderStage(stage, theStage->m_draw);
     bits = key.i;
     signBit = 0x80000000U;
     mask = (bits >> 31) | signBit;
-    i3dPacketStateQueueChildState(theStage->m_unk820, bits ^ mask, stage->m_unk81C);
+    i3dPacketStateQueueChildState(theStage->m_childPacketState, bits ^ mask, stage->m_stagePacketState);
     return stage;
 }
 
@@ -6895,7 +6895,7 @@ int i3dRenderStageInsertDepthMarker(I3dRenderStage *theStage, float theDepth)
     theStage->m_tail->m_next = command;
     command->m_sortKey = key;
     theStage->m_tail = command;
-    ++theStage->m_unk10;
+    ++theStage->m_commandCount;
     return 0;
 }
 
@@ -6907,7 +6907,7 @@ int i3dRenderStageInitRenderStage(I3dRenderStage *theStage, I3dDraw *theDraw)
     unsigned int index;
 
     i3dPacketStateResetPacketLinks((I3dPacketState *)theStage);
-    theStage->m_unk10 = 0;
+    theStage->m_commandCount = 0;
     for (index = 0; index < 256; ++index) {
         theStage->m_nodes[index] = 0;
     }
@@ -6915,36 +6915,36 @@ int i3dRenderStageInitRenderStage(I3dRenderStage *theStage, I3dDraw *theDraw)
         theStage->m_batches[index].m_first = 0;
     }
     theStage->m_draw = theDraw;
-    theStage->m_unk81C = packets;
-    theStage->m_unk820 = 0;
-    theStage->m_unk828 = 0;
-    theStage->m_unk82C = 0;
-    theStage->m_unk830 = 0;
-    theStage->m_unk834 = 0;
+    theStage->m_stagePacketState = packets;
+    theStage->m_childPacketState = 0;
+    theStage->m_activeNode = 0;
+    theStage->m_lightState = 0;
+    theStage->m_fogState = 0;
+    theStage->m_viewState = 0;
     for (index = 0; index < 0x62; ++index) {
-        theStage->m_unk838[index].m_unk0 = 0;
-        theStage->m_unk838[index].m_unk8 = 0;
+        theStage->m_gsRegDefaults[index].m_defaultBits = 0;
+        theStage->m_gsRegDefaults[index].m_maskBits = 0;
     }
 
     i3dPacketStateQueueStageCallback(packets, 1, i3dRenderStageFlushTextureBatches, theStage, 0);
     i3dRenderNodeParamsClearNodeParams(&params);
-    params.m_unk00 = 0.0f;
-    params.m_unk04 = 0;
-    params.m_unk08 = 0;
-    params.m_unk0C = 0;
-    params.m_unk10 = 0;
+    params.m_depth = 0.0f;
+    params.m_texIndices = 0;
+    params.m_texCount = 0;
+    params.m_sortMode = 0;
+    params.m_sortOrder = 0;
     params.m_unk14 = 0;
     node = i3dRenderStageReserveRenderNode(theStage, &params);
-    __builtin_memcpy(&theStage->m_unk824, &node, sizeof(node));
-    theStage->m_unk828 = theStage->m_unk824;
-    __builtin_memcpy(&theStage->m_unk818, &theStage->m_unk828->m_unk0C, sizeof(theStage->m_unk818));
+    __builtin_memcpy(&theStage->m_ownNode, &node, sizeof(node));
+    theStage->m_activeNode = theStage->m_ownNode;
+    __builtin_memcpy(&theStage->m_activePacketState, &theStage->m_activeNode->m_packetState, sizeof(theStage->m_activePacketState));
     return 0;
 }
 
 void i3dPacketStateResetPacketLinks(I3dPacketState *theState)
 {
     theState->m_unk00 = 0;
-    theState->m_unk04 = 0;
+    theState->m_head = 0;
     theState->m_unk08 = 0;
     theState->m_tail = (I3dPacketCommand *)theState;
 }
@@ -6955,7 +6955,7 @@ void i3dPacketStateResetPacketLinks(I3dPacketState *theState)
 static __inline__ void appendCommand(volatile I3dPacketState *theState, I3dPacketCommand *theCommand)
 {
     theState->m_tail = theCommand;
-    ++theState->m_unk24;
+    ++theState->m_commandCount;
 }
 
 // Opens a packet: takes an entry from the end of the frame's buffer, appends
@@ -6963,16 +6963,16 @@ static __inline__ void appendCommand(volatile I3dPacketState *theState, I3dPacke
 // next address aligned to a cache line pair.
 unsigned long long *i3dPacketStateBeginAlignedPacket(I3dPacketState *theState, unsigned int theSortKey)
 {
-    I3dDraw *draw = theState->m_unk10;
-    I3dPacketEntry *entry = (I3dPacketEntry *)draw->m_unkF8;
+    I3dDraw *draw = theState->m_draw;
+    I3dPacketEntry *entry = (I3dPacketEntry *)draw->m_tailCursor;
     I3dPacketCommand *tail;
     unsigned int start;
 
     --entry;
-    draw->m_unkF8 = (unsigned char *)entry;
-    theState->m_unk20 = entry;
+    draw->m_tailCursor = (unsigned char *)entry;
+    theState->m_openEntry = entry;
     tail = theState->m_tail;
-    start = draw->m_unkF4;
+    start = draw->m_writeCursor;
     entry->m_sortKey = theSortKey;
     tail->m_next = (I3dPacketCommand *)entry;
     *(I3dPacketEntry **)&theState->m_tail = entry;
@@ -6981,31 +6981,31 @@ unsigned long long *i3dPacketStateBeginAlignedPacket(I3dPacketState *theState, u
     start <<= 4;
     start >>= 4;
     I3D_WHOLE(start);
-    entry->m_unk08 = start;
-    ++theState->m_unk24;
+    entry->m_packetStart = start;
+    ++theState->m_commandCount;
     return (unsigned long long *)(__SIZE_TYPE__)start;
 }
 
 int i3dPacketStateFinishAlignedPacket(I3dPacketState *theState, unsigned char *thePacketEnd)
 {
-    I3dPacketEntry *entry = theState->m_unk20;
+    I3dPacketEntry *entry = theState->m_openEntry;
     unsigned int end = (unsigned int)(__SIZE_TYPE__)thePacketEnd;
     unsigned int aligned = (end + 0x8F) & ~0x7Fu;
     register unsigned int segment PS2_REG("$14") = I3D_UNCACHED;
     unsigned int address = ((aligned << 4) >> 4) | segment;
     register I3dDraw *buffer PS2_REG("$14");
 
-    theState->m_unk28 += end - entry->m_unk08;
-    __builtin_memcpy(&entry->m_unk0C, &end, sizeof(end));
-    buffer = theState->m_unk10;
-    buffer->m_unkF4 = address;
+    theState->m_byteCount += end - entry->m_packetStart;
+    __builtin_memcpy(&entry->m_packetEnd, &end, sizeof(end));
+    buffer = theState->m_draw;
+    buffer->m_writeCursor = address;
     return 0;
 }
 
 unsigned long long *i3dPacketStateBeginRawPacket(I3dPacketState *theState, unsigned int theSortKey)
 {
-    register I3dDraw *draw PS2_REG("$15") = theState->m_unk10;
-    register unsigned char *end PS2_REG("$14") = draw->m_unkF8;
+    register I3dDraw *draw PS2_REG("$15") = theState->m_draw;
+    register unsigned char *end PS2_REG("$14") = draw->m_tailCursor;
     unsigned char *newEnd;
     I3dPacketEntry *entry;
     I3dPacketCommand *command;
@@ -7016,13 +7016,13 @@ unsigned long long *i3dPacketStateBeginRawPacket(I3dPacketState *theState, unsig
     newEnd = end;
     entry = (I3dPacketEntry *)end;
     command = (I3dPacketCommand *)entry;
-    __builtin_memcpy(&draw->m_unkF8, &newEnd, sizeof(newEnd));
-    __builtin_memcpy(&theState->m_unk20, &entry, sizeof(entry));
+    __builtin_memcpy(&draw->m_tailCursor, &newEnd, sizeof(newEnd));
+    __builtin_memcpy(&theState->m_openEntry, &entry, sizeof(entry));
     tail = theState->m_tail;
-    start = draw->m_unkF4;
+    start = draw->m_writeCursor;
     __builtin_memcpy(&entry->m_sortKey, &theSortKey, sizeof(theSortKey));
     __builtin_memcpy(&tail->m_next, &command, sizeof(command));
-    __builtin_memcpy(&entry->m_unk08, &start, sizeof(start));
+    __builtin_memcpy(&entry->m_packetStart, &start, sizeof(start));
     appendCommand(theState, command);
     return (unsigned long long *)(__SIZE_TYPE__)start;
 }
@@ -7030,24 +7030,24 @@ unsigned long long *i3dPacketStateBeginRawPacket(I3dPacketState *theState, unsig
 int i3dPacketStateFinishRawPacket(I3dPacketState *theState, unsigned char *thePacketEnd)
 {
     volatile I3dPacketState *state = theState;
-    volatile I3dPacketEntry *entry = state->m_unk20;
+    volatile I3dPacketEntry *entry = state->m_openEntry;
     I3dDraw *draw;
-    unsigned int used = state->m_unk28;
+    unsigned int used = state->m_byteCount;
 
-    used += (unsigned int)(__SIZE_TYPE__)thePacketEnd - entry->m_unk08;
-    state->m_unk28 = used;
-    entry->m_unk0C = (unsigned int)(__SIZE_TYPE__)thePacketEnd;
-    draw = state->m_unk10;
+    used += (unsigned int)(__SIZE_TYPE__)thePacketEnd - entry->m_packetStart;
+    state->m_byteCount = used;
+    entry->m_packetEnd = (unsigned int)(__SIZE_TYPE__)thePacketEnd;
+    draw = state->m_draw;
     thePacketEnd += 0x10;
-    draw->m_unkF4 = (unsigned int)(__SIZE_TYPE__)thePacketEnd;
+    draw->m_writeCursor = (unsigned int)(__SIZE_TYPE__)thePacketEnd;
     return 0;
 }
 
 unsigned int i3dPacketStateBeginAlignedDmaPair(I3dPacketState *theState, unsigned int theSortKey,
                                   unsigned int theSlot, unsigned int theTag)
 {
-    register I3dDraw *draw PS2_REG("$15") = theState->m_unk10;
-    register unsigned char *end PS2_REG("$14") = draw->m_unkF8;
+    register I3dDraw *draw PS2_REG("$15") = theState->m_draw;
+    register unsigned char *end PS2_REG("$14") = draw->m_tailCursor;
     unsigned char *newEnd;
     I3dPacketDmaPair *entry;
     I3dPacketEntry *lastEntry;
@@ -7063,12 +7063,12 @@ unsigned int i3dPacketStateBeginAlignedDmaPair(I3dPacketState *theState, unsigne
     newEnd = end;
     entry = (I3dPacketDmaPair *)end;
     lastEntry = (I3dPacketEntry *)entry;
-    __builtin_memcpy(&draw->m_unkF8, &newEnd, sizeof(newEnd));
-    __builtin_memcpy(&theState->m_unk20, &lastEntry, sizeof(lastEntry));
-    address = draw->m_unkF4;
+    __builtin_memcpy(&draw->m_tailCursor, &newEnd, sizeof(newEnd));
+    __builtin_memcpy(&theState->m_openEntry, &lastEntry, sizeof(lastEntry));
+    address = draw->m_writeCursor;
     address += 0x7F;
-    __builtin_memcpy(&entry->m_unk10, &theSlot, sizeof(theSlot));
-    __builtin_memcpy(&entry->m_unk14, &theTag, sizeof(theTag));
+    __builtin_memcpy(&entry->m_cacheIndex, &theSlot, sizeof(theSlot));
+    __builtin_memcpy(&entry->m_tagAddress, &theTag, sizeof(theTag));
     callback = i3dExecCachedDmaPair;
     mask = ~0x7FU;
     command = &entry->m_command;
@@ -7079,7 +7079,7 @@ unsigned int i3dPacketStateBeginAlignedDmaPair(I3dPacketState *theState, unsigne
     address >>= 4;
     I3D_WHOLE(address);
     dmaAddress = (const void *)(__SIZE_TYPE__)address;
-    __builtin_memcpy(&entry->m_unk18, &dmaAddress, sizeof(dmaAddress));
+    __builtin_memcpy(&entry->m_packetStart, &dmaAddress, sizeof(dmaAddress));
     __builtin_memcpy(&command->m_unk08, &empty, sizeof(empty));
     tail = theState->m_tail;
     __builtin_memcpy(&tail->m_next, &command, sizeof(command));
@@ -7089,25 +7089,25 @@ unsigned int i3dPacketStateBeginAlignedDmaPair(I3dPacketState *theState, unsigne
 
 int i3dPacketStateFinishAlignedDmaPair(I3dPacketState *theState, unsigned char *thePacketEnd)
 {
-    I3dPacketExtendedEntry *entry = (I3dPacketExtendedEntry *)theState->m_unk20;
+    I3dPacketExtendedEntry *entry = (I3dPacketExtendedEntry *)theState->m_openEntry;
     unsigned int end = (unsigned int)(__SIZE_TYPE__)thePacketEnd;
     unsigned int aligned = (end + 0x8F) & ~0x7Fu;
     register unsigned int segment PS2_REG("$14") = I3D_UNCACHED;
     unsigned int address = ((aligned << 4) >> 4) | segment;
     register I3dDraw *buffer PS2_REG("$14");
 
-    theState->m_unk28 += end - entry->m_unk18;
-    __builtin_memcpy(&entry->m_unk1C, &end, sizeof(end));
-    buffer = theState->m_unk10;
-    buffer->m_unkF4 = address;
+    theState->m_byteCount += end - entry->m_packetStart;
+    __builtin_memcpy(&entry->m_packetEnd, &end, sizeof(end));
+    buffer = theState->m_draw;
+    buffer->m_writeCursor = address;
     return 0;
 }
 
 unsigned long long *i3dPacketStateBeginRawDmaPair(I3dPacketState *theState, unsigned int theSortKey,
                                   unsigned int theSlot, unsigned int theTag)
 {
-    register I3dDraw *draw PS2_REG("$15") = theState->m_unk10;
-    register unsigned char *end PS2_REG("$14") = draw->m_unkF8;
+    register I3dDraw *draw PS2_REG("$15") = theState->m_draw;
+    register unsigned char *end PS2_REG("$14") = draw->m_tailCursor;
     unsigned char *newEnd;
     I3dPacketDmaPair *entry;
     I3dPacketEntry *lastEntry;
@@ -7122,14 +7122,14 @@ unsigned long long *i3dPacketStateBeginRawDmaPair(I3dPacketState *theState, unsi
     newEnd = end;
     entry = (I3dPacketDmaPair *)end;
     lastEntry = (I3dPacketEntry *)entry;
-    __builtin_memcpy(&draw->m_unkF8, &newEnd, sizeof(newEnd));
-    __builtin_memcpy(&theState->m_unk20, &lastEntry, sizeof(lastEntry));
-    start = (unsigned long long *)(__SIZE_TYPE__)draw->m_unkF4;
+    __builtin_memcpy(&draw->m_tailCursor, &newEnd, sizeof(newEnd));
+    __builtin_memcpy(&theState->m_openEntry, &lastEntry, sizeof(lastEntry));
+    start = (unsigned long long *)(__SIZE_TYPE__)draw->m_writeCursor;
     dmaAddress = start;
     callback = i3dExecCachedDmaPair;
-    __builtin_memcpy(&entry->m_unk10, &theSlot, sizeof(theSlot));
-    __builtin_memcpy(&entry->m_unk14, &theTag, sizeof(theTag));
-    __builtin_memcpy(&entry->m_unk18, &dmaAddress, sizeof(dmaAddress));
+    __builtin_memcpy(&entry->m_cacheIndex, &theSlot, sizeof(theSlot));
+    __builtin_memcpy(&entry->m_tagAddress, &theTag, sizeof(theTag));
+    __builtin_memcpy(&entry->m_packetStart, &dmaAddress, sizeof(dmaAddress));
     entry->m_command.m_callback = callback;
     command = &entry->m_command;
     tail = theState->m_tail;
@@ -7143,24 +7143,24 @@ unsigned long long *i3dPacketStateBeginRawDmaPair(I3dPacketState *theState, unsi
 int i3dPacketStateFinishRawDmaPair(I3dPacketState *theState, unsigned long long *thePacketEnd)
 {
     volatile I3dPacketState *state = theState;
-    volatile I3dPacketDmaPair *entry = (I3dPacketDmaPair *)state->m_unk20;
+    volatile I3dPacketDmaPair *entry = (I3dPacketDmaPair *)state->m_openEntry;
     I3dDraw *draw;
-    unsigned int used = state->m_unk28;
+    unsigned int used = state->m_byteCount;
 
-    used += (unsigned int)(__SIZE_TYPE__)thePacketEnd - (unsigned int)(__SIZE_TYPE__)entry->m_unk18;
-    state->m_unk28 = used;
-    entry->m_unk1C = thePacketEnd;
-    draw = state->m_unk10;
+    used += (unsigned int)(__SIZE_TYPE__)thePacketEnd - (unsigned int)(__SIZE_TYPE__)entry->m_packetStart;
+    state->m_byteCount = used;
+    entry->m_packetEnd = thePacketEnd;
+    draw = state->m_draw;
     thePacketEnd += 2;
-    draw->m_unkF4 = (unsigned int)(__SIZE_TYPE__)thePacketEnd;
+    draw->m_writeCursor = (unsigned int)(__SIZE_TYPE__)thePacketEnd;
     return 0;
 }
 
 unsigned int i3dPacketStateBeginAlignedDmaCall(I3dPacketState *theState, unsigned int theSortKey, unsigned int theSlot)
 {
-    register I3dDraw *draw PS2_REG("$15") = theState->m_unk10;
+    register I3dDraw *draw PS2_REG("$15") = theState->m_draw;
     register unsigned int mask PS2_REG("$14") = ~0x7FU;
-    register unsigned char *end PS2_REG("$13") = draw->m_unkF8;
+    register unsigned char *end PS2_REG("$13") = draw->m_tailCursor;
     unsigned char *newEnd;
     I3dPacketDmaCall *entry;
     I3dPacketEntry *lastEntry;
@@ -7175,10 +7175,10 @@ unsigned int i3dPacketStateBeginAlignedDmaCall(I3dPacketState *theState, unsigne
     newEnd = end;
     entry = (I3dPacketDmaCall *)end;
     lastEntry = (I3dPacketEntry *)entry;
-    __builtin_memcpy(&draw->m_unkF8, &newEnd, sizeof(newEnd));
-    __builtin_memcpy(&theState->m_unk20, &lastEntry, sizeof(lastEntry));
-    address = *(unsigned int *)&draw->m_unkF4 + 0x7F;
-    __builtin_memcpy(&entry->m_unk10, &theSlot, sizeof(theSlot));
+    __builtin_memcpy(&draw->m_tailCursor, &newEnd, sizeof(newEnd));
+    __builtin_memcpy(&theState->m_openEntry, &lastEntry, sizeof(lastEntry));
+    address = *(unsigned int *)&draw->m_writeCursor + 0x7F;
+    __builtin_memcpy(&entry->m_cacheIndex, &theSlot, sizeof(theSlot));
     address &= mask;
     command = &entry->m_command;
     __builtin_memcpy(&command->m_sortKey, &theSortKey, sizeof(theSortKey));
@@ -7189,7 +7189,7 @@ unsigned int i3dPacketStateBeginAlignedDmaCall(I3dPacketState *theState, unsigne
     I3D_WHOLE(address);
     command->m_callback = callback;
     dmaAddress = (const void *)(__SIZE_TYPE__)address;
-    __builtin_memcpy(&entry->m_unk14, &dmaAddress, sizeof(dmaAddress));
+    __builtin_memcpy(&entry->m_packetStart, &dmaAddress, sizeof(dmaAddress));
     tail = theState->m_tail;
     __builtin_memcpy(&tail->m_next, &command, sizeof(command));
     appendCommand(theState, command);
@@ -7198,7 +7198,7 @@ unsigned int i3dPacketStateBeginAlignedDmaCall(I3dPacketState *theState, unsigne
 
 int i3dPacketStateFinishAlignedDmaCall(I3dPacketState *theState, void *thePacketEnd)
 {
-    register I3dPacketDmaCall *entry PS2_REG("$13") = (I3dPacketDmaCall *)theState->m_unk20;
+    register I3dPacketDmaCall *entry PS2_REG("$13") = (I3dPacketDmaCall *)theState->m_openEntry;
     unsigned long long *packetEnd = (unsigned long long *)thePacketEnd;
     unsigned int end = (unsigned int)(__SIZE_TYPE__)thePacketEnd;
     register unsigned int aligned PS2_REG("$15") = end + 0x8F;
@@ -7209,22 +7209,22 @@ int i3dPacketStateFinishAlignedDmaCall(I3dPacketState *theState, void *thePacket
     register unsigned int segment PS2_REG("$14");
     register unsigned int used PS2_REG("$13");
 
-    __builtin_memcpy(&entry->m_unk18, &packetEnd, sizeof(packetEnd));
+    __builtin_memcpy(&entry->m_packetEnd, &packetEnd, sizeof(packetEnd));
     aligned &= mask;
-    start = (unsigned int)(__SIZE_TYPE__)entry->m_unk14;
-    draw = theState->m_unk10;
+    start = (unsigned int)(__SIZE_TYPE__)entry->m_packetStart;
+    draw = theState->m_draw;
     segment = I3D_UNCACHED;
-    used = theState->m_unk28;
+    used = theState->m_byteCount;
     used += end - start;
-    theState->m_unk28 = used;
-    draw->m_unkF4 = ((aligned << 4) >> 4) | segment;
+    theState->m_byteCount = used;
+    draw->m_writeCursor = ((aligned << 4) >> 4) | segment;
     return result;
 }
 
 unsigned int i3dPacketStateBeginRawDmaCall(I3dPacketState *theState, unsigned int theSortKey, unsigned int theSlot)
 {
-    register I3dDraw *draw PS2_REG("$15") = theState->m_unk10;
-    register unsigned char *end PS2_REG("$14") = draw->m_unkF8;
+    register I3dDraw *draw PS2_REG("$15") = theState->m_draw;
+    register unsigned char *end PS2_REG("$14") = draw->m_tailCursor;
     unsigned char *newEnd;
     I3dPacketDmaCall *entry;
     I3dPacketEntry *lastEntry;
@@ -7240,13 +7240,13 @@ unsigned int i3dPacketStateBeginRawDmaCall(I3dPacketState *theState, unsigned in
     newEnd = end;
     entry = (I3dPacketDmaCall *)end;
     lastEntry = (I3dPacketEntry *)entry;
-    __builtin_memcpy(&draw->m_unkF8, &newEnd, sizeof(newEnd));
-    __builtin_memcpy(&theState->m_unk20, &lastEntry, sizeof(lastEntry));
-    start = draw->m_unkF4;
+    __builtin_memcpy(&draw->m_tailCursor, &newEnd, sizeof(newEnd));
+    __builtin_memcpy(&theState->m_openEntry, &lastEntry, sizeof(lastEntry));
+    start = draw->m_writeCursor;
     dmaAddress = (const void *)(__SIZE_TYPE__)start;
     callback = i3dExecDirectDmaCall;
-    __builtin_memcpy(&entry->m_unk10, &theSlot, sizeof(theSlot));
-    __builtin_memcpy(&entry->m_unk14, &dmaAddress, sizeof(dmaAddress));
+    __builtin_memcpy(&entry->m_cacheIndex, &theSlot, sizeof(theSlot));
+    __builtin_memcpy(&entry->m_packetStart, &dmaAddress, sizeof(dmaAddress));
     __builtin_memcpy(&entry->m_command.m_callback, &callback, sizeof(callback));
     result = start;
     command = &entry->m_command;
@@ -7260,32 +7260,32 @@ unsigned int i3dPacketStateBeginRawDmaCall(I3dPacketState *theState, unsigned in
 
 int i3dPacketStateFinishRawDmaCall(I3dPacketState *theState, void *thePacketEnd)
 {
-    register I3dPacketDmaCall *entry PS2_REG("$13") = (I3dPacketDmaCall *)theState->m_unk20;
+    register I3dPacketDmaCall *entry PS2_REG("$13") = (I3dPacketDmaCall *)theState->m_openEntry;
     unsigned long long *packetEnd = (unsigned long long *)thePacketEnd;
     register unsigned int start PS2_REG("$15");
     unsigned int length;
     register unsigned int used PS2_REG("$14");
     register I3dDraw *draw PS2_REG("$13");
 
-    __builtin_memcpy(&entry->m_unk18, &packetEnd, sizeof(packetEnd));
-    start = (unsigned int)(__SIZE_TYPE__)entry->m_unk14;
-    used = theState->m_unk28;
+    __builtin_memcpy(&entry->m_packetEnd, &packetEnd, sizeof(packetEnd));
+    start = (unsigned int)(__SIZE_TYPE__)entry->m_packetStart;
+    used = theState->m_byteCount;
     length = (unsigned int)(__SIZE_TYPE__)thePacketEnd - start;
-    draw = theState->m_unk10;
+    draw = theState->m_draw;
     used += length;
     thePacketEnd = (unsigned long long *)thePacketEnd + 2;
-    theState->m_unk28 = used;
-    draw->m_unkF4 = (unsigned int)(__SIZE_TYPE__)thePacketEnd;
+    theState->m_byteCount = used;
+    draw->m_writeCursor = (unsigned int)(__SIZE_TYPE__)thePacketEnd;
     return 0;
 }
 
 int i3dPacketStateAppendPacketChain(I3dPacketState *theDestination, I3dPacketState *theSource)
 {
-    register unsigned int sourceCount PS2_REG("$15") = theSource->m_unk24;
+    register unsigned int sourceCount PS2_REG("$15") = theSource->m_commandCount;
 
     if (sourceCount != 0) {
         I3dPacketCommand *sourceHead;
-        register I3dPacketCommand *first PS2_REG("$15") = (sourceHead = theSource->m_unk04);
+        register I3dPacketCommand *first PS2_REG("$15") = (sourceHead = theSource->m_head);
         I3dPacketCommand *sourceTail;
         register I3dPacketCommand *last PS2_REG("$14") = (sourceTail = theSource->m_tail);
         register I3dPacketCommand *tail PS2_REG("$13") = theDestination->m_tail;
@@ -7298,18 +7298,18 @@ int i3dPacketStateAppendPacketChain(I3dPacketState *theDestination, I3dPacketSta
 
         __builtin_memcpy(&tail->m_next, &head, sizeof(head));
         __builtin_memcpy(&theDestination->m_tail, &newTail, sizeof(newTail));
-        count = theDestination->m_unk24;
-        addedCount = theSource->m_unk24;
-        used = theDestination->m_unk28;
-        addedBytes = theSource->m_unk28;
+        count = theDestination->m_commandCount;
+        addedCount = theSource->m_commandCount;
+        used = theDestination->m_byteCount;
+        addedBytes = theSource->m_byteCount;
         count += addedCount;
-        theDestination->m_unk24 = count;
+        theDestination->m_commandCount = count;
         used += addedBytes;
-        theSource->m_unk04 = 0;
-        theDestination->m_unk28 = used;
+        theSource->m_head = 0;
+        theDestination->m_byteCount = used;
         theSource->m_tail = (I3dPacketCommand *)theSource;
-        theSource->m_unk24 = 0;
-        theSource->m_unk28 = 0;
+        theSource->m_commandCount = 0;
+        theSource->m_byteCount = 0;
     }
     return 0;
 }
@@ -7557,15 +7557,15 @@ I3dPacketList *i3dDispatchPacketSort(I3dPacketList *theList, int theMode, int th
 
 int i3dPacketStateCommitSortedPackets(I3dPacketState *theState)
 {
-    if (theState->m_unk24 != 0) {
+    if (theState->m_commandCount != 0) {
         I3dPacketCommand *const next = 0;
         I3dPacketList *list;
 
         __builtin_memcpy(&theState->m_tail->m_next, &next, sizeof(next));
-        list = D_003031F0[theState->m_unk14]((I3dPacketList *)theState->m_unk04,
-                                            theState->m_unk18, theState->m_unk1C,
-                                            theState->m_unk24);
-        theState->m_unk04 = (I3dPacketCommand *)list;
+        list = D_003031F0[theState->m_sortMode]((I3dPacketList *)theState->m_head,
+                                            theState->m_sortOrder, theState->m_unk1C,
+                                            theState->m_commandCount);
+        theState->m_head = (I3dPacketCommand *)list;
     }
     return 0;
 }
@@ -7586,13 +7586,13 @@ int i3dPacketStateSetupPacketState(I3dPacketState *theState, I3dDraw *theDraw, i
                   int theArg2, int theArg3)
 {
     i3dPacketStateResetPacketLinks(theState);
-    theState->m_unk10 = theDraw;
-    theState->m_unk14 = theMode;
-    theState->m_unk18 = theArg2;
+    theState->m_draw = theDraw;
+    theState->m_sortMode = theMode;
+    theState->m_sortOrder = theArg2;
     theState->m_unk1C = theArg3;
-    theState->m_unk20 = 0;
-    theState->m_unk24 = 0;
-    theState->m_unk28 = 0;
+    theState->m_openEntry = 0;
+    theState->m_commandCount = 0;
+    theState->m_byteCount = 0;
     return 0;
 }
 
@@ -7600,7 +7600,7 @@ int i3dExecChildStateCommand(I3dPacketContext *theContext, I3dPacketCommand *the
 {
     I3dPacketCall *call = (I3dPacketCall *)theCommand;
 
-    i3dPacketContextBuildDmaChain(theContext, call->m_unk10);
+    i3dPacketContextBuildDmaChain(theContext, call->m_childState);
     return 0;
 }
 
@@ -7611,12 +7611,12 @@ int i3dStopCommandHandler(I3dPacketContext *theContext, I3dPacketCommand *theCom
 
 int i3dExecSlotJumpCommand(I3dPacketContext *theContext, I3dPacketCommand *theCommand)
 {
-    I3dPacketCursor *cursor = &theContext->m_unk12150;
+    I3dPacketCursor *cursor = &theContext->m_packetCursor;
     I3dPacketDmaPair *call = (I3dPacketDmaPair *)theCommand;
-    unsigned int slot = call->m_unk10;
-    unsigned int tag = call->m_unk14;
+    unsigned int slot = call->m_cacheIndex;
+    unsigned int tag = call->m_tagAddress;
 
-    if (tag != cursor->m_unk08[slot]) {
+    if (tag != cursor->m_cachedTags[slot]) {
         /* one variable for the free space, before and after the tag */
         unsigned long long *packet;
         unsigned long long *next;
@@ -7624,10 +7624,10 @@ int i3dExecSlotJumpCommand(I3dPacketContext *theContext, I3dPacketCommand *theCo
         register int physical PS2_REG("$15");
         register unsigned long long flag PS2_REG("$14");
 
-        cursor->m_unk08[slot] = tag;
+        cursor->m_cachedTags[slot] = tag;
         packet = (unsigned long long *)(__SIZE_TYPE__)i3dDrawGetWriteCursor((I3dDraw *)theContext);
         physical = (int)((unsigned int)(__SIZE_TYPE__)packet << 4);
-        previous = cursor->m_unk04;
+        previous = cursor->m_prevTag;
         physical = (int)((unsigned int)physical >> 4);
         previous[1] = 0;
         flag = 0x20000000;
@@ -7638,7 +7638,7 @@ int i3dExecSlotJumpCommand(I3dPacketContext *theContext, I3dPacketCommand *theCo
         packet = next;
         packet += 2;
         i3dDrawSetWriteCursor((I3dDraw *)theContext, (unsigned int)(__SIZE_TYPE__)packet);
-        cursor->m_unk04 = next;
+        cursor->m_prevTag = next;
     }
     return 0;
 }
@@ -7647,14 +7647,14 @@ int i3dExecSlotJumpCommand(I3dPacketContext *theContext, I3dPacketCommand *theCo
 // chain goes through the upload (m_unk14) first, then to the packet (m_unk18).
 int i3dExecCachedDmaPair(I3dPacketContext *theContext, I3dPacketCommand *theCommand)
 {
-    I3dPacketCursor *cursor = &theContext->m_unk12150;
+    I3dPacketCursor *cursor = &theContext->m_packetCursor;
     I3dPacketDmaPair *call = (I3dPacketDmaPair *)theCommand;
-    unsigned int slot = call->m_unk10;
-    unsigned int tag = call->m_unk14;
-    unsigned long long *previous = cursor->m_unk04;
+    unsigned int slot = call->m_cacheIndex;
+    unsigned int tag = call->m_tagAddress;
+    unsigned long long *previous = cursor->m_prevTag;
     unsigned int address;
 
-    if (tag != cursor->m_unk08[slot]) {
+    if (tag != cursor->m_cachedTags[slot]) {
         unsigned long long *packet;
         register unsigned long long *next PS2_REG("$12");
         register int physical PS2_REG("$15");
@@ -7662,7 +7662,7 @@ int i3dExecCachedDmaPair(I3dPacketContext *theContext, I3dPacketCommand *theComm
         register unsigned long long flag PS2_REG("$11");
         register unsigned long long link PS2_REG("$15");
 
-        cursor->m_unk08[slot] = tag;
+        cursor->m_cachedTags[slot] = tag;
         packet = (unsigned long long *)(__SIZE_TYPE__)i3dDrawGetWriteCursor((I3dDraw *)theContext);
         physical = ((unsigned int)(__SIZE_TYPE__)packet << 4) >> 4;
         previous[1] = 0;
@@ -7672,16 +7672,16 @@ int i3dExecCachedDmaPair(I3dPacketContext *theContext, I3dPacketCommand *theComm
         packet[1] = 0;
         next = packet;
         next += 2;
-        address = (unsigned int)(__SIZE_TYPE__)call->m_unk18;
+        address = (unsigned int)(__SIZE_TYPE__)call->m_packetStart;
         target = (address << 4) >> 4;
         next[1] = 0;
         link = (unsigned long long)target << 32;
         link |= flag;
         next[0] = link;
-        previous = call->m_unk1C;
+        previous = call->m_packetEnd;
         i3dDrawSetWriteCursor((I3dDraw *)theContext, (unsigned int)(__SIZE_TYPE__)(next + 2));
     } else {
-        register int target PS2_REG("$14") = (unsigned int)(__SIZE_TYPE__)call->m_unk18;
+        register int target PS2_REG("$14") = (unsigned int)(__SIZE_TYPE__)call->m_packetStart;
         register unsigned int shifted PS2_REG("$15");
         register int physical PS2_REG("$14");
 
@@ -7691,9 +7691,9 @@ int i3dExecCachedDmaPair(I3dPacketContext *theContext, I3dPacketCommand *theComm
         physical = shifted;
         physical = (unsigned int)physical >> 4;
         previous[0] = ((unsigned long long)physical << 32) | 0x20000000;
-        previous = call->m_unk1C;
+        previous = call->m_packetEnd;
     }
-    cursor->m_unk04 = previous;
+    cursor->m_prevTag = previous;
     return 0;
 }
 
@@ -7701,32 +7701,32 @@ int i3dExecCachedDmaPair(I3dPacketContext *theContext, I3dPacketCommand *theComm
 int i3dClearCursorSlot(I3dPacketContext *theContext, I3dPacketCommand *theCommand)
 {
     I3dPacketDmaPair *call = (I3dPacketDmaPair *)theCommand;
-    I3dPacketCursor *cursor = &theContext->m_unk12150;
+    I3dPacketCursor *cursor = &theContext->m_packetCursor;
 
-    cursor->m_unk08[call->m_unk10] = 0;
+    cursor->m_cachedTags[call->m_cacheIndex] = 0;
     return 0;
 }
 
 int i3dExecDirectDmaCall(I3dPacketContext *theContext, I3dPacketCommand *theCommand)
 {
-    I3dPacketCursor *cursor = &theContext->m_unk12150;
+    I3dPacketCursor *cursor = &theContext->m_packetCursor;
     volatile I3dPacketDmaCall *call = (I3dPacketDmaCall *)theCommand;
     volatile unsigned long long *tag;
     register int physical PS2_REG("$14");
     register unsigned long long value PS2_REG("$15");
     register unsigned long long *end PS2_REG("$13");
     /* the cursor moved by the slot's words: its first slot is the call's */
-    I3dPacketCursor *slot = (I3dPacketCursor *)(call->m_unk10 * sizeof(cursor->m_unk08[0]) + (__SIZE_TYPE__)cursor);
+    I3dPacketCursor *slot = (I3dPacketCursor *)(call->m_cacheIndex * sizeof(cursor->m_cachedTags[0]) + (__SIZE_TYPE__)cursor);
 
-    tag = cursor->m_unk04;
-    *(volatile unsigned int *)slot->m_unk08 = 0;
-    physical = ((unsigned int)(__SIZE_TYPE__)call->m_unk14 << 4) >> 4;
+    tag = cursor->m_prevTag;
+    *(volatile unsigned int *)slot->m_cachedTags = 0;
+    physical = ((unsigned int)(__SIZE_TYPE__)call->m_packetStart << 4) >> 4;
     tag[1] = 0;
     value = (unsigned long long)physical << 32;
     value |= 0x20000000;
     tag[0] = value;
-    end = call->m_unk18;
-    cursor->m_unk04 = end;
+    end = call->m_packetEnd;
+    cursor->m_prevTag = end;
     return 0;
 }
 
@@ -7742,27 +7742,27 @@ int i3dExecCallbackCommand(I3dPacketContext *theContext, I3dPacketCommand *theCo
 {
     I3dPacketCallback *callback = (I3dPacketCallback *)theCommand;
 
-    return callback->m_unk10(callback->m_unk14, callback->m_unk18) != 0;
+    return callback->m_func(callback->m_stage, callback->m_param) != 0;
 }
 
 int i3dPacketContextBuildDmaChain(I3dPacketContext *theContext, I3dPacketState *theState)
 {
-    I3dPacketCursor *cursor = &theContext->m_unk12150;
+    I3dPacketCursor *cursor = &theContext->m_packetCursor;
     register int single PS2_REG("$14") = 1;
     I3dPacketCommand *command;
     int done;
 
-    if (theState->m_unk18 == single) {
+    if (theState->m_sortOrder == single) {
         i3dPacketStateQueueStopMarker(theState, (unsigned int)-1);
     } else {
         i3dPacketStateQueueStopMarker(theState, 0);
     }
     i3dPacketStateCommitSortedPackets(theState);
-    command = theState->m_unk04;
+    command = theState->m_head;
 
     do {
         unsigned int address = command->m_unk08;
-        unsigned long long *packet = cursor->m_unk04;
+        unsigned long long *packet = cursor->m_prevTag;
 
         if (address != 0) {
             do {
@@ -7771,12 +7771,12 @@ int i3dPacketContextBuildDmaChain(I3dPacketContext *theContext, I3dPacketState *
 
                 packet[1] = 0;
                 packet[0] = ((unsigned long long)physical << 32) | 0x20000000;
-                packet = (unsigned long long *)(__SIZE_TYPE__)entry->m_unk0C;
+                packet = (unsigned long long *)(__SIZE_TYPE__)entry->m_packetEnd;
                 command = command->m_next;
                 address = command->m_unk08;
             } while (address != 0);
         }
-        __builtin_memcpy(&cursor->m_unk04, &packet, sizeof(packet));
+        __builtin_memcpy(&cursor->m_prevTag, &packet, sizeof(packet));
         done = command->m_callback(theContext, command);
         command = command->m_next;
     } while (done == 0);
@@ -7788,22 +7788,22 @@ int i3dPacketContextBuildDmaChain(I3dPacketContext *theContext, I3dPacketState *
 // of the chain, which the game's callback writes.
 int i3dDrawFinalizeDmaChain(I3dDraw *theDraw)
 {
-    I3dPacketCursor *cursor = &((I3dPacketContext *)theDraw)->m_unk12150;
+    I3dPacketCursor *cursor = &((I3dPacketContext *)theDraw)->m_packetCursor;
     unsigned int address = i3dDrawGetWriteCursor(theDraw);
     unsigned int i;
 
     theDraw->m_dmaTag = (void *)(__SIZE_TYPE__)((address << 4) >> 4);
     address = (unsigned int)(__SIZE_TYPE__)i3dPackShadowPassState((unsigned long long *)(__SIZE_TYPE__)address);
-    cursor->m_unk04 = (unsigned long long *)(__SIZE_TYPE__)address;
+    cursor->m_prevTag = (unsigned long long *)(__SIZE_TYPE__)address;
     address += 16;
     i3dDrawSetWriteCursor(theDraw, address);
     for (i = 0; i < 4; ++i) {
-        cursor->m_unk08[i] = 0;
+        cursor->m_cachedTags[i] = 0;
     }
-    i3dPacketContextBuildDmaChain((I3dPacketContext *)theDraw, theDraw->m_unkE0);
+    i3dPacketContextBuildDmaChain((I3dPacketContext *)theDraw, theDraw->m_rootPacketState);
     address = i3dDrawGetWriteCursor(theDraw);
     {
-        unsigned long long *previous = cursor->m_unk04;
+        unsigned long long *previous = cursor->m_prevTag;
         register int physical PS2_REG("$15");
         register unsigned long long flag PS2_REG("$14");
 
@@ -7812,15 +7812,15 @@ int i3dDrawFinalizeDmaChain(I3dDraw *theDraw)
         flag = 0x20000000;
         previous[0] = ((unsigned long long)physical << 32) | flag;
     }
-    i3dDrawSetWriteCursor(theDraw, (unsigned int)(__SIZE_TYPE__)theDraw->m_unk12120(
-                               (I3dDmaEndTag *)(__SIZE_TYPE__)address, theDraw->m_unk12124));
+    i3dDrawSetWriteCursor(theDraw, (unsigned int)(__SIZE_TYPE__)theDraw->m_endCallback(
+                               (I3dDmaEndTag *)(__SIZE_TYPE__)address, theDraw->m_endCallbackContext));
     return 0;
 }
 
 void i3dPacketStateQueueChildState(I3dPacketState *theState, unsigned int theSortKey, I3dPacketState *thePacket)
 {
-    I3dDraw *buffer = theState->m_unk10;
-    I3dPacketCall *call = (I3dPacketCall *)buffer->m_unkF8;
+    I3dDraw *buffer = theState->m_draw;
+    I3dPacketCall *call = (I3dPacketCall *)buffer->m_tailCursor;
     unsigned char *cursor;
     I3dPacketCommand *command;
     int (*callback)(I3dPacketContext *, I3dPacketCommand *) = i3dExecChildStateCommand;
@@ -7830,8 +7830,8 @@ void i3dPacketStateQueueChildState(I3dPacketState *theState, unsigned int theSor
     --call;
     cursor = (unsigned char *)call;
     command = &call->m_command;
-    __builtin_memcpy(&buffer->m_unkF8, &cursor, sizeof(cursor));
-    __builtin_memcpy(&call->m_unk10, &thePacket, sizeof(thePacket));
+    __builtin_memcpy(&buffer->m_tailCursor, &cursor, sizeof(cursor));
+    __builtin_memcpy(&call->m_childState, &thePacket, sizeof(thePacket));
     __builtin_memcpy(&command->m_sortKey, &theSortKey, sizeof(theSortKey));
     __builtin_memcpy(&command->m_callback, &callback, sizeof(callback));
     __builtin_memcpy(&command->m_unk08, &emptyPacket, sizeof(emptyPacket));
@@ -7842,9 +7842,9 @@ void i3dPacketStateQueueChildState(I3dPacketState *theState, unsigned int theSor
 
 void i3dPacketStateQueueStopMarker(I3dPacketState *theState, unsigned int theSortKey)
 {
-    register I3dDraw *draw PS2_REG("$13") = theState->m_unk10;
+    register I3dDraw *draw PS2_REG("$13") = theState->m_draw;
     register int (*handler)(I3dPacketContext *, I3dPacketCommand *) PS2_REG("$15") = i3dStopCommandHandler;
-    register unsigned char *end PS2_REG("$14") = draw->m_unkF8;
+    register unsigned char *end PS2_REG("$14") = draw->m_tailCursor;
     unsigned char *newEnd;
     I3dPacketCommand *command;
     register I3dPacketCommand *tail PS2_REG("$15");
@@ -7854,7 +7854,7 @@ void i3dPacketStateQueueStopMarker(I3dPacketState *theState, unsigned int theSor
     end -= sizeof(*command);
     newEnd = end;
     command = (I3dPacketCommand *)end;
-    __builtin_memcpy(&draw->m_unkF8, &newEnd, sizeof(newEnd));
+    __builtin_memcpy(&draw->m_tailCursor, &newEnd, sizeof(newEnd));
     callback = handler;
     __builtin_memcpy(&command->m_callback, &callback, sizeof(callback));
     __builtin_memcpy(&command->m_sortKey, &theSortKey, sizeof(theSortKey));
@@ -7868,8 +7868,8 @@ extern int i3dExecSlotJumpCommand(I3dPacketContext *, I3dPacketCommand *);
 void i3dPacketStateQueueDirectDmaCall(I3dPacketState *theState, unsigned int theSortKey,
                    unsigned int theSlot, const void *theDmaAddress)
 {
-    register I3dDraw *draw PS2_REG("$15") = theState->m_unk10;
-    register unsigned char *end PS2_REG("$14") = draw->m_unkF8;
+    register I3dDraw *draw PS2_REG("$15") = theState->m_draw;
+    register unsigned char *end PS2_REG("$14") = draw->m_tailCursor;
     I3dPacketDmaCall *call;
     I3dPacketCommand *command;
     int (*callback)(I3dPacketContext *, I3dPacketCommand *);
@@ -7877,11 +7877,11 @@ void i3dPacketStateQueueDirectDmaCall(I3dPacketState *theState, unsigned int the
     const unsigned int zero = 0;
 
     end -= sizeof(*call);
-    draw->m_unkF8 = end;
+    draw->m_tailCursor = end;
     call = (I3dPacketDmaCall *)end;
     callback = i3dExecSlotJumpCommand;
-    __builtin_memcpy(&call->m_unk10, &theSlot, sizeof(theSlot));
-    __builtin_memcpy(&call->m_unk14, &theDmaAddress, sizeof(theDmaAddress));
+    __builtin_memcpy(&call->m_cacheIndex, &theSlot, sizeof(theSlot));
+    __builtin_memcpy(&call->m_packetStart, &theDmaAddress, sizeof(theDmaAddress));
     __builtin_memcpy(&call->m_command.m_callback, &callback, sizeof(callback));
     command = &call->m_command;
     __builtin_memcpy(&command->m_sortKey, &theSortKey, sizeof(theSortKey));
@@ -7895,8 +7895,8 @@ void i3dPacketStateQueueCachedDmaPair(I3dPacketState *theState, unsigned int the
                    unsigned int theSlot, unsigned int theTag,
                    const void *theDmaAddress, unsigned long long *thePacketEnd)
 {
-    register I3dDraw *draw PS2_REG("$15") = theState->m_unk10;
-    register unsigned char *end PS2_REG("$14") = draw->m_unkF8;
+    register I3dDraw *draw PS2_REG("$15") = theState->m_draw;
+    register unsigned char *end PS2_REG("$14") = draw->m_tailCursor;
     I3dPacketDmaPair *call;
     I3dPacketCommand *command;
     register I3dPacketCommand *tail PS2_REG("$15");
@@ -7904,14 +7904,14 @@ void i3dPacketStateQueueCachedDmaPair(I3dPacketState *theState, unsigned int the
     const unsigned int zero = 0;
 
     end -= sizeof(*call);
-    draw->m_unkF8 = end;
+    draw->m_tailCursor = end;
     call = (I3dPacketDmaPair *)end;
     command = &call->m_command;
     callback = i3dExecCachedDmaPair;
-    __builtin_memcpy(&call->m_unk10, &theSlot, sizeof(theSlot));
-    __builtin_memcpy(&call->m_unk14, &theTag, sizeof(theTag));
-    __builtin_memcpy(&call->m_unk18, &theDmaAddress, sizeof(theDmaAddress));
-    __builtin_memcpy(&call->m_unk1C, &thePacketEnd, sizeof(thePacketEnd));
+    __builtin_memcpy(&call->m_cacheIndex, &theSlot, sizeof(theSlot));
+    __builtin_memcpy(&call->m_tagAddress, &theTag, sizeof(theTag));
+    __builtin_memcpy(&call->m_packetStart, &theDmaAddress, sizeof(theDmaAddress));
+    __builtin_memcpy(&call->m_packetEnd, &thePacketEnd, sizeof(thePacketEnd));
     __builtin_memcpy(&command->m_callback, &callback, sizeof(callback));
     __builtin_memcpy(&command->m_sortKey, &theSortKey, sizeof(theSortKey));
     tail = theState->m_tail;
@@ -7923,8 +7923,8 @@ void i3dPacketStateQueueCachedDmaPair(I3dPacketState *theState, unsigned int the
 extern int i3dClearCursorSlot(I3dPacketContext *, I3dPacketCommand *);
 void i3dPacketStateQueueClearSlot(I3dPacketState *theState, unsigned int theSortKey, unsigned int theSlot)
 {
-    register I3dDraw *draw PS2_REG("$15") = theState->m_unk10;
-    register unsigned char *end PS2_REG("$14") = draw->m_unkF8;
+    register I3dDraw *draw PS2_REG("$15") = theState->m_draw;
+    register unsigned char *end PS2_REG("$14") = draw->m_tailCursor;
     I3dPacketDmaPair *entry;
     I3dPacketCommand *command;
     int (*callback)(I3dPacketContext *, I3dPacketCommand *);
@@ -7932,11 +7932,11 @@ void i3dPacketStateQueueClearSlot(I3dPacketState *theState, unsigned int theSort
     const unsigned int empty = 0;
 
     end -= sizeof(*entry);
-    draw->m_unkF8 = end;
+    draw->m_tailCursor = end;
     entry = (I3dPacketDmaPair *)end;
     command = &entry->m_command;
     callback = i3dClearCursorSlot;
-    __builtin_memcpy(&entry->m_unk10, &theSlot, sizeof(theSlot));
+    __builtin_memcpy(&entry->m_cacheIndex, &theSlot, sizeof(theSlot));
     __builtin_memcpy(&command->m_sortKey, &theSortKey, sizeof(theSortKey));
     __builtin_memcpy(&command->m_callback, &callback, sizeof(callback));
     __builtin_memcpy(&command->m_unk08, &empty, sizeof(empty));
@@ -7949,8 +7949,8 @@ void i3dPacketStateQueueBoundedDmaCall(I3dPacketState *theState, unsigned int th
                    unsigned int theSlot, const void *theDmaAddress,
                    unsigned long long *thePacketEnd)
 {
-    register I3dDraw *buffer PS2_REG("$15") = theState->m_unk10;
-    register unsigned char *end PS2_REG("$14") = buffer->m_unkF8;
+    register I3dDraw *buffer PS2_REG("$15") = theState->m_draw;
+    register unsigned char *end PS2_REG("$14") = buffer->m_tailCursor;
     I3dPacketDmaCall *call;
     I3dPacketCommand *command;
     const unsigned int empty = 0;
@@ -7958,12 +7958,12 @@ void i3dPacketStateQueueBoundedDmaCall(I3dPacketState *theState, unsigned int th
     register I3dPacketCommand *tail PS2_REG("$15");
 
     end -= sizeof(*call);
-    buffer->m_unkF8 = end;
+    buffer->m_tailCursor = end;
     call = (I3dPacketDmaCall *)end;
     callback = i3dExecDirectDmaCall;
-    __builtin_memcpy(&call->m_unk10, &theSlot, sizeof(theSlot));
-    __builtin_memcpy(&call->m_unk14, &theDmaAddress, sizeof(theDmaAddress));
-    __builtin_memcpy(&call->m_unk18, &thePacketEnd, sizeof(thePacketEnd));
+    __builtin_memcpy(&call->m_cacheIndex, &theSlot, sizeof(theSlot));
+    __builtin_memcpy(&call->m_packetStart, &theDmaAddress, sizeof(theDmaAddress));
+    __builtin_memcpy(&call->m_packetEnd, &thePacketEnd, sizeof(thePacketEnd));
     __builtin_memcpy(&call->m_command.m_callback, &callback, sizeof(callback));
     command = &call->m_command;
     __builtin_memcpy(&command->m_sortKey, &theSortKey, sizeof(theSortKey));
@@ -7986,12 +7986,12 @@ void i3dPacketStateQueuePrintString(I3dPacketState *theState, unsigned int theSo
 
     text += 16;
     text &= ~15U;
-    draw = state->m_unk10;
-    end = (unsigned int)(__SIZE_TYPE__)draw->m_unkF8;
+    draw = state->m_draw;
+    end = (unsigned int)(__SIZE_TYPE__)draw->m_tailCursor;
     text = end - text;
     print = (I3dPacketPrint *)(__SIZE_TYPE__)text;
     --print;
-    draw->m_unkF8 = (unsigned char *)print;
+    draw->m_tailCursor = (unsigned char *)print;
     strcpy((char *)(__SIZE_TYPE__)text, theFormat);
     *(I3dPacketCommand **)&print->m_format = (I3dPacketCommand *)(__SIZE_TYPE__)text;
     ((I3dPacketPrint *)(__SIZE_TYPE__)text)[-1].m_command.m_sortKey = theSortKey;
@@ -7999,14 +7999,14 @@ void i3dPacketStateQueuePrintString(I3dPacketState *theState, unsigned int theSo
     print->m_command.m_unk08 = 0;
     *(I3dPacketPrint **)&state->m_tail->m_next = print;
     state->m_tail = &print->m_command;
-    ++state->m_unk24;
+    ++state->m_commandCount;
 }
 
 void i3dPacketStateQueueStageCallback(I3dPacketState *theState, unsigned int theSortKey,
                    int (*theCallback)(I3dRenderStage *, int), I3dRenderStage *theStage, int theArg)
 {
-    register I3dDraw *draw PS2_REG("$15") = theState->m_unk10;
-    register unsigned char *end PS2_REG("$14") = draw->m_unkF8;
+    register I3dDraw *draw PS2_REG("$15") = theState->m_draw;
+    register unsigned char *end PS2_REG("$14") = draw->m_tailCursor;
     I3dPacketCallback *entry;
     I3dPacketCommand *command;
     int (*callback)(I3dPacketContext *, I3dPacketCommand *);
@@ -8014,13 +8014,13 @@ void i3dPacketStateQueueStageCallback(I3dPacketState *theState, unsigned int the
     const unsigned int empty = 0;
 
     end -= sizeof(*entry);
-    draw->m_unkF8 = end;
+    draw->m_tailCursor = end;
     entry = (I3dPacketCallback *)end;
     command = &entry->m_command;
     callback = i3dExecCallbackCommand;
-    __builtin_memcpy(&entry->m_unk10, &theCallback, sizeof(theCallback));
-    __builtin_memcpy(&entry->m_unk14, &theStage, sizeof(theStage));
-    __builtin_memcpy(&entry->m_unk18, &theArg, sizeof(theArg));
+    __builtin_memcpy(&entry->m_func, &theCallback, sizeof(theCallback));
+    __builtin_memcpy(&entry->m_stage, &theStage, sizeof(theStage));
+    __builtin_memcpy(&entry->m_param, &theArg, sizeof(theArg));
     __builtin_memcpy(&command->m_callback, &callback, sizeof(callback));
     __builtin_memcpy(&command->m_sortKey, &theSortKey, sizeof(theSortKey));
     tail = theState->m_tail;
@@ -8056,14 +8056,14 @@ void i3dWriteTexRegsPacket(unsigned long long thePacket[12], struct I3dPicture *
     } else {
         packet[2].m_value = thePicture->m_tex0;
         packet[4].m_value = thePicture->m_tex1;
-        packet[6].m_value = thePicture->m_unk28;
-        packet[8].m_value = thePicture->m_unk30;
-        packet[10].m_value = thePicture->m_unk38;
-        if (thePicture->m_unk14 == 0) {
+        packet[6].m_value = thePicture->m_tex2;
+        packet[8].m_value = thePicture->m_mipBasesLow;
+        packet[10].m_value = thePicture->m_mipBasesHigh;
+        if (thePicture->m_isVramResident == 0) {
             I3dTextureCacheNode *node = thePicture->m_resource.m_cacheNode;
 
             if (node != 0) {
-                tbp = node->m_unk34 << 5;
+                tbp = node->m_vramBlock << 5;
             }
         }
     }
@@ -8075,13 +8075,13 @@ void i3dWriteTexRegsPacket(unsigned long long thePacket[12], struct I3dPicture *
         int psmBpp;
         int cpsmBpp;
 
-        packet[2].m_value |= theClut->m_unk18;
-        packet[6].m_value |= theClut->m_unk20;
-        if (theClut->m_unk14 == 0) {
+        packet[2].m_value |= theClut->m_tex0Bits;
+        packet[6].m_value |= theClut->m_tex2Bits;
+        if (theClut->m_isVramResident == 0) {
             I3dTextureCacheNode *node = theClut->m_resource.m_cacheNode;
 
             if (node != 0) {
-                cbp = node->m_unk34 * 4;
+                cbp = node->m_vramBlock * 4;
             }
         }
         tex2 = packet[6].m_value;
@@ -8320,40 +8320,40 @@ int i3dSearchKeyTimes(const float *theTimes, int theCount, float theTime)
 float i3dScalarCurveEvalScalarCurve(const I3dScalarCurve *theCurve, float theTime)
 {
     unsigned short count = theCurve->m_count;
-    const float *times = theCurve->m_unk10;
+    const float *times = theCurve->m_keyTimes;
     const float *segment;
     int index;
     int last;
 
     if (count == 0 || (index = i3dSearchKeyTimes(times, count, theTime)) < 0) {
-        return theCurve->m_unk04;
+        return theCurve->m_preConst;
     }
     last = count - 1;
     if (index >= last) {
-        return theCurve->m_unk00;
+        return theCurve->m_postConst;
     }
-    segment = theCurve->m_unk0C[index];
+    segment = theCurve->m_segments[index];
     return segment[0] * theTime + segment[1];
 }
 
 float i3dAnimatedValueEvalScalar(const I3dAnimatedValue *theValue, float theTime)
 {
-    const I3dScalarCurve *curve = (const I3dScalarCurve *)theValue->m_unk08->m_unk00;
+    const I3dScalarCurve *curve = (const I3dScalarCurve *)theValue->m_curveRef->m_curve;
 
     if (curve != 0) {
         return i3dScalarCurveEvalScalarCurve(curve, theTime);
     }
-    return *(const float *)theValue->m_unk00;
+    return *(const float *)theValue->m_constant;
 }
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00225148);
 
 void i3dAnimatedValueEvalVector(const I3dAnimatedValue *theValue, I3dVector theOut, float theTime)
 {
-    const I3dVectorCurve *curve = (const I3dVectorCurve *)theValue->m_unk08->m_unk00;
+    const I3dVectorCurve *curve = (const I3dVectorCurve *)theValue->m_curveRef->m_curve;
 
     if (curve == 0) {
-        i3dCopyVectorQuad(theOut, (const float *)theValue->m_unk00);
+        i3dCopyVectorQuad(theOut, (const float *)theValue->m_constant);
         return;
     }
     func_00225148(curve, theOut, theTime);
@@ -8363,7 +8363,7 @@ void i3rItemSampleCurveArray(const I3rItem *theItem, I3dVector *theOut, float th
 {
     const I3rItemData *list = theItem->m_data;
     const I3rItemEntry *entry = list->m_entries;
-    const I3rItemEntry *end = entry + I3D_U24(list->m_unk4);
+    const I3rItemEntry *end = entry + I3D_U24(list->m_typeAndCount);
 
     do {
         const I3dVectorCurve *curve = (const I3dVectorCurve *)(__SIZE_TYPE__)entry->m_unk0;
@@ -8379,7 +8379,7 @@ void i3rItemAddWeightedCurveArray(const I3rItem *theItem, I3dVector *theOut, flo
 {
     const I3rItemData *list = theItem->m_data;
     const I3rItemEntry *entry = list->m_entries;
-    const I3rItemEntry *end = entry + I3D_U24(list->m_unk4);
+    const I3rItemEntry *end = entry + I3D_U24(list->m_typeAndCount);
     I3dVector sample ALIGNED(16);
 
     do {
@@ -8471,21 +8471,21 @@ void i3dAddScaledVectors(I3dVector *theOut, const I3dVector *theIn, unsigned int
 
 void i3dDmaBufferInitFromRef(I3dDmaBuffer *theBuffer, const I3dDmaBufferRef *theRef)
 {
-    const I3dDmaBufferDesc *desc = theRef->m_unk00;
+    const I3dDmaBufferDesc *desc = theRef->m_desc;
     unsigned int value;
 
     if (desc == 0) {
-        theBuffer->m_unk00 = 0;
+        theBuffer->m_bufferAddr = 0;
         return;
     }
 
     value = desc->m_unk00;
-    __builtin_memcpy(&theBuffer->m_unk00, &value, sizeof(value));
+    __builtin_memcpy(&theBuffer->m_bufferAddr, &value, sizeof(value));
     value = desc->m_unk04;
-    __builtin_memcpy(&theBuffer->m_unk04, &value, sizeof(value));
-    theBuffer->m_unk08 = desc->m_unk06;
-    theBuffer->m_unk0C = desc->m_unk08;
-    theBuffer->m_unk10 = 0;
+    __builtin_memcpy(&theBuffer->m_qwordCount, &value, sizeof(value));
+    theBuffer->m_vertexCount = desc->m_elementCount;
+    theBuffer->m_packetMode = desc->m_unk08;
+    theBuffer->m_isDynamic = 0;
 }
 
 extern void func_00225378(u_long128 *, unsigned int);
@@ -8501,37 +8501,37 @@ I3dVector *i3dDmaBufferBlendMorphTargets(I3dDmaBuffer *theBuffer, I3dVector *the
     if (!(theFlags & 2)) {
         const I3dDmaBufferDesc *desc = theItems->m_item.m_dmaBuffer;
 
-        if (!(theFlags & 1) || I3D_U24(theItems->m_item.m_data->m_unk4) == 0) {
-            theBuffer->m_unk00 = desc->m_unk00;
-            theBuffer->m_unk04 = desc->m_unk04;
-            theBuffer->m_unk08 = desc->m_unk06;
-            theBuffer->m_unk0C = desc->m_unk08;
-            theBuffer->m_unk10 = 0;
+        if (!(theFlags & 1) || I3D_U24(theItems->m_item.m_data->m_typeAndCount) == 0) {
+            theBuffer->m_bufferAddr = desc->m_unk00;
+            theBuffer->m_qwordCount = desc->m_unk04;
+            theBuffer->m_vertexCount = desc->m_elementCount;
+            theBuffer->m_packetMode = desc->m_unk08;
+            theBuffer->m_isDynamic = 0;
         } else {
-            unsigned int count = desc->m_unk06;
+            unsigned int count = desc->m_elementCount;
             I3dVector *start = theOut;
 
             theOut += count;
             i3rItemSampleCurveArray(&theItems->m_item, start, theTime);
-            theBuffer->m_unk00 = (unsigned int)(__SIZE_TYPE__)start;
-            theBuffer->m_unk04 = count;
-            theBuffer->m_unk08 = count;
-            theBuffer->m_unk0C = 0;
-            theBuffer->m_unk10 = 1;
+            theBuffer->m_bufferAddr = (unsigned int)(__SIZE_TYPE__)start;
+            theBuffer->m_qwordCount = count;
+            theBuffer->m_vertexCount = count;
+            theBuffer->m_packetMode = 0;
+            theBuffer->m_isDynamic = 1;
         }
     } else {
-        unsigned int count = theItems->m_item.m_dmaBuffer->m_unk06;
+        unsigned int count = theItems->m_item.m_dmaBuffer->m_elementCount;
         const I3dAnimationWeight *weight = theWeights;
         const I3dAnimationWeight *end;
         int animated = theFlags & 1;
         I3dVector *start = theOut;
 
         theOut += count;
-        theBuffer->m_unk00 = (unsigned int)(__SIZE_TYPE__)start;
-        theBuffer->m_unk04 = count;
-        theBuffer->m_unk08 = count;
-        theBuffer->m_unk0C = 0;
-        theBuffer->m_unk10 = 1;
+        theBuffer->m_bufferAddr = (unsigned int)(__SIZE_TYPE__)start;
+        theBuffer->m_qwordCount = count;
+        theBuffer->m_vertexCount = count;
+        theBuffer->m_packetMode = 0;
+        theBuffer->m_isDynamic = 1;
         func_00225378((u_long128 *)start, count);
         end = weight + theWeightCount;
         do {
@@ -8555,14 +8555,14 @@ unsigned int i3dDmaBufferBindVertexScratch(I3dDmaBuffer *theBuffer, unsigned int
 {
     unsigned int end = theAddress;
 
-    if (theBuffer->m_unk10 == 0) {
-        register unsigned int count PS2_REG("$15") = theBuffer->m_unk08;
+    if (theBuffer->m_isDynamic == 0) {
+        register unsigned int count PS2_REG("$15") = theBuffer->m_vertexCount;
         register unsigned int initialized PS2_REG("$13") = 1;
 
-        theBuffer->m_unk10 = initialized;
-        theBuffer->m_unk00 = theAddress;
-        theBuffer->m_unk0C = 0;
-        theBuffer->m_unk04 = count;
+        theBuffer->m_isDynamic = initialized;
+        theBuffer->m_bufferAddr = theAddress;
+        theBuffer->m_packetMode = 0;
+        theBuffer->m_qwordCount = count;
         end = theAddress + count * 16;
     }
     return end;
@@ -8585,9 +8585,9 @@ INCLUDE_ASM("asm/nonmatchings/mw/i3d", i3dComputeVertexCenter);
 // the address itself; the others keep theirs, relative to it.
 int i3dDmaBufferPatchVifUnpackAddr(const I3dDmaBuffer *theBuffer, unsigned int theDestination, unsigned char theFlag)
 {
-    if (theBuffer->m_unk00 != 0 && theBuffer->m_unk0C != 0 && theBuffer->m_unk0C == 1) {
-        unsigned int *cursor = (unsigned int *)(__SIZE_TYPE__)theBuffer->m_unk00;
-        unsigned int *end = cursor + theBuffer->m_unk04 * 4;
+    if (theBuffer->m_bufferAddr != 0 && theBuffer->m_packetMode != 0 && theBuffer->m_packetMode == 1) {
+        unsigned int *cursor = (unsigned int *)(__SIZE_TYPE__)theBuffer->m_bufferAddr;
+        unsigned int *end = cursor + theBuffer->m_qwordCount * 4;
         unsigned int payload = 1;
         int first = 1;
 
@@ -8652,10 +8652,10 @@ int i3dDmaBufferPatchVifUnpackAddr(const I3dDmaBuffer *theBuffer, unsigned int t
 unsigned long long *i3dDmaBufferWriteDmaUnpackTag(const I3dDmaBuffer *theBuffer, unsigned long long *thePacket,
                                   unsigned int theDestination, unsigned char theFlag)
 {
-    register unsigned int address PS2_REG("$14") = theBuffer->m_unk00;
+    register unsigned int address PS2_REG("$14") = theBuffer->m_bufferAddr;
 
     if (address != 0) {
-        switch (theBuffer->m_unk0C) {
+        switch (theBuffer->m_packetMode) {
         case 0: {
             register unsigned int shifted PS2_REG("$15");
             register int physical PS2_REG("$13");
@@ -8668,11 +8668,11 @@ unsigned long long *i3dDmaBufferWriteDmaUnpackTag(const I3dDmaBuffer *theBuffer,
             shifted <<= 4;
             physical = shifted;
             physical = (unsigned int)physical >> 4;
-            count = (unsigned short)theBuffer->m_unk04;
+            count = (unsigned short)theBuffer->m_qwordCount;
             if (theFlag) {
-                unpack = theDestination | (theBuffer->m_unk04 << 16) | 0x6C008000;
+                unpack = theDestination | (theBuffer->m_qwordCount << 16) | 0x6C008000;
             } else {
-                unpack = theDestination | (theBuffer->m_unk04 << 16) | 0x6C000000;
+                unpack = theDestination | (theBuffer->m_qwordCount << 16) | 0x6C000000;
             }
             tag = ((unsigned long long)physical << 32) | 0x30000000;
             tag |= count;
@@ -8689,7 +8689,7 @@ unsigned long long *i3dDmaBufferWriteDmaUnpackTag(const I3dDmaBuffer *theBuffer,
             register unsigned long long vif PS2_REG("$14");
 
             physical = (address << 4) >> 4;
-            count = (unsigned short)theBuffer->m_unk04;
+            count = (unsigned short)theBuffer->m_qwordCount;
             tag = ((unsigned long long)physical << 32) | 0x30000000;
             tag |= count;
             vif = 0x01000101;
@@ -8740,22 +8740,22 @@ void i3dBuildFrustumPlaneMatrix(I3dMatrix theOut, I3dMatrix theIn, const I3dVect
 
 I3dMatrix *i3dViewStateGetLocalToClipMatrix(I3dViewState *theView)
 {
-    return &theView->m_unkE0;
+    return &theView->m_viewMatrix;
 }
 
 I3dMatrix *i3dViewStateGetViewProjMatrix(I3dViewState *theView)
 {
-    return &theView->m_unk220;
+    return &theView->m_projMatrix;
 }
 
 I3dMatrix *i3dViewStateGetViewportMatrix(I3dViewState *theView)
 {
-    return &theView->m_unk2A0;
+    return &theView->m_viewportMatrix;
 }
 
 I3dMatrix *i3dViewStateGetInvViewMatrix(I3dViewState *theView)
 {
-    return &theView->m_unk3A0;
+    return &theView->m_invViewMatrix;
 }
 
 float i3dLerpFloat(float theStart, float theEnd, float theWeight)
@@ -8801,7 +8801,7 @@ void i3dViewBoundsClampMinHalfSpan(I3dViewBounds *theBounds)
 
 void i3dViewBoundsClampMinViewSpan(I3dViewBounds *theBounds)
 {
-    float minSpan = theBounds->m_unk00 * 0.0001f;
+    float minSpan = theBounds->m_zNear * 0.0001f;
     float minX = theBounds->m_minX;
     float maxX = theBounds->m_maxX;
     float minY;
@@ -9010,10 +9010,10 @@ I3dViewState *i3dDrawBuildPerspectiveView(I3dDraw *theDraw, const I3dViewParams 
     float top;
     float bottom;
 
-    i3dCopyMatrixQuads(view->m_unkE0, *theMatrix);
+    i3dCopyMatrixQuads(view->m_viewMatrix, *theMatrix);
     __builtin_memcpy(&screenBounds, &theParams->m_screen, sizeof(screenBounds));
-    screenBounds.m_unk00 *= 0.0625f;
-    screenBounds.m_unk04 *= 0.0625f;
+    screenBounds.m_zNear *= 0.0625f;
+    screenBounds.m_zFar *= 0.0625f;
 
     __builtin_memcpy(&viewBounds, theParams, 0x18);
 
@@ -9022,12 +9022,12 @@ I3dViewState *i3dDrawBuildPerspectiveView(I3dDraw *theDraw, const I3dViewParams 
     i3dViewBoundsClampMinViewSpan(&viewBounds);
 
     i3dLerpSpanEndpoints(&left, &right, 64.0f,
-                  screenBounds.m_minX + screenBounds.m_unk18,
-                  screenBounds.m_maxX + screenBounds.m_unk18,
+                  screenBounds.m_minX + screenBounds.m_offsetX,
+                  screenBounds.m_maxX + screenBounds.m_offsetX,
                   4031.9375f, viewBounds.m_minX, viewBounds.m_maxX);
     i3dLerpSpanEndpoints(&top, &bottom, 64.0f,
-                  screenBounds.m_minY + screenBounds.m_unk1C,
-                  screenBounds.m_maxY + screenBounds.m_unk1C,
+                  screenBounds.m_minY + screenBounds.m_offsetY,
+                  screenBounds.m_maxY + screenBounds.m_offsetY,
                   4031.9375f, viewBounds.m_minY, viewBounds.m_maxY);
 
     {
@@ -9044,97 +9044,97 @@ I3dViewState *i3dDrawBuildPerspectiveView(I3dDraw *theDraw, const I3dViewParams 
         work1[1][0] = right;
         work1[0][1] = top;
         work1[1][1] = bottom;
-        work1[0][2] = viewBounds.m_unk00;
-        work1[1][2] = viewBounds.m_unk04;
+        work1[0][2] = viewBounds.m_zNear;
+        work1[1][2] = viewBounds.m_zFar;
         work2[0][0] = 64.0f;
         work2[1][0] = 4031.9375f;
         work2[0][1] = 64.0f;
         work2[1][1] = 4031.9375f;
-        work2[0][2] = screenBounds.m_unk00;
-        work2[1][2] = screenBounds.m_unk04;
+        work2[0][2] = screenBounds.m_zNear;
+        work2[1][2] = screenBounds.m_zFar;
         i3dBuildPerspRemapMatrix(work1[0], work1[1], work1[2], work1[3],
-                      work2[0], work2[1], view->m_unk160, view->m_unk1E0);
-        i3dMultiplyMatrix(view->m_unk1A0, view->m_unk160, (I3dVector *)*theMatrix);
+                      work2[0], work2[1], view->m_viewToFullClipMatrix, view->m_fullClipToScreenMatrix);
+        i3dMultiplyMatrix(view->m_fullClipMatrix, view->m_viewToFullClipMatrix, (I3dVector *)*theMatrix);
 
         {
-            float offX = screenBounds.m_unk18;
-            float offY = screenBounds.m_unk1C;
+            float offX = screenBounds.m_offsetX;
+            float offY = screenBounds.m_offsetY;
 
             work1[0][0] = viewBounds.m_minX;
             work1[1][0] = viewBounds.m_maxX;
             work1[0][1] = viewBounds.m_minY;
             work1[1][1] = viewBounds.m_maxY;
-            work1[0][2] = viewBounds.m_unk00;
-            work1[1][2] = viewBounds.m_unk04;
+            work1[0][2] = viewBounds.m_zNear;
+            work1[1][2] = viewBounds.m_zFar;
             work2[0][0] = screenBounds.m_minX + offX;
             work2[1][0] = screenBounds.m_maxX + offX;
             work2[0][1] = screenBounds.m_minY + offY;
             work2[1][1] = screenBounds.m_maxY + offY;
-            work2[0][2] = screenBounds.m_unk00;
-            work2[1][2] = screenBounds.m_unk04;
+            work2[0][2] = screenBounds.m_zNear;
+            work2[1][2] = screenBounds.m_zFar;
             i3dBuildPerspRemapMatrix(work1[0], work1[1], work1[2], work1[3],
-                          work2[0], work2[1], view->m_unk220, view->m_unk2A0);
-            i3dMultiplyMatrix(view->m_unk260, view->m_unk220, (I3dVector *)*theMatrix);
+                          work2[0], work2[1], view->m_projMatrix, view->m_viewportMatrix);
+            i3dMultiplyMatrix(view->m_viewProjMatrix, view->m_projMatrix, (I3dVector *)*theMatrix);
         }
 
         {
-            float weight = theDraw->m_unk12128;
+            float weight = theDraw->m_guardBandWeight;
             work1[0][0] = i3dLerpFloat(viewBounds.m_minX, left, weight);
             work1[1][0] = i3dLerpFloat(viewBounds.m_maxX, right, weight);
             work1[0][1] = i3dLerpFloat(viewBounds.m_minY, top, weight);
             work1[1][1] = i3dLerpFloat(viewBounds.m_maxY, bottom, weight);
-            work1[0][2] = viewBounds.m_unk00;
-            work1[1][2] = viewBounds.m_unk04;
-            { float offX = screenBounds.m_unk18;
+            work1[0][2] = viewBounds.m_zNear;
+            work1[1][2] = viewBounds.m_zFar;
+            { float offX = screenBounds.m_offsetX;
             work2[0][0] = i3dLerpFloat(screenBounds.m_minX + offX, 64.0f, weight);
             work2[1][0] = i3dLerpFloat(screenBounds.m_maxX + offX, 4031.9375f, weight);
-            } { float offY = screenBounds.m_unk1C;
+            } { float offY = screenBounds.m_offsetY;
             work2[0][1] = i3dLerpFloat(screenBounds.m_minY + offY, 64.0f, weight);
             work2[1][1] = i3dLerpFloat(screenBounds.m_maxY + offY, 4031.9375f, weight);
             }
-            work2[0][2] = screenBounds.m_unk00;
-            work2[1][2] = screenBounds.m_unk04;
+            work2[0][2] = screenBounds.m_zNear;
+            work2[1][2] = screenBounds.m_zFar;
             i3dBuildPerspRemapMatrix(work1[0], work1[1], work1[2], work1[3],
-                          work2[0], work2[1], view->m_unk120, view->m_unkA0);
-            i3dExtractMatrixScaleAndPos((I3dVector *)view->m_unk80, view->m_unkA0);
-            i3dMultiplyMatrix(view->m_unk40, view->m_unk120, (I3dVector *)*theMatrix);
-            i3dMultiplyMatrix(view->m_unk00, view->m_unkA0, view->m_unk40);
+                          work2[0], work2[1], view->m_viewToGuardClipMatrix, view->m_clipToScreenMatrix);
+            i3dExtractMatrixScaleAndPos((I3dVector *)view->m_screenScale, view->m_clipToScreenMatrix);
+            i3dMultiplyMatrix(view->m_worldToGuardClipMatrix, view->m_viewToGuardClipMatrix, (I3dVector *)*theMatrix);
+            i3dMultiplyMatrix(view->m_worldToScreenMatrix, view->m_clipToScreenMatrix, view->m_worldToGuardClipMatrix);
         }
     }
 
     work1[0][0] = viewBounds.m_minX;
     work1[0][1] = viewBounds.m_minY;
-    work1[0][2] = viewBounds.m_unk00;
+    work1[0][2] = viewBounds.m_zNear;
     work1[1][0] = viewBounds.m_minX;
     work1[1][1] = viewBounds.m_maxY;
-    work1[1][2] = viewBounds.m_unk00;
+    work1[1][2] = viewBounds.m_zNear;
     work1[2][0] = viewBounds.m_maxX;
     work1[2][1] = viewBounds.m_minY;
-    work1[2][2] = viewBounds.m_unk00;
+    work1[2][2] = viewBounds.m_zNear;
     work1[3][0] = viewBounds.m_maxX;
     work1[3][1] = viewBounds.m_maxY;
-    work1[3][2] = viewBounds.m_unk00;
-    i3dBuildFrustumPlaneMatrix(view->m_unk2E0, (I3dVector *)*theMatrix,
+    work1[3][2] = viewBounds.m_zNear;
+    i3dBuildFrustumPlaneMatrix(view->m_guardFrustumMatrix, (I3dVector *)*theMatrix,
                   work1[0], work1[1], work1[2], work1[3]);
 
     work2[0][0] = left;
     work2[0][1] = top;
-    work2[0][2] = viewBounds.m_unk00;
+    work2[0][2] = viewBounds.m_zNear;
     work2[1][0] = left;
     work2[1][1] = bottom;
-    work2[1][2] = viewBounds.m_unk00;
+    work2[1][2] = viewBounds.m_zNear;
     work2[2][0] = right;
     work2[2][1] = top;
-    work2[2][2] = viewBounds.m_unk00;
+    work2[2][2] = viewBounds.m_zNear;
     work2[3][0] = right;
     work2[3][1] = bottom;
-    work2[3][2] = viewBounds.m_unk00;
-    i3dBuildFrustumPlaneMatrix(view->m_unk320, (I3dVector *)*theMatrix,
+    work2[3][2] = viewBounds.m_zNear;
+    i3dBuildFrustumPlaneMatrix(view->m_viewFrustumMatrix, (I3dVector *)*theMatrix,
                   work2[0], work2[1], work2[2], work2[3]);
 
     {
-        float zFar = viewBounds.m_unk04;
-        float zNear = viewBounds.m_unk00;
+        float zFar = viewBounds.m_zFar;
+        float zNear = viewBounds.m_zNear;
         float zSpan;
 
         i3dZeroVectorQuad(zMat[0]);
@@ -9149,7 +9149,7 @@ I3dViewState *i3dDrawBuildPerspectiveView(I3dDraw *theDraw, const I3dViewParams 
         zNear = -zNear;
         zMat[3][0] = zNear;
         zMat[3][2] = zNear / zSpan;
-        i3dMultiplyMatrix(view->m_unk360, zMat, (I3dVector *)*theMatrix);
+        i3dMultiplyMatrix(view->m_depthPlaneMatrix, zMat, (I3dVector *)*theMatrix);
     }
 
     {
@@ -9163,18 +9163,18 @@ I3dViewState *i3dDrawBuildPerspectiveView(I3dDraw *theDraw, const I3dViewParams 
         x1 <<= 16;
         x0y1 = x0 | y1;
         y0x1 = y0 | (unsigned long long)x1;
-        view->m_unk3F0 = x0y1 | y0x1;
+        view->m_scissorReg = x0y1 | y0x1;
     }
 
-    i3dInvertAffineMatrix(view->m_unk3A0, *theMatrix);
-    i3dNormalizeVector((float *)&view->m_unk3E0, view->m_unk3A0[2]);
-    i3dNegateVector((float *)&view->m_unk3E0, (const float *)&view->m_unk3E0);
+    i3dInvertAffineMatrix(view->m_invViewMatrix, *theMatrix);
+    i3dNormalizeVector((float *)&view->m_viewDir, view->m_invViewMatrix[2]);
+    i3dNegateVector((float *)&view->m_viewDir, (const float *)&view->m_viewDir);
 
     {
         unsigned int addr = i3dDrawGetWriteCursor(theDraw);
         I3dVifQuadword *qw;
 
-        view->m_unk3F8 = (addr << 4) >> 4;
+        view->m_dmaPacket = (addr << 4) >> 4;
         qw = (I3dVifQuadword *)i3dPackDmaVifTag(
             i3dPackDmaVifTag((unsigned long long *)(__SIZE_TYPE__)addr, 0xA, 0x30,
                           (unsigned int)(__SIZE_TYPE__)view, 0x01000101, 0x6C0A8006),
@@ -9183,12 +9183,12 @@ I3dViewState *i3dDrawBuildPerspectiveView(I3dDraw *theDraw, const I3dViewParams 
         qw[0].m_words[1] = 2;
         qw[1].m_dwords[0] = 0x1000000000008001ULL;
         qw[1].m_dwords[1] = 0xE;
-        qw[2].m_dwords[0] = view->m_unk3F0;
+        qw[2].m_dwords[0] = view->m_scissorReg;
         qw[2].m_dwords[1] = 0x40;
         qw[3].m_words[1] = 0x3FA;
         qw[3].m_words[2] = 0x3F9;
         qw[3].m_words[0] = 0x190;
-        i3dCopyVectorQuad((float *)&qw[4], (const float *)&view->m_unk3E0);
+        i3dCopyVectorQuad((float *)&qw[4], (const float *)&view->m_viewDir);
         qw[5].m_words[0] = 0x190;
         qw[5].m_words[1] = 0x3EC;
         qw[5].m_words[2] = 0x3E2;
@@ -9223,10 +9223,10 @@ I3dViewState *i3dDrawBuildOrthoView(I3dDraw *theDraw, const I3dViewParams *thePa
     float top;
     float bottom;
 
-    i3dCopyMatrixQuads(view->m_unkE0, *theMatrix);
+    i3dCopyMatrixQuads(view->m_viewMatrix, *theMatrix);
     __builtin_memcpy(&screenBounds, &theParams->m_screen, sizeof(screenBounds));
-    screenBounds.m_unk00 *= 0.0625f;
-    screenBounds.m_unk04 *= 0.0625f;
+    screenBounds.m_zNear *= 0.0625f;
+    screenBounds.m_zFar *= 0.0625f;
 
     __builtin_memcpy(&viewBounds, theParams, 0x18);
 
@@ -9235,12 +9235,12 @@ I3dViewState *i3dDrawBuildOrthoView(I3dDraw *theDraw, const I3dViewParams *thePa
     func_00226530(&viewBounds);
 
     i3dLerpSpanEndpoints(&left, &right, 64.0f,
-                  screenBounds.m_minX + screenBounds.m_unk18,
-                  screenBounds.m_maxX + screenBounds.m_unk18,
+                  screenBounds.m_minX + screenBounds.m_offsetX,
+                  screenBounds.m_maxX + screenBounds.m_offsetX,
                   4031.9375f, viewBounds.m_minX, viewBounds.m_maxX);
     i3dLerpSpanEndpoints(&top, &bottom, 64.0f,
-                  screenBounds.m_minY + screenBounds.m_unk1C,
-                  screenBounds.m_maxY + screenBounds.m_unk1C,
+                  screenBounds.m_minY + screenBounds.m_offsetY,
+                  screenBounds.m_maxY + screenBounds.m_offsetY,
                   4031.9375f, viewBounds.m_minY, viewBounds.m_maxY);
 
     {
@@ -9257,67 +9257,67 @@ I3dViewState *i3dDrawBuildOrthoView(I3dDraw *theDraw, const I3dViewParams *thePa
         work1[1][0] = right;
         work1[0][1] = top;
         work1[1][1] = bottom;
-        work1[0][2] = viewBounds.m_unk00;
-        work1[1][2] = viewBounds.m_unk04;
+        work1[0][2] = viewBounds.m_zNear;
+        work1[1][2] = viewBounds.m_zFar;
         work2[0][0] = 64.0f;
         work2[1][0] = 4031.9375f;
         work2[0][1] = 64.0f;
         work2[1][1] = 4031.9375f;
-        work2[0][2] = screenBounds.m_unk00;
-        work2[1][2] = screenBounds.m_unk04;
+        work2[0][2] = screenBounds.m_zNear;
+        work2[1][2] = screenBounds.m_zFar;
         i3dBuildDualOrthoRemap(work1[0], work1[1], work1[2], work1[3],
-                      work2[0], work2[1], view->m_unk160, view->m_unk1E0);
-        i3dMultiplyMatrix(view->m_unk1A0, view->m_unk160, (I3dVector *)*theMatrix);
+                      work2[0], work2[1], view->m_viewToFullClipMatrix, view->m_fullClipToScreenMatrix);
+        i3dMultiplyMatrix(view->m_fullClipMatrix, view->m_viewToFullClipMatrix, (I3dVector *)*theMatrix);
 
         {
-            float offX = screenBounds.m_unk18;
-            float offY = screenBounds.m_unk1C;
+            float offX = screenBounds.m_offsetX;
+            float offY = screenBounds.m_offsetY;
 
             work1[0][0] = viewBounds.m_minX;
             work1[1][0] = viewBounds.m_maxX;
             work1[0][1] = viewBounds.m_minY;
             work1[1][1] = viewBounds.m_maxY;
-            work1[0][2] = viewBounds.m_unk00;
-            work1[1][2] = viewBounds.m_unk04;
+            work1[0][2] = viewBounds.m_zNear;
+            work1[1][2] = viewBounds.m_zFar;
             work2[0][0] = screenBounds.m_minX + offX;
             work2[1][0] = screenBounds.m_maxX + offX;
             work2[0][1] = screenBounds.m_minY + offY;
             work2[1][1] = screenBounds.m_maxY + offY;
-            work2[0][2] = screenBounds.m_unk00;
-            work2[1][2] = screenBounds.m_unk04;
+            work2[0][2] = screenBounds.m_zNear;
+            work2[1][2] = screenBounds.m_zFar;
             i3dBuildDualOrthoRemap(work1[0], work1[1], work1[2], work1[3],
-                          work2[0], work2[1], view->m_unk220, view->m_unk2A0);
-            i3dMultiplyMatrix(view->m_unk260, view->m_unk220, (I3dVector *)*theMatrix);
+                          work2[0], work2[1], view->m_projMatrix, view->m_viewportMatrix);
+            i3dMultiplyMatrix(view->m_viewProjMatrix, view->m_projMatrix, (I3dVector *)*theMatrix);
         }
 
         {
-            float weight = theDraw->m_unk12128;
+            float weight = theDraw->m_guardBandWeight;
             work1[0][0] = i3dLerpFloat(viewBounds.m_minX, left, weight);
             work1[1][0] = i3dLerpFloat(viewBounds.m_maxX, right, weight);
             work1[0][1] = i3dLerpFloat(viewBounds.m_minY, top, weight);
             work1[1][1] = i3dLerpFloat(viewBounds.m_maxY, bottom, weight);
-            work1[0][2] = viewBounds.m_unk00;
-            work1[1][2] = viewBounds.m_unk04;
-            { float offX = screenBounds.m_unk18;
+            work1[0][2] = viewBounds.m_zNear;
+            work1[1][2] = viewBounds.m_zFar;
+            { float offX = screenBounds.m_offsetX;
             work2[0][0] = i3dLerpFloat(screenBounds.m_minX + offX, 64.0f, weight);
             work2[1][0] = i3dLerpFloat(screenBounds.m_maxX + offX, 4031.9375f, weight);
-            } { float offY = screenBounds.m_unk1C;
+            } { float offY = screenBounds.m_offsetY;
             work2[0][1] = i3dLerpFloat(screenBounds.m_minY + offY, 64.0f, weight);
             work2[1][1] = i3dLerpFloat(screenBounds.m_maxY + offY, 4031.9375f, weight);
             }
-            work2[0][2] = screenBounds.m_unk00;
-            work2[1][2] = screenBounds.m_unk04;
+            work2[0][2] = screenBounds.m_zNear;
+            work2[1][2] = screenBounds.m_zFar;
             i3dBuildDualOrthoRemap(work1[0], work1[1], work1[2], work1[3],
-                          work2[0], work2[1], view->m_unk120, view->m_unkA0);
-            i3dExtractMatrixScaleAndPos((I3dVector *)view->m_unk80, view->m_unkA0);
-            i3dMultiplyMatrix(view->m_unk40, view->m_unk120, (I3dVector *)*theMatrix);
-            i3dMultiplyMatrix(view->m_unk00, view->m_unkA0, view->m_unk40);
+                          work2[0], work2[1], view->m_viewToGuardClipMatrix, view->m_clipToScreenMatrix);
+            i3dExtractMatrixScaleAndPos((I3dVector *)view->m_screenScale, view->m_clipToScreenMatrix);
+            i3dMultiplyMatrix(view->m_worldToGuardClipMatrix, view->m_viewToGuardClipMatrix, (I3dVector *)*theMatrix);
+            i3dMultiplyMatrix(view->m_worldToScreenMatrix, view->m_clipToScreenMatrix, view->m_worldToGuardClipMatrix);
         }
     }
 
     {
-        float zFar = viewBounds.m_unk04;
-        float zNear = viewBounds.m_unk00;
+        float zFar = viewBounds.m_zFar;
+        float zNear = viewBounds.m_zNear;
         float zSpan;
 
         i3dZeroVectorQuad(work1[0]);
@@ -9332,7 +9332,7 @@ I3dViewState *i3dDrawBuildOrthoView(I3dDraw *theDraw, const I3dViewParams *thePa
         zNear = -zNear;
         work1[3][0] = zNear;
         work1[3][2] = zNear / zSpan;
-        i3dMultiplyMatrix(view->m_unk360, work1, (I3dVector *)*theMatrix);
+        i3dMultiplyMatrix(view->m_depthPlaneMatrix, work1, (I3dVector *)*theMatrix);
     }
 
     {
@@ -9346,18 +9346,18 @@ I3dViewState *i3dDrawBuildOrthoView(I3dDraw *theDraw, const I3dViewParams *thePa
         x1 <<= 16;
         x0y1 = x0 | y1;
         y0x1 = y0 | (unsigned long long)x1;
-        view->m_unk3F0 = x0y1 | y0x1;
+        view->m_scissorReg = x0y1 | y0x1;
     }
 
-    i3dInvertAffineMatrix(view->m_unk3A0, *theMatrix);
-    i3dNormalizeVector((float *)&view->m_unk3E0, view->m_unk3A0[2]);
-    i3dNegateVector((float *)&view->m_unk3E0, (const float *)&view->m_unk3E0);
+    i3dInvertAffineMatrix(view->m_invViewMatrix, *theMatrix);
+    i3dNormalizeVector((float *)&view->m_viewDir, view->m_invViewMatrix[2]);
+    i3dNegateVector((float *)&view->m_viewDir, (const float *)&view->m_viewDir);
 
     {
         unsigned int addr = i3dDrawGetWriteCursor(theDraw);
         I3dVifQuadword *qw;
 
-        view->m_unk3F8 = (addr << 4) >> 4;
+        view->m_dmaPacket = (addr << 4) >> 4;
         qw = (I3dVifQuadword *)i3dPackDmaVifTag(
             i3dPackDmaVifTag((unsigned long long *)(__SIZE_TYPE__)addr, 0xA, 0x30,
                           (unsigned int)(__SIZE_TYPE__)view, 0x01000101, 0x6C0A8006),
@@ -9366,12 +9366,12 @@ I3dViewState *i3dDrawBuildOrthoView(I3dDraw *theDraw, const I3dViewParams *thePa
         qw[0].m_words[1] = 2;
         qw[1].m_dwords[0] = 0x1000000000008001ULL;
         qw[1].m_dwords[1] = 0xE;
-        qw[2].m_dwords[0] = view->m_unk3F0;
+        qw[2].m_dwords[0] = view->m_scissorReg;
         qw[2].m_dwords[1] = 0x40;
         qw[3].m_words[1] = 0x3FA;
         qw[3].m_words[2] = 0x3F9;
         qw[3].m_words[0] = 0x190;
-        i3dCopyVectorQuad((float *)&qw[4], (const float *)&view->m_unk3E0);
+        i3dCopyVectorQuad((float *)&qw[4], (const float *)&view->m_viewDir);
         qw[5].m_words[0] = 0x190;
         qw[5].m_words[1] = 0x3EC;
         qw[5].m_words[2] = 0x3E2;
@@ -9441,19 +9441,19 @@ void i3dTextureCacheNodeMoveAfter(I3dTextureCacheNode *theNode, int theList, I3d
 
 void i3dTextureCacheNodeBindResource(I3dTextureCacheNode *theNode, I3dTextureResource *theResource)
 {
-    theNode->m_unk40 = theResource;
-    theNode->m_unk30 = (theNode->m_unk30 & ~1U) | 0x10;
+    theNode->m_resource = theResource;
+    theNode->m_stateBits = (theNode->m_stateBits & ~1U) | 0x10;
     i3dTextureResourceSetCacheNode(theResource, theNode);
 }
 
 void i3dTextureCacheNodeUnbindResource(I3dTextureCacheNode *theNode)
 {
-    I3dTextureResource *resource = theNode->m_unk40;
+    I3dTextureResource *resource = theNode->m_resource;
 
-    theNode->m_unk30 = (theNode->m_unk30 & ~0x10U) | 1;
+    theNode->m_stateBits = (theNode->m_stateBits & ~0x10U) | 1;
     if (resource != 0) {
         i3dTextureResourceSetCacheNode(resource, 0);
-        theNode->m_unk40 = 0;
+        theNode->m_resource = 0;
     }
 }
 
@@ -9469,11 +9469,11 @@ int i3dTextureCacheNodeInitNode(I3dTextureCacheNode *theNode)
         ++link;
     } while (index < sizeof(theNode->m_links) / sizeof(*link));
 
-    theNode->m_unk30 = 1;
-    theNode->m_unk34 = 0;
-    theNode->m_unk38 = 0;
-    theNode->m_unk3C = 0;
-    theNode->m_unk40 = 0;
+    theNode->m_stateBits = 1;
+    theNode->m_vramBlock = 0;
+    theNode->m_blockCount = 0;
+    theNode->m_prevVramBlock = 0;
+    theNode->m_resource = 0;
     return 0;
 }
 
@@ -9504,10 +9504,10 @@ int i3dTextureResourceEvictResource(I3dTextureResource *theResource)
 
 int i3dTextureResourceZeroFields(I3dTextureResource *theResource)
 {
-    theResource->m_unk00 = 0;
-    theResource->m_unk04 = 0;
+    theResource->m_owner = 0;
+    theResource->m_blockCount = 0;
     theResource->m_cacheNode = 0;
-    theResource->m_unk0C = 0;
+    theResource->m_acquireStamp = 0;
     return 0;
 }
 
@@ -9519,14 +9519,14 @@ int i3dTextureResourceEvictAndReturnZero(I3dTextureResource *theResource)
 
 I3dTextureCacheNode *i3dTextureCacheAllocCacheNode(I3dTextureCache *theCache, int theSize, I3dTextureCacheNode *theAnchor)
 {
-    unsigned int index = theCache->m_unk60 - 1;
-    I3dTextureCacheNode **entries = theCache->m_unk5C;
+    unsigned int index = theCache->m_freeNodeCount - 1;
+    I3dTextureCacheNode **entries = theCache->m_freeNodes;
     I3dTextureCacheNode *node;
 
-    theCache->m_unk60 = index;
+    theCache->m_freeNodeCount = index;
     __builtin_memcpy(&node, &entries[index], sizeof(node));
     i3dTextureCacheNodeInitNode(node);
-    node->m_unk38 = theSize;
+    node->m_blockCount = theSize;
     i3dTextureCacheNodeInsertAfterAnchor(node, 0, theAnchor);
     i3dTextureCacheNodeInsertAfterAnchor(node, 1, theCache->m_sentinel.m_links[1].m_prev);
     return node;
@@ -9539,24 +9539,24 @@ int i3dTextureCacheFreeCacheNode(I3dTextureCache *theCache, I3dTextureCacheNode 
 
     i3dTextureCacheNodeUnbindResource(theNode);
     i3dTextureCacheNodeUnlinkAllRings(theNode);
-    index = theCache->m_unk60;
-    entries = theCache->m_unk5C;
+    index = theCache->m_freeNodeCount;
+    entries = theCache->m_freeNodes;
     __builtin_memcpy(&entries[index], &theNode, sizeof(theNode));
-    ++theCache->m_unk60;
+    ++theCache->m_freeNodeCount;
     return 0;
 }
 
 void i3dTextureCacheMarkEvictCandidate(I3dTextureCache *theCache, I3dTextureCacheNode *theNode)
 {
-    theNode->m_unk30 |= 0x1000U;
+    theNode->m_stateBits |= 0x1000U;
     i3dTextureCacheNodeInsertAfterAnchor(theNode, 3, &theCache->m_sentinel);
 }
 
 void i3dTextureCacheLockNode(I3dTextureCache *theCache, I3dTextureCacheNode *theNode)
 {
-    theNode->m_unk30 |= 0x100U;
+    theNode->m_stateBits |= 0x100U;
     i3dTextureCacheNodeInsertAfterAnchor(theNode, 2, &theCache->m_sentinel);
-    theCache->m_unk08 += theNode->m_unk38;
+    theCache->m_lockedBlocks += theNode->m_blockCount;
 }
 
 int i3dTextureCacheClearEvictList(I3dTextureCache *theCache)
@@ -9568,7 +9568,7 @@ int i3dTextureCacheClearEvictList(I3dTextureCache *theCache)
         do {
             I3dTextureCacheNode *next = node->m_links[3].m_next;
 
-            node->m_unk30 &= ~0x1000u;
+            node->m_stateBits &= ~0x1000u;
             i3dTextureCacheNodeUnlinkRing(node, 3);
             node = next;
         } while (node != sentinel);
@@ -9585,9 +9585,9 @@ int i3dTextureCacheUnlockAllNodes(I3dTextureCache *theCache)
         do {
             I3dTextureCacheNode *next = node->m_links[2].m_next;
 
-            node->m_unk30 &= ~0x100u;
+            node->m_stateBits &= ~0x100u;
             i3dTextureCacheNodeUnlinkRing(node, 2);
-            theCache->m_unk08 -= node->m_unk38;
+            theCache->m_lockedBlocks -= node->m_blockCount;
             node = next;
         } while (node != sentinel);
     }
@@ -9603,7 +9603,7 @@ int i3dTextureCacheClearUploadList(I3dTextureCache *theCache)
         do {
             I3dTextureCacheNode *next = node->m_links[4].m_next;
 
-            node->m_unk30 &= ~0x10000u;
+            node->m_stateBits &= ~0x10000u;
             i3dTextureCacheNodeUnlinkRing(node, 4);
             node = next;
         } while (node != sentinel);
@@ -9620,7 +9620,7 @@ int i3dTextureCacheClearMoveList(I3dTextureCache *theCache)
         do {
             I3dTextureCacheNode *next = node->m_links[5].m_next;
 
-            node->m_unk30 &= ~0x100000u;
+            node->m_stateBits &= ~0x100000u;
             i3dTextureCacheNodeUnlinkRing(node, 5);
             node = next;
         } while (node != sentinel);
@@ -9632,8 +9632,8 @@ int i3dTextureCachePlaceResourceInNode(I3dTextureCache *theCache, I3dTextureCach
                   I3dTextureResource *theResource)
 {
     register int result PS2_REG("$13") = 0xF;
-    unsigned int resourceSize = theResource->m_unk04;
-    unsigned int nodeSize = theNode->m_unk38;
+    unsigned int resourceSize = theResource->m_blockCount;
+    unsigned int nodeSize = theNode->m_blockCount;
 
     if (nodeSize < resourceSize) {
         goto done;
@@ -9645,10 +9645,10 @@ int i3dTextureCachePlaceResourceInNode(I3dTextureCache *theCache, I3dTextureCach
         if (remainder == 0) {
             goto done;
         }
-        theNode->m_unk38 = resourceSize;
+        theNode->m_blockCount = resourceSize;
     }
     i3dTextureCacheNodeBindResource(theNode, theResource);
-    theNode->m_unk30 |= 0x10000;
+    theNode->m_stateBits |= 0x10000;
     i3dTextureCacheNodeInsertAfterAnchor(theNode, 4, &theCache->m_sentinel);
     result = 0;
 done:
@@ -9662,10 +9662,10 @@ I3dTextureCacheNode *i3dTextureCacheCoalesceRange(I3dTextureCache *theCache, I3d
 
     if (node != theEnd) {
         do {
-            unsigned int size = node->m_unk38;
+            unsigned int size = node->m_blockCount;
             I3dTextureCacheNode *next = node->m_links[0].m_next;
 
-            theAnchor->m_unk38 += size;
+            theAnchor->m_blockCount += size;
             i3dTextureCacheFreeCacheNode(theCache, node);
             node = next;
         } while (node != theEnd);
@@ -9683,7 +9683,7 @@ I3dTextureCacheNode *i3dTextureCacheCoalesceEvictList(I3dTextureCache *theCache,
 
     if (node != sentinel) {
         do {
-            unsigned int nodeSize = node->m_unk38;
+            unsigned int nodeSize = node->m_blockCount;
             I3dTextureCacheNode *next = node->m_links[3].m_next;
 
             size += nodeSize;
@@ -9706,13 +9706,13 @@ I3dTextureCacheNode *i3dTextureCacheEvictByLru(I3dTextureCache *theCache, unsign
     node = sentinel->m_links[1].m_prev;
     if (sentinel != node) {
         do {
-            int flags = node->m_unk30;
+            int flags = node->m_stateBits;
             I3dTextureCacheNode *previous = node->m_links[1].m_prev;
             unsigned char locked = (flags >> 8) & 1;
 
             if (!locked && (flags & 1)) {
                 i3dTextureCacheMarkEvictCandidate(theCache, node);
-                size += node->m_unk38;
+                size += node->m_blockCount;
                 if (size >= theSize) {
                     enough = 1;
                     break;
@@ -9725,13 +9725,13 @@ I3dTextureCacheNode *i3dTextureCacheEvictByLru(I3dTextureCache *theCache, unsign
         node = sentinel->m_links[1].m_prev;
         if (sentinel != node) {
             do {
-                int flags = node->m_unk30;
+                int flags = node->m_stateBits;
                 I3dTextureCacheNode *previous = node->m_links[1].m_prev;
                 unsigned char locked = (flags >> 8) & 1;
 
                 if (!locked && !(flags & 1)) {
                     i3dTextureCacheMarkEvictCandidate(theCache, node);
-                    size += node->m_unk38;
+                    size += node->m_blockCount;
                     if (size >= theSize) {
                         enough = 1;
                         break;
@@ -9755,10 +9755,10 @@ int i3dTextureCacheCanMergeEvictSpan(I3dTextureCache *theCache, I3dTextureCacheN
     register unsigned char available PS2_REG("$15");
 
     if (theNode != sentinel) {
-        available = ((int)theNode->m_unk30 >> 12) & 1;
+        available = ((int)theNode->m_stateBits >> 12) & 1;
         if (available) {
             do {
-                size += node->m_unk38;
+                size += node->m_blockCount;
                 if (size >= theSize) {
                     return 1;
                 }
@@ -9766,16 +9766,16 @@ int i3dTextureCacheCanMergeEvictSpan(I3dTextureCache *theCache, I3dTextureCacheN
                 if (node == sentinel) {
                     break;
                 }
-                available = ((int)node->m_unk30 >> 12) & 1;
+                available = ((int)node->m_stateBits >> 12) & 1;
             } while (available);
         }
     }
     theNode = theNode->m_links[0].m_prev;
     if (theNode != sentinel) {
-        available = ((int)theNode->m_unk30 >> 12) & 1;
+        available = ((int)theNode->m_stateBits >> 12) & 1;
         if (available) {
             do {
-                size += theNode->m_unk38;
+                size += theNode->m_blockCount;
                 if (size >= theSize) {
                     return 1;
                 }
@@ -9783,7 +9783,7 @@ int i3dTextureCacheCanMergeEvictSpan(I3dTextureCache *theCache, I3dTextureCacheN
                 if (theNode == sentinel) {
                     break;
                 }
-                available = ((int)theNode->m_unk30 >> 12) & 1;
+                available = ((int)theNode->m_stateBits >> 12) & 1;
             } while (available);
         }
     }
@@ -9792,7 +9792,7 @@ int i3dTextureCacheCanMergeEvictSpan(I3dTextureCache *theCache, I3dTextureCacheN
 
 static __inline__ int i3dTextureCacheNodeIsFree(const I3dTextureCacheNode *theNode)
 {
-    unsigned char isFree = ((int)theNode->m_unk30 >> 12) & 1;
+    unsigned char isFree = ((int)theNode->m_stateBits >> 12) & 1;
 
     return isFree;
 }
@@ -9823,8 +9823,8 @@ void i3dTextureCacheFindLowestCostSpan(I3dTextureCache *theCache, I3dTextureCach
         unsigned int size;
 
         while (i3dTextureCacheNodeIsFree(end) && total < theSize) {
-            size = end->m_unk38;
-            if (!(end->m_unk30 & 1)) {
+            size = end->m_blockCount;
+            if (!(end->m_stateBits & 1)) {
                 cost += size;
             }
             total += size;
@@ -9838,8 +9838,8 @@ void i3dTextureCacheFindLowestCostSpan(I3dTextureCache *theCache, I3dTextureCach
             *theEnd = end;
             best = cost;
         }
-        size = theNode->m_unk38;
-        if (!(theNode->m_unk30 & 1)) {
+        size = theNode->m_blockCount;
+        if (!(theNode->m_stateBits & 1)) {
             cost -= size;
         }
         total -= size;
@@ -9851,7 +9851,7 @@ I3dTextureCacheNode *i3dTextureCacheAllocResourceBlock(I3dTextureCache *theCache
 {
     unsigned int size = 0;
     register I3dTextureCacheNode *node PS2_REG("$13") = theCache->m_sentinel.m_links[1].m_prev;
-    register unsigned int required PS2_REG("$10") = theResource->m_unk04;
+    register unsigned int required PS2_REG("$10") = theResource->m_blockCount;
     register I3dTextureCacheNode *first PS2_REG("$11") = node;
     I3dTextureCacheNode *anchor = 0;
     I3dTextureCacheNode *sentinel;
@@ -9861,13 +9861,13 @@ I3dTextureCacheNode *i3dTextureCacheAllocResourceBlock(I3dTextureCache *theCache
 
 search:
     {
-        register unsigned char occupied PS2_REG("$15") = ((int)node->m_unk30 >> 8) & 1;
+        register unsigned char occupied PS2_REG("$15") = ((int)node->m_stateBits >> 8) & 1;
 
         if (occupied) {
             goto reset;
         }
     }
-    nodeSize = node->m_unk38;
+    nodeSize = node->m_blockCount;
     size += nodeSize;
     anchor = anchor ? anchor : node;
     if (size < required) {
@@ -9922,14 +9922,14 @@ extern I3dTextureCacheNode *i3dTextureCacheAllocResourceBlock(I3dTextureCache *,
 // do not fit in the cache.
 int i3dTextureCacheAcquireResources(I3dTextureCache *theCache, I3dTextureResource **theResources, unsigned int theCount)
 {
-    unsigned int size = theCache->m_unk08;
-    unsigned int stamp = theCache->m_unk0C;
+    unsigned int size = theCache->m_lockedBlocks;
+    unsigned int stamp = theCache->m_acquireStamp;
     unsigned int i = 0;
     unsigned int j;
     unsigned int k;
 
     ++stamp;
-    theCache->m_unk0C = stamp;
+    theCache->m_acquireStamp = stamp;
 
     for (; i < theCount; ++i) {
         I3dTextureResource *res = theResources[i];
@@ -9937,15 +9937,15 @@ int i3dTextureCacheAcquireResources(I3dTextureCache *theCache, I3dTextureResourc
         unsigned char occupied = 0;
 
         if (node != 0) {
-            occupied = ((int)node->m_unk30 >> 8) & 1;
+            occupied = ((int)node->m_stateBits >> 8) & 1;
         }
-        if (!occupied && res->m_unk0C != stamp) {
-            res->m_unk0C = stamp;
-            size += res->m_unk04;
+        if (!occupied && res->m_acquireStamp != stamp) {
+            res->m_acquireStamp = stamp;
+            size += res->m_blockCount;
         }
     }
 
-    if ((unsigned int)theCache->m_unk04 < size) {
+    if ((unsigned int)theCache->m_capacityBlocks < size) {
         return 0xF;
     }
 
@@ -9955,9 +9955,9 @@ int i3dTextureCacheAcquireResources(I3dTextureCache *theCache, I3dTextureResourc
         I3dTextureResource *res = theResources[j];
         I3dTextureCacheNode *node = res->m_cacheNode;
 
-        theCache->m_unk64 += res->m_unk04;
+        theCache->m_requestedBlocks += res->m_blockCount;
         if (node != 0) {
-            unsigned char occupied = ((int)node->m_unk30 >> 8) & 1;
+            unsigned char occupied = ((int)node->m_stateBits >> 8) & 1;
 
             if (!occupied) {
                 i3dTextureCacheLockNode(theCache, node);
@@ -9987,24 +9987,24 @@ int i3dTextureCacheCompactVram(I3dTextureCache *theCache)
 {
     I3dTextureCacheNode *sentinel = &theCache->m_sentinel;
     I3dTextureCacheNode *node = sentinel->m_links[0].m_next;
-    unsigned int address = theCache->m_unk00;
+    unsigned int address = theCache->m_baseBlock;
 
     if (sentinel != node) {
         do {
-            int flags = node->m_unk30;
+            int flags = node->m_stateBits;
             unsigned int newAddress = address;
-            unsigned int oldAddress = node->m_unk34;
-            unsigned int size = node->m_unk38;
+            unsigned int oldAddress = node->m_vramBlock;
+            unsigned int size = node->m_blockCount;
             unsigned char used = (flags >> 16) & 1;
 
-            node->m_unk34 = address;
-            node->m_unk3C = oldAddress;
+            node->m_vramBlock = address;
+            node->m_prevVramBlock = oldAddress;
             address += size;
             if (used) {
-                theCache->m_unk68 += size;
+                theCache->m_uploadedBlocks += size;
             } else if (!(flags & 1) && newAddress != oldAddress) {
-                theCache->m_unk6C += size;
-                node->m_unk30 |= 0x100000;
+                theCache->m_movedBlocks += size;
+                node->m_stateBits |= 0x100000;
                 if (newAddress < oldAddress) {
                     i3dTextureCacheNodeInsertAfterAnchor(node, 5, theCache->m_sentinel.m_links[5].m_prev);
                 } else {
@@ -10019,18 +10019,18 @@ int i3dTextureCacheCompactVram(I3dTextureCache *theCache)
 
 I3dTextureCacheNode *i3dTextureCacheAllocFullCapacityNode(I3dTextureCache *theCache)
 {
-    return i3dTextureCacheAllocCacheNode(theCache, theCache->m_unk04, &theCache->m_sentinel);
+    return i3dTextureCacheAllocCacheNode(theCache, theCache->m_capacityBlocks, &theCache->m_sentinel);
 }
 
 int i3dTextureCacheSetBaseBlock(I3dTextureCache *theCache, int value)
 {
-    theCache->m_unk00 = value;
+    theCache->m_baseBlock = value;
     return i3dTextureCacheResetCache(theCache);
 }
 
 int i3dTextureCacheSetCapacityBlocks(I3dTextureCache *theCache, int value)
 {
-    theCache->m_unk04 = value;
+    theCache->m_capacityBlocks = value;
     return i3dTextureCacheResetCache(theCache);
 }
 
@@ -10056,9 +10056,9 @@ int i3dTextureCacheResetCache(I3dTextureCache *theCache)
 
 int i3dTextureCacheClearTransferStats(I3dTextureCache *theCache)
 {
-    theCache->m_unk64 = 0;
-    theCache->m_unk68 = 0;
-    theCache->m_unk6C = 0;
+    theCache->m_requestedBlocks = 0;
+    theCache->m_uploadedBlocks = 0;
+    theCache->m_movedBlocks = 0;
     return 0;
 }
 
@@ -10069,19 +10069,19 @@ int i3dTextureCacheInitCache(I3dTextureCache *theCache, I3dTextureCacheNode *the
     I3dTextureCacheNode *sentinel = &theCache->m_sentinel;
     unsigned int index;
 
-    theCache->m_unk00 = 0;
-    theCache->m_unk04 = 0;
-    theCache->m_unk08 = 0;
-    theCache->m_unk0C = 0;
-    theCache->m_unk10 = theNodes;
-    theCache->m_unk14 = theCount;
+    theCache->m_baseBlock = 0;
+    theCache->m_capacityBlocks = 0;
+    theCache->m_lockedBlocks = 0;
+    theCache->m_acquireStamp = 0;
+    theCache->m_nodes = theNodes;
+    theCache->m_nodeCount = theCount;
     i3dTextureCacheNodeInitNode(sentinel);
-    sentinel->m_unk30 |= 0x01000000;
-    theCache->m_unk5C = theEntries;
-    theCache->m_unk60 = theCount;
-    theCache->m_unk64 = 0;
-    theCache->m_unk68 = 0;
-    theCache->m_unk6C = 0;
+    sentinel->m_stateBits |= 0x01000000;
+    theCache->m_freeNodes = theEntries;
+    theCache->m_freeNodeCount = theCount;
+    theCache->m_requestedBlocks = 0;
+    theCache->m_uploadedBlocks = 0;
+    theCache->m_movedBlocks = 0;
     for (index = 0; index < theCount; ++index) {
         i3dTextureCacheNodeInitNode(&theNodes[index]);
         theEntries[index] = &theNodes[index];
@@ -10094,8 +10094,8 @@ int i3dTextureCacheUnlinkAllCacheNodes(I3dTextureCache *theCache)
 {
     unsigned int index;
 
-    for (index = 0; index < theCache->m_unk14; ++index) {
-        i3dTextureCacheNodeUnlinkAllRings(&theCache->m_unk10[index]);
+    for (index = 0; index < theCache->m_nodeCount; ++index) {
+        i3dTextureCacheNodeUnlinkAllRings(&theCache->m_nodes[index]);
     }
     i3dTextureCacheNodeUnlinkAllRings(&theCache->m_sentinel);
     return 0;
@@ -10104,16 +10104,16 @@ int i3dTextureCacheUnlinkAllCacheNodes(I3dTextureCache *theCache)
 int i3dTextureCacheMergeFreeNeighbors(I3dTextureCache *theCache, I3dTextureCacheNode *theNode)
 {
     I3dTextureCacheNode *sentinel = &theCache->m_sentinel;
-    unsigned int size = theNode->m_unk38;
+    unsigned int size = theNode->m_blockCount;
     I3dTextureCacheNode *node = theNode->m_links[0].m_next;
 
     if (node != sentinel) {
         do {
             I3dTextureCacheNode *next = node->m_links[0].m_next;
-            if (!(node->m_unk30 & 1)) {
+            if (!(node->m_stateBits & 1)) {
                 break;
             }
-            size += node->m_unk38;
+            size += node->m_blockCount;
             i3dTextureCacheFreeCacheNode(theCache, node);
             node = next;
         } while (node != sentinel);
@@ -10123,16 +10123,16 @@ int i3dTextureCacheMergeFreeNeighbors(I3dTextureCache *theCache, I3dTextureCache
     if (node != sentinel) {
         do {
             I3dTextureCacheNode *prev = node->m_links[0].m_prev;
-            if (!(node->m_unk30 & 1)) {
+            if (!(node->m_stateBits & 1)) {
                 break;
             }
-            size += node->m_unk38;
+            size += node->m_blockCount;
             i3dTextureCacheFreeCacheNode(theCache, node);
             node = prev;
         } while (node != sentinel);
     }
 
-    theNode->m_unk38 = size;
+    theNode->m_blockCount = size;
     return 0;
 }
 
@@ -10225,7 +10225,7 @@ void i3dRenderBatchBuildBatchPackets(I3dRenderBatch *theBatch, I3dRenderStage *t
 
     theBatch->m_startOffset = ((unsigned int)(__SIZE_TYPE__)packet << 4) >> 4;
     packet = i3dWriteViewFogVuPacket(packet, view, fog);
-    count = I3D_U24(item->m_data->m_unk4);
+    count = I3D_U24(item->m_data->m_typeAndCount);
     for (i = 0; i < count; ++i) {
         const I3rItemEntry *entry = &item->m_data->m_entries[i];
         const I3rRenderItemEntryData *renderData = entry->m_renderData;
@@ -10233,7 +10233,7 @@ void i3dRenderBatchBuildBatchPackets(I3dRenderBatch *theBatch, I3dRenderStage *t
         int hasTexture = 0;
 
         theBatch->m_packetOffsets[i].m_word = ((unsigned int)(__SIZE_TYPE__)packet << 4) >> 4;
-        if (renderData->m_unk1C >= 0) {
+        if (renderData->m_texIndex >= 0) {
             packet = i3dPackDmaVifTag(packet, 6, 0x30,
                                    (unsigned int)(__SIZE_TYPE__)i3dRenderNodeGetPacketSlot(theBatch->m_node, texIndex),
                                    0x01000101, 0x6C068001);
@@ -10321,13 +10321,13 @@ I3dRenderCacheEntry *i3dRenderStageAcquireBatch(I3dRenderStage *theStage, const 
     I3dDraw *draw;
     I3dRenderBatch *batch;
 
-    if (theAdjustment != 0 && (theAdjustment->m_unk24 != 0 || theAdjustment->m_unk20 != 0.0f)) {
+    if (theAdjustment != 0 && (theAdjustment->m_hasColorAdjust != 0 || theAdjustment->m_depthBias != 0.0f)) {
         useCache = 0;
     }
     if (useCache) {
         I3dRenderBatchKey key;
 
-        hash = makeBatchKey(&key, theStage->m_unk82C, theStage->m_unk834, theStage->m_unk830, theItem, info);
+        hash = makeBatchKey(&key, theStage->m_lightState, theStage->m_viewState, theStage->m_fogState, theItem, info);
         index = hash & 0xFF;
         first = theStage->m_batches[index].m_first;
         if (first != 0) {
@@ -10353,14 +10353,14 @@ I3dRenderCacheEntry *i3dRenderStageAcquireBatch(I3dRenderStage *theStage, const 
     batch->m_next = batch;
     batch->m_prev = batch;
     batch->m_node = i3dRenderStageAcquireItemNode(theStage, (const I3rItem *)theItem, theAdjustment);
-    batch->m_packetState = batch->m_node->m_unk0C;
-    batch->m_unk14 = info->m_unk0A != 0;
-    batch->m_count = I3D_U24(theItem->m_itemData->m_unk4);
+    batch->m_packetState = batch->m_node->m_packetState;
+    batch->m_isSorted = info->m_sortMode != 0;
+    batch->m_count = I3D_U24(theItem->m_itemData->m_typeAndCount);
     batch->m_packetOffsets = (I3dPacketOffset *)i3dDrawAllocTailQuadwords(draw, (batch->m_count * 4 + 0xF) >> 4);
     {
-        I3dViewState *view = theStage->m_unk834;
-        I3dFogState *fog = theStage->m_unk830;
-        I3dLightState *light = theStage->m_unk82C;
+        I3dViewState *view = theStage->m_viewState;
+        I3dFogState *fog = theStage->m_fogState;
+        I3dLightState *light = theStage->m_lightState;
 
         batch->m_view = view;
         batch->m_fog = fog;
@@ -10389,10 +10389,10 @@ unsigned long long *i3dWriteViewFogVuPacket(unsigned long long *thePacket, const
     thePacket[2] = 0x0000000200000011ULL;
     thePacket[4] = 0x1000000000008001ULL;
     thePacket[5] = 0xE;
-    thePacket[6] = theView->m_unk3F0;
+    thePacket[6] = theView->m_scissorReg;
     thePacket[7] = 0x40;
     if (theFog != 0) {
-        thePacket[8] = *(const unsigned long long *)&theFog->m_unk10;
+        thePacket[8] = *(const unsigned long long *)&theFog->m_fogColor;
         thePacket[9] = 0x3D;
         *(unsigned short *)(thePacket + 4) = 0x8002;
         cursor = thePacket + 2;
@@ -10403,7 +10403,7 @@ unsigned long long *i3dWriteViewFogVuPacket(unsigned long long *thePacket, const
         ((unsigned int *)cursor)[0] = 0x190;
         ((unsigned int *)cursor)[1] = 0x3FA;
         ((unsigned int *)cursor)[2] = 0x3F8;
-        *(u_long128 *)(cursor + 2) = *(const u_long128 *)theFog->m_unk00;
+        *(u_long128 *)(cursor + 2) = *(const u_long128 *)theFog->m_fogParams;
         cursor += 4;
     } else {
         ((unsigned int *)cursor)[0] = 0x190;
@@ -10411,17 +10411,17 @@ unsigned long long *i3dWriteViewFogVuPacket(unsigned long long *thePacket, const
         ((unsigned int *)cursor)[2] = 0x3F9;
         cursor += 2;
     }
-    *(u_long128 *)cursor = theView->m_unk3E0;
+    *(u_long128 *)cursor = theView->m_viewDir;
     {
         unsigned int *words = (unsigned int *)(cursor + 2);
         ((unsigned int *)cursor)[4] = 0x190;
         words[1] = 0x3EC;
         words[2] = 0x3E2;
     }
-    i3dCopyMatrixQuads((I3dVector *)(cursor + 4), theView->m_unk00);
-    i3dCopyMatrixQuads((I3dVector *)(cursor + 12), theView->m_unk40);
-    i3dCopyPointQuad((float *)(cursor + 20), theView->m_unk80);
-    i3dCopyPointQuad((float *)(cursor + 22), theView->m_unk90);
+    i3dCopyMatrixQuads((I3dVector *)(cursor + 4), theView->m_worldToScreenMatrix);
+    i3dCopyMatrixQuads((I3dVector *)(cursor + 12), theView->m_worldToGuardClipMatrix);
+    i3dCopyPointQuad((float *)(cursor + 20), theView->m_screenScale);
+    i3dCopyPointQuad((float *)(cursor + 22), theView->m_screenOffset);
     cursor += 24;
     qwc = (int)(cursor - thePacket) >> 1;
     ((unsigned int *)cursor)[2] = 0;
@@ -10453,11 +10453,11 @@ unsigned long long *i3dWriteLightingPacket(unsigned long long *thePacket,
                                   const I3dViewState *theView,
                                   const I3dLightState *theLight)
 {
-    unsigned int mode = theRenderData->m_unk32;
+    unsigned int mode = theRenderData->m_lightingMode;
 
     if (mode != 0) {
         unsigned long long *start = thePacket;
-        unsigned int count = theLight->m_unk10;
+        unsigned int count = theLight->m_directLightCount;
         if (count != 0) {
             unsigned int i = 0;
 
@@ -10493,7 +10493,7 @@ unsigned long long *i3dWriteLightingPacket(unsigned long long *thePacket,
 
                     ((I3dVifQuadword *)thePacket)[1].m_words[0] = 0x39;
                     do {
-                        const I3rClipSphere *src = theLight->m_unk14[i];
+                        const I3rClipSphere *src = theLight->m_directLights[i];
                         ++j;
                         ++i;
                         dirDst[0] = src[0].m_vector[0];
@@ -10508,12 +10508,12 @@ unsigned long long *i3dWriteLightingPacket(unsigned long long *thePacket,
                     u_long128 *colDst = cols;
                     float *dirDst = &dirs[0][0];
                     unsigned int j = 0;
-                    const float *viewVec = (const float *)&theView->m_unk3E0;
+                    const float *viewVec = (const float *)&theView->m_viewDir;
 
                     ((I3dVifQuadword *)thePacket)[1].m_words[0] = 0x66;
                     do {
                         I3dVector tmp;
-                        const I3rClipSphere *src = theLight->m_unk14[i];
+                        const I3rClipSphere *src = theLight->m_directLights[i];
 
                         ++j;
                         i3dAddVector(tmp, src[0].m_vector, viewVec);
@@ -10540,7 +10540,7 @@ unsigned long long *i3dWriteLightingPacket(unsigned long long *thePacket,
             } while (i < count);
         }
 
-        count = theLight->m_unk18;
+        count = theLight->m_pointLightCount;
         if (count != 0) {
             unsigned int i = 0;
 
@@ -10555,7 +10555,7 @@ unsigned long long *i3dWriteLightingPacket(unsigned long long *thePacket,
                 ((I3dVifQuadword *)thePacket)->m_words[3] = (qwc << 16) | 0x6C008000;
                 thePacket += 2;
                 do {
-                    const u_long128 *src = theLight->m_unk1C[i];
+                    const u_long128 *src = theLight->m_pointLights[i];
                     switch (mode) {
                     case 1:
                         ((I3dVifQuadword *)thePacket)->m_words[0] = 0xC8;
@@ -10577,7 +10577,7 @@ unsigned long long *i3dWriteLightingPacket(unsigned long long *thePacket,
             } while (i < count);
         }
 
-        count = theLight->m_unk20;
+        count = theLight->m_spotLightCount;
         if (count != 0) {
             unsigned int i = 0;
 
@@ -10592,21 +10592,21 @@ unsigned long long *i3dWriteLightingPacket(unsigned long long *thePacket,
                 ((I3dVifQuadword *)thePacket)->m_words[3] = (qwc << 16) | 0x6C008000;
                 thePacket += 2;
                 do {
-                    const I3dSpotLight *src = &theLight->m_unk24[i];
+                    const I3dSpotLight *src = &theLight->m_spotLights[i];
                     switch (mode) {
                     case 1:
                         ((I3dVifQuadword *)thePacket)->m_words[0] = 0x19A;
-                        ((I3dVifQuadword *)thePacket)[1] = *(const I3dVifQuadword *)&src->m_unk00;
-                        ((I3dVifQuadword *)thePacket)[2] = *(const I3dVifQuadword *)&src->m_unk20;
+                        ((I3dVifQuadword *)thePacket)[1] = *(const I3dVifQuadword *)&src->m_position;
+                        ((I3dVifQuadword *)thePacket)[2] = *(const I3dVifQuadword *)&src->m_color;
                         ((I3dVifQuadword *)thePacket)[3] = *(const I3dVifQuadword *)src->m_direction;
-                        ((I3dVifQuadword *)thePacket)[4] = *(const I3dVifQuadword *)&src->m_unk30;
+                        ((I3dVifQuadword *)thePacket)[4] = *(const I3dVifQuadword *)&src->m_outerCos;
                         break;
                     case 2:
                         ((I3dVifQuadword *)thePacket)->m_words[0] = 0x212;
-                        ((I3dVifQuadword *)thePacket)[1] = *(const I3dVifQuadword *)&src->m_unk00;
-                        ((I3dVifQuadword *)thePacket)[2] = *(const I3dVifQuadword *)&src->m_unk20;
+                        ((I3dVifQuadword *)thePacket)[1] = *(const I3dVifQuadword *)&src->m_position;
+                        ((I3dVifQuadword *)thePacket)[2] = *(const I3dVifQuadword *)&src->m_color;
                         ((I3dVifQuadword *)thePacket)[3] = *(const I3dVifQuadword *)src->m_direction;
-                        ((I3dVifQuadword *)thePacket)[4] = *(const I3dVifQuadword *)&src->m_unk30;
+                        ((I3dVifQuadword *)thePacket)[4] = *(const I3dVifQuadword *)&src->m_outerCos;
                         break;
                     }
                     ++i;
@@ -10618,7 +10618,7 @@ unsigned long long *i3dWriteLightingPacket(unsigned long long *thePacket,
             } while (i < count);
         }
 
-        count = theLight->m_unk28;
+        count = theLight->m_hemiLightCount;
         if (count != 0) {
             unsigned int i = 0;
 
@@ -10633,7 +10633,7 @@ unsigned long long *i3dWriteLightingPacket(unsigned long long *thePacket,
                 ((I3dVifQuadword *)thePacket)->m_words[3] = (qwc << 16) | 0x6C008000;
                 thePacket += 2;
                 do {
-                    const u_long128 *src = theLight->m_unk2C[i];
+                    const u_long128 *src = theLight->m_hemiLights[i];
                     ++i;
                     ((I3dVifQuadword *)thePacket)->m_words[0] = 0x2BC;
                     ((I3dVifQuadword *)thePacket)[1] = *(const I3dVifQuadword *)&src[0];
@@ -10647,7 +10647,7 @@ unsigned long long *i3dWriteLightingPacket(unsigned long long *thePacket,
             } while (i < count);
         }
 
-        count = theLight->m_unk30;
+        count = theLight->m_distLightCount;
         if (count != 0) {
             unsigned int i = 0;
 
@@ -10662,7 +10662,7 @@ unsigned long long *i3dWriteLightingPacket(unsigned long long *thePacket,
                 ((I3dVifQuadword *)thePacket)->m_words[3] = (qwc << 16) | 0x6C008000;
                 thePacket += 2;
                 do {
-                    const u_long128 *src = theLight->m_unk34[i];
+                    const u_long128 *src = theLight->m_distLights[i];
                     ++i;
                     ((I3dVifQuadword *)thePacket)->m_words[0] = 0x2E4;
                     ((I3dVifQuadword *)thePacket)[1] = *(const I3dVifQuadword *)&src[0];
@@ -10710,7 +10710,7 @@ unsigned long long *i3dWriteEntryAdjustPacket(unsigned long long *thePacket, con
                                   int theHasTexture, unsigned char theFlag, float theTime)
 {
     const I3rRenderItemInfo *info = (const I3rRenderItemInfo *)theEntry->m_renderData;
-    unsigned int mode = info->m_unk30;
+    unsigned int mode = info->m_vuDrawMode;
     unsigned long long *start = thePacket;
     I3rItemData *itemData;
     I3rItemData *secondData;
@@ -10744,19 +10744,19 @@ unsigned long long *i3dWriteEntryAdjustPacket(unsigned long long *thePacket, con
     if (itemData[0].m_unk0 != 0) {
         i3dAnimatedValueEvalVector((const I3dAnimatedValue *)itemData[0].m_entries + 1, vec0, theTime);
         i3dAnimatedValueEvalVector((const I3dAnimatedValue *)itemData[0].m_entries, vec1, theTime);
-        if (theAdjustment != 0 && theAdjustment->m_unk24 != 0) {
-            i3dMultiplyVectorLanes(vec0, vec0, theAdjustment->m_unk10);
-            i3dMultiplyVectorLanes(vec1, vec1, theAdjustment->m_unk10);
-            i3dAddVector(vec1, vec1, theAdjustment->m_unk00);
+        if (theAdjustment != 0 && theAdjustment->m_hasColorAdjust != 0) {
+            i3dMultiplyVectorLanes(vec0, vec0, theAdjustment->m_colorScale);
+            i3dMultiplyVectorLanes(vec1, vec1, theAdjustment->m_colorScale);
+            i3dAddVector(vec1, vec1, theAdjustment->m_colorAdd);
         }
         ((I3dVifQuadword *)thePacket)->m_words[0] = 0xB6;
         *(u_long128 *)(thePacket + 2) = *(const u_long128 *)vec0;
         *(u_long128 *)(thePacket + 4) = *(const u_long128 *)vec1;
         thePacket += 6;
-    } else if (theAdjustment != 0 && theAdjustment->m_unk24 != 0) {
+    } else if (theAdjustment != 0 && theAdjustment->m_hasColorAdjust != 0) {
         ((I3dVifQuadword *)thePacket)->m_words[0] = 0xB6;
-        *(u_long128 *)(thePacket + 2) = *(const u_long128 *)theAdjustment->m_unk10;
-        *(u_long128 *)(thePacket + 4) = *(const u_long128 *)theAdjustment->m_unk00;
+        *(u_long128 *)(thePacket + 2) = *(const u_long128 *)theAdjustment->m_colorScale;
+        *(u_long128 *)(thePacket + 4) = *(const u_long128 *)theAdjustment->m_colorAdd;
         thePacket += 6;
     }
 
@@ -10877,26 +10877,26 @@ unsigned long long *i3dWriteGsTestRegister(unsigned long long *thePacket, const 
     int datm = 0;
     int date = 0;
 
-    if (theInfo->m_unk33 != 0) {
+    if (theInfo->m_gsNeverAfail != 0) {
         ate = 1;
-        afail = i3dConvertAlphaFailMode(theInfo->m_unk33);
+        afail = i3dConvertAlphaFailMode(theInfo->m_gsNeverAfail);
         atst = 0;
         dirty = 1;
-    } else if (theInfo->m_unk2D != 0) {
+    } else if (theInfo->m_gsAtst != 0) {
         ate = 1;
-        atst = D_002DB350[theInfo->m_unk2D];
-        aref = (int)(theInfo->m_unk10 * 128.0f);
+        atst = D_002DB350[theInfo->m_gsAtst];
+        aref = (int)(theInfo->m_gsAref * 128.0f);
         if (aref < 0) {
             aref = 0;
         }
         if (aref >= 0x100) {
             aref = 0xFF;
         }
-        afail = i3dConvertAlphaFailMode(theInfo->m_unk2C);
+        afail = i3dConvertAlphaFailMode(theInfo->m_gsAfail);
         dirty = 1;
     }
 
-    switch (theInfo->m_unk35) {
+    switch (theInfo->m_gsDateMode) {
     case 0:
         break;
     case 2:
@@ -10915,7 +10915,7 @@ unsigned long long *i3dWriteGsTestRegister(unsigned long long *thePacket, const 
         break;
     }
 
-    switch (theInfo->m_unk2F) {
+    switch (theInfo->m_gsZtst) {
     case 0:
     case 3:
     case 4:
@@ -10967,7 +10967,7 @@ unsigned long long *i3dWriteGsTestRegister(unsigned long long *thePacket, const 
 
 unsigned long long *i3dWriteGsAlphaRegister(unsigned long long *thePacket, const I3rRenderItemInfo *theInfo)
 {
-    unsigned int mode = theInfo->m_unk24;
+    unsigned int mode = theInfo->m_blendMode;
     register unsigned long long alpha PS2_REG("$12") = 0;
     unsigned long long *end = thePacket;
 
@@ -11063,7 +11063,7 @@ void i3rItemPointerListUnpackPointers(I3rItemPointerList *theList)
     }
 }
 
-unsigned int i3rItemGetPartCount(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_unk4); }
+unsigned int i3rItemGetPartCount(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_typeAndCount); }
 
 I3rItemEntry *i3rItemGetPartEntryAt(I3rItem *theItem, int theN) { return &theItem->m_data->m_entries[theN]; }
 
@@ -11072,10 +11072,10 @@ I3rItemEntry *i3rItemGetPartsBegin(I3rItem *theItem) { return theItem->m_data[0]
 I3rItemEntry *i3rItemGetPartsEnd(I3rItem *theItem)
 {
     I3rItemData *data = theItem->m_data;
-    return &data->m_entries[I3D_U24(data->m_unk4)];
+    return &data->m_entries[I3D_U24(data->m_typeAndCount)];
 }
 
-unsigned int func_0022A800(I3rItem *theItem) { return I3D_U24(theItem->m_data[1].m_unk4); }
+unsigned int func_0022A800(I3rItem *theItem) { return I3D_U24(theItem->m_data[1].m_typeAndCount); }
 
 I3rItemEntry *func_0022A818(I3rItem *theItem, int theN) { return &theItem->m_data[1].m_entries[theN]; }
 
@@ -11084,7 +11084,7 @@ I3rItemEntry *func_0022A830(I3rItem *theItem) { return theItem->m_data[1].m_entr
 I3rItemEntry *func_0022A840(I3rItem *theItem)
 {
     I3rItemData *list = &theItem->m_data[1];
-    return &list->m_entries[I3D_U24(list->m_unk4)];
+    return &list->m_entries[I3D_U24(list->m_typeAndCount)];
 }
 
 I3rItemData *i3rItemGetBoundsSlot(I3rItem *theItem) { return &theItem->m_data[2]; }
@@ -11151,7 +11151,7 @@ I3rItemData *func_0022A998(I3rItem *theItem) { return &theItem->m_data[2]; }
 
 int func_0022A9A8(I3rItem *theItem) { return theItem->m_data[2].m_unk0 != 0; }
 
-unsigned int func_0022A9B8(I3rItem *theItem) { return I3D_U24(theItem->m_data[3].m_unk4); }
+unsigned int func_0022A9B8(I3rItem *theItem) { return I3D_U24(theItem->m_data[3].m_typeAndCount); }
 
 I3rItemEntry *func_0022A9D0(I3rItem *theItem, int theN) { return &theItem->m_data[3].m_entries[theN]; }
 
@@ -11160,7 +11160,7 @@ I3rItemEntry *func_0022A9E8(I3rItem *theItem) { return theItem->m_data[3].m_entr
 I3rItemEntry *func_0022A9F8(I3rItem *theItem)
 {
     I3rItemData *list = &theItem->m_data[3];
-    return &list->m_entries[I3D_U24(list->m_unk4)];
+    return &list->m_entries[I3D_U24(list->m_typeAndCount)];
 }
 
 void func_0022AA18(I3rItemData *theData)
@@ -11177,7 +11177,7 @@ void func_0022AA30(I3rItemData *theData)
     }
 }
 
-unsigned int i3rItemGetBlendChannelCount(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_unk4); }
+unsigned int i3rItemGetBlendChannelCount(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_typeAndCount); }
 
 I3rItemEntry *func_0022AA60(I3rItem *theItem, int theN) { return &theItem->m_data->m_entries[theN]; }
 
@@ -11186,7 +11186,7 @@ I3rItemEntry *i3rItemGetBlendChannelsBegin(I3rItem *theItem) { return theItem->m
 I3rItemEntry *i3rItemGetBlendChannelsEnd(I3rItem *theItem)
 {
     I3rItemData *data = theItem->m_data;
-    return &data->m_entries[I3D_U24(data->m_unk4)];
+    return &data->m_entries[I3D_U24(data->m_typeAndCount)];
 }
 
 void func_0022AAA8(void) {
@@ -11195,7 +11195,7 @@ void func_0022AAA8(void) {
 void func_0022AAB0(void) {
 }
 
-unsigned int i3rItemGetMaterialTexCount(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_unk4); }
+unsigned int i3rItemGetMaterialTexCount(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_typeAndCount); }
 
 I3rItemEntry *i3rItemGetMaterialTexEntry(I3rItem *theItem, int theN) { return &theItem->m_data->m_entries[theN]; }
 
@@ -11204,7 +11204,7 @@ I3rItemEntry *func_0022AAE8(I3rItem *theItem) { return theItem->m_data[0].m_entr
 I3rItemEntry *func_0022AAF8(I3rItem *theItem)
 {
     I3rItemData *data = theItem->m_data;
-    return &data->m_entries[I3D_U24(data->m_unk4)];
+    return &data->m_entries[I3D_U24(data->m_typeAndCount)];
 }
 
 void i3rItemPointerArrayPackPointerArray(I3rItemPointerArray *theArray)
@@ -11273,7 +11273,7 @@ I3rItemData *i3rItemGetNodeUserData(I3rItem *theItem) { return theItem->m_data; 
 
 int func_0022AC10(I3rItem *theItem) { return theItem->m_data[0].m_unk0 != 0; }
 
-unsigned int func_0022AC20(I3rItem *theItem) { return I3D_U24(theItem->m_data[1].m_unk4); }
+unsigned int func_0022AC20(I3rItem *theItem) { return I3D_U24(theItem->m_data[1].m_typeAndCount); }
 
 I3rItemEntry *func_0022AC38(I3rItem *theItem, int theN) { return &theItem->m_data[1].m_entries[theN]; }
 
@@ -11301,7 +11301,7 @@ I3rItemEntry *func_0022ACF0(I3rItem *theItem) { return theItem->m_data[1].m_entr
 I3rItemEntry *func_0022AD00(I3rItem *theItem)
 {
     I3rItemData *list = &theItem->m_data[1];
-    return &list->m_entries[I3D_U24(list->m_unk4)];
+    return &list->m_entries[I3D_U24(list->m_typeAndCount)];
 }
 
 void i3rRootInfoPackRootInfo(I3rRootInfo *theInfo)
@@ -11311,17 +11311,17 @@ void i3rRootInfoPackRootInfo(I3rRootInfo *theInfo)
     register const char **names PS2_REG("$11");
     register const char **namesOffset PS2_REG("$15");
 
-    if (theInfo->m_unk10 != 0) {
-        theInfo->m_unk10 = (I3dMatrix *)((__SIZE_TYPE__)theInfo->m_unk10 - (__SIZE_TYPE__)theInfo);
+    if (theInfo->m_localMatrices != 0) {
+        theInfo->m_localMatrices = (I3dMatrix *)((__SIZE_TYPE__)theInfo->m_localMatrices - (__SIZE_TYPE__)theInfo);
     }
-    if (theInfo->m_unk14 != 0) {
-        theInfo->m_unk14 = (I3dMatrix *)((__SIZE_TYPE__)theInfo->m_unk14 - (__SIZE_TYPE__)theInfo);
+    if (theInfo->m_invBindMatrices != 0) {
+        theInfo->m_invBindMatrices = (I3dMatrix *)((__SIZE_TYPE__)theInfo->m_invBindMatrices - (__SIZE_TYPE__)theInfo);
     }
 
-    count = theInfo->m_unk2C;
+    count = theInfo->m_texCount;
     i = 0;
     if (count != 0) {
-        names = theInfo->m_unk18;
+        names = theInfo->m_texNames;
         do {
             register const char **name PS2_REG("$13") = &names[i];
 
@@ -11329,26 +11329,26 @@ void i3rRootInfoPackRootInfo(I3rRootInfo *theInfo)
             if (*name != 0) {
                 const char *offset = (const char *)((__SIZE_TYPE__)*name - (__SIZE_TYPE__)theInfo);
                 __builtin_memcpy(name, &offset, sizeof(offset));
-                names = theInfo->m_unk18;
+                names = theInfo->m_texNames;
             }
         } while (i < count);
     } else {
         const char **emptyNames;
-        __builtin_memcpy(&emptyNames, &theInfo->m_unk18, sizeof(emptyNames));
+        __builtin_memcpy(&emptyNames, &theInfo->m_texNames, sizeof(emptyNames));
         names = emptyNames;
     }
     namesOffset = (const char **)((__SIZE_TYPE__)names - (__SIZE_TYPE__)theInfo);
     if (names != 0) {
-        theInfo->m_unk18 = namesOffset;
+        theInfo->m_texNames = namesOffset;
     }
 
     {
         register unsigned int i PS2_REG("$11") = 0;
         register const char **names PS2_REG("$10");
 
-        count = theInfo->m_unk2E;
+        count = theInfo->m_nodeCount;
         if (count != 0) {
-            names = theInfo->m_unk20;
+            names = theInfo->m_nodeNames;
             do {
                 register const char **name PS2_REG("$13") = &names[i];
 
@@ -11356,21 +11356,21 @@ void i3rRootInfoPackRootInfo(I3rRootInfo *theInfo)
                 if (*name != 0) {
                     const char *offset = (const char *)((__SIZE_TYPE__)*name - (__SIZE_TYPE__)theInfo);
                     __builtin_memcpy(name, &offset, sizeof(offset));
-                    names = theInfo->m_unk20;
+                    names = theInfo->m_nodeNames;
                 }
             } while (i < count);
         } else {
             const char **emptyNames;
-            __builtin_memcpy(&emptyNames, &theInfo->m_unk20, sizeof(emptyNames));
+            __builtin_memcpy(&emptyNames, &theInfo->m_nodeNames, sizeof(emptyNames));
             names = emptyNames;
         }
 
-        if (theInfo->m_unk1C != 0) {
-            theInfo->m_unk1C = (const unsigned short *)((__SIZE_TYPE__)theInfo->m_unk1C - (__SIZE_TYPE__)theInfo);
+        if (theInfo->m_nodeIds != 0) {
+            theInfo->m_nodeIds = (const unsigned short *)((__SIZE_TYPE__)theInfo->m_nodeIds - (__SIZE_TYPE__)theInfo);
         }
         namesOffset = (const char **)((__SIZE_TYPE__)names - (__SIZE_TYPE__)theInfo);
         if (names != 0) {
-            theInfo->m_unk20 = namesOffset;
+            theInfo->m_nodeNames = namesOffset;
         }
     }
 }
@@ -11380,33 +11380,33 @@ void i3rRootInfoUnpackRootInfo(I3rRootInfo *theInfo)
     register unsigned int count PS2_REG("$10");
     register unsigned int i PS2_REG("$11");
 
-    if (theInfo->m_unk10 != 0) {
-        theInfo->m_unk10 = (I3dMatrix *)((__SIZE_TYPE__)theInfo->m_unk10 + (__SIZE_TYPE__)theInfo);
+    if (theInfo->m_localMatrices != 0) {
+        theInfo->m_localMatrices = (I3dMatrix *)((__SIZE_TYPE__)theInfo->m_localMatrices + (__SIZE_TYPE__)theInfo);
     }
-    if (theInfo->m_unk14 != 0) {
-        theInfo->m_unk14 = (I3dMatrix *)((__SIZE_TYPE__)theInfo->m_unk14 + (__SIZE_TYPE__)theInfo);
+    if (theInfo->m_invBindMatrices != 0) {
+        theInfo->m_invBindMatrices = (I3dMatrix *)((__SIZE_TYPE__)theInfo->m_invBindMatrices + (__SIZE_TYPE__)theInfo);
     }
-    if (theInfo->m_unk18 != 0) {
-        theInfo->m_unk18 = (const char **)((__SIZE_TYPE__)theInfo->m_unk18 + (__SIZE_TYPE__)theInfo);
+    if (theInfo->m_texNames != 0) {
+        theInfo->m_texNames = (const char **)((__SIZE_TYPE__)theInfo->m_texNames + (__SIZE_TYPE__)theInfo);
     }
-    count = theInfo->m_unk2C;
+    count = theInfo->m_texCount;
     for (i = 0; i < count; ++i) {
-        register const char **name PS2_REG("$14") = theInfo->m_unk18;
+        register const char **name PS2_REG("$14") = theInfo->m_texNames;
         name += i;
         if (*name != 0) {
             *name = (const char *)((__SIZE_TYPE__)*name + (__SIZE_TYPE__)theInfo);
         }
     }
 
-    if (theInfo->m_unk1C != 0) {
-        theInfo->m_unk1C = (const unsigned short *)((__SIZE_TYPE__)theInfo->m_unk1C + (__SIZE_TYPE__)theInfo);
+    if (theInfo->m_nodeIds != 0) {
+        theInfo->m_nodeIds = (const unsigned short *)((__SIZE_TYPE__)theInfo->m_nodeIds + (__SIZE_TYPE__)theInfo);
     }
-    if (theInfo->m_unk20 != 0) {
-        theInfo->m_unk20 = (const char **)((__SIZE_TYPE__)theInfo->m_unk20 + (__SIZE_TYPE__)theInfo);
+    if (theInfo->m_nodeNames != 0) {
+        theInfo->m_nodeNames = (const char **)((__SIZE_TYPE__)theInfo->m_nodeNames + (__SIZE_TYPE__)theInfo);
     }
-    count = theInfo->m_unk2E;
+    count = theInfo->m_nodeCount;
     for (i = 0; i < count; ++i) {
-        register const char **name PS2_REG("$14") = theInfo->m_unk20;
+        register const char **name PS2_REG("$14") = theInfo->m_nodeNames;
         name += i;
         if (*name != 0) {
             *name = (const char *)((__SIZE_TYPE__)*name + (__SIZE_TYPE__)theInfo);
@@ -11414,7 +11414,7 @@ void i3rRootInfoUnpackRootInfo(I3rRootInfo *theInfo)
     }
 }
 
-unsigned int i3rItemGetRootMaterialCount(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_unk4); }
+unsigned int i3rItemGetRootMaterialCount(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_typeAndCount); }
 
 I3rItemEntry *i3rItemGetRootMaterialAt(I3rItem *theItem, int theN) { return &theItem->m_data->m_entries[theN]; }
 
@@ -11442,14 +11442,14 @@ I3rItemEntry *func_0022AF80(I3rItem *theItem) { return theItem->m_data[0].m_entr
 I3rItemEntry *func_0022AF90(I3rItem *theItem)
 {
     I3rItemData *data = theItem->m_data;
-    return &data->m_entries[I3D_U24(data->m_unk4)];
+    return &data->m_entries[I3D_U24(data->m_typeAndCount)];
 }
 
 I3rItemData *func_0022AFB0(I3rItem *theItem) { return &theItem->m_data[1]; }
 
 int func_0022AFC0(I3rItem *theItem) { return theItem->m_data[1].m_unk0 != 0; }
 
-unsigned int func_0022AFD0(I3rItem *theItem) { return I3D_U24(theItem->m_data[2].m_unk4); }
+unsigned int func_0022AFD0(I3rItem *theItem) { return I3D_U24(theItem->m_data[2].m_typeAndCount); }
 
 I3rItemEntry *func_0022AFE8(I3rItem *theItem, int theN) { return &theItem->m_data[2].m_entries[theN]; }
 
@@ -11477,10 +11477,10 @@ I3rItemEntry *func_0022B0A0(I3rItem *theItem) { return theItem->m_data[2].m_entr
 I3rItemEntry *func_0022B0B0(I3rItem *theItem)
 {
     I3rItemData *list = &theItem->m_data[2];
-    return &list->m_entries[I3D_U24(list->m_unk4)];
+    return &list->m_entries[I3D_U24(list->m_typeAndCount)];
 }
 
-unsigned int i3rItemGetModelNodeCount(I3rItem *theItem) { return I3D_U24(theItem->m_data[3].m_unk4); }
+unsigned int i3rItemGetModelNodeCount(I3rItem *theItem) { return I3D_U24(theItem->m_data[3].m_typeAndCount); }
 
 I3rItemEntry *i3rItemGetModelNodeAt(I3rItem *theItem, int theN) { return &theItem->m_data[3].m_entries[theN]; }
 
@@ -11489,7 +11489,7 @@ I3rItemEntry *func_0022B100(I3rItem *theItem) { return theItem->m_data[3].m_entr
 I3rItemEntry *func_0022B110(I3rItem *theItem)
 {
     I3rItemData *list = &theItem->m_data[3];
-    return &list->m_entries[I3D_U24(list->m_unk4)];
+    return &list->m_entries[I3D_U24(list->m_typeAndCount)];
 }
 
 I3rItemData *func_0022B130(I3rItem *theItem) { return &theItem->m_data[4]; }
@@ -11528,7 +11528,7 @@ int I3rRoot__CheckIdString(I3rRoot *theRoot)
     int comparison = __builtin_memcmp(theRoot->m_idString, "I3D_BIN", sizeof(theRoot->m_idString));
     int result = 0;
 
-    if (comparison != 0 || (theRoot->m_unk17 & 0x7F) != 'R') {
+    if (comparison != 0 || (theRoot->m_itemType & 0x7F) != 'R') {
         result = 3;
     }
     return result;
@@ -11552,7 +11552,7 @@ int i3rRootSetPackedState(I3rRoot *theRoot, int theMode)
         result = 3;
     } else if (theRoot->m_version != 0x100001) {
         result = 4;
-    } else if (theRoot->m_unk0C == theMode) {
+    } else if (theRoot->m_isUnpacked == theMode) {
         result = 0;
     } else {
         switch (theMode) {
@@ -11560,7 +11560,7 @@ int i3rRootSetPackedState(I3rRoot *theRoot, int theMode)
             i3rRootClearPackets(theRoot);
             data = &theRoot->m_itemData;
             i3rItemDataPackItemTree(data, data);
-            theRoot->m_unk0C = 0;
+            theRoot->m_isUnpacked = 0;
             goto success;
         case 1:
             data = &theRoot->m_itemData;
@@ -11568,7 +11568,7 @@ int i3rRootSetPackedState(I3rRoot *theRoot, int theMode)
             if (result != 0) {
                 break;
             }
-            theRoot->m_unk0C = theMode;
+            theRoot->m_isUnpacked = theMode;
             i3rRootRebuildPackets(theRoot);
             result = 0;
             break;
@@ -11595,21 +11595,21 @@ int i3rRootPackRoot(I3rRoot *theRoot)
 
 int i3rRootGetRootNodeCount(I3rRoot *theRoot)
 {
-    return I3D_U24(theRoot->m_unk18[3].m_unk4);
+    return I3D_U24(theRoot->m_itemLists[3].m_typeAndCount);
 }
 
 const char *i3rRootGetRootNodeNameById(const I3rRoot *theRoot, int theId)
 {
-    const I3rRootInfo *info = theRoot->m_unk10;
+    const I3rRootInfo *info = theRoot->m_rootHeader;
     const unsigned short *ids;
-    unsigned int count = info->m_unk2E;
+    unsigned int count = info->m_nodeCount;
     unsigned int index = 0;
 
     if (index < count) {
-        ids = info->m_unk1C;
+        ids = info->m_nodeIds;
         do {
             if (*ids++ == theId) {
-                return info->m_unk20[index];
+                return info->m_nodeNames[index];
             }
         } while (++index < count);
     }
@@ -11618,46 +11618,46 @@ const char *i3rRootGetRootNodeNameById(const I3rRoot *theRoot, int theId)
 
 int i3rRootGetNodeIndexByName(const I3rRoot *theRoot, const char *theName)
 {
-    const I3rRootInfo *info = theRoot->m_unk10;
-    int index = i3dFindStringInArray(info->m_unk20, info->m_unk2E, theName);
+    const I3rRootInfo *info = theRoot->m_rootHeader;
+    int index = i3dFindStringInArray(info->m_nodeNames, info->m_nodeCount, theName);
     int id = -1;
 
     if (index >= 0) {
-        id = info->m_unk1C[index];
+        id = info->m_nodeIds[index];
     }
     return id;
 }
 
 int i3rRootGetRootTexCount(I3rRoot *theRoot)
 {
-    return theRoot->m_unk10->m_unk2C;
+    return theRoot->m_rootHeader->m_texCount;
 }
 
 const char *i3rRootGetRootTexName(I3rRoot *theRoot, int theTex)
 {
-    return theRoot->m_unk10->m_unk18[theTex];
+    return theRoot->m_rootHeader->m_texNames[theTex];
 }
 
 int i3rRootFindRootTexIndex(const I3rRoot *theRoot, const char *theName)
 {
-    const I3rRootInfo *info = theRoot->m_unk10;
+    const I3rRootInfo *info = theRoot->m_rootHeader;
 
-    return i3dFindStringInArray(info->m_unk18, info->m_unk2C, theName);
+    return i3dFindStringInArray(info->m_texNames, info->m_texCount, theName);
 }
 
 int i3rRootGetBindMatrixCount(I3rRoot *theRoot)
 {
-    return theRoot->m_unk10->m_unk24;
+    return theRoot->m_rootHeader->m_bindMatrixCount;
 }
 
 I3dMatrix *i3rRootGetBindMatrixAt(I3rRoot *theRoot, int theNode)
 {
-    return &theRoot->m_unk10->m_unk10[theNode];
+    return &theRoot->m_rootHeader->m_localMatrices[theNode];
 }
 
 I3dMatrix *i3rRootGetInvBindMatrixAt(I3rRoot *theRoot, int theNode)
 {
-    return &theRoot->m_unk10->m_unk14[theNode];
+    return &theRoot->m_rootHeader->m_invBindMatrices[theNode];
 }
 
 int i3dCheckMotionHeader(const void *theData)
@@ -11692,16 +11692,16 @@ int i3mRootUnpackMotion(I3mRoot *theRoot)
         goto done;
     }
     status = 0;
-    if (theRoot->m_unk16 != 0) {
+    if (theRoot->m_isPacked != 0) {
         unsigned short count = theRoot->m_nodeCount;
         I3mNode *node;
         register I3mNode *nodes PS2_REG("$4");
         unsigned int offset;
 
         i3dRelocateWordOffset((unsigned int *)&theRoot->m_nodes, theRoot);
-        i3dRelocateWordOffset(&theRoot->m_unk20, theRoot);
-        i3dRelocateWordOffset((unsigned int *)&theRoot->m_unk24, theRoot);
-        i3dRelocateWordOffset(&theRoot->m_unk28, theRoot);
+        i3dRelocateWordOffset(&theRoot->m_vectorTable, theRoot);
+        i3dRelocateWordOffset((unsigned int *)&theRoot->m_timeTable, theRoot);
+        i3dRelocateWordOffset(&theRoot->m_packedTable, theRoot);
 
         if (count != 0) {
             unsigned int remaining = count;
@@ -11715,11 +11715,11 @@ int i3mRootUnpackMotion(I3mRoot *theRoot)
                 nodes = theRoot->m_nodes;
                 node = (I3mNode *)((unsigned char *)nodes + offset);
                 offset += sizeof(*node);
-                i3dRelocateWordOffset((unsigned int *)&node->m_unk08, theRoot);
+                i3dRelocateWordOffset((unsigned int *)&node->m_keyframes, theRoot);
             } while (remaining != 0);
         }
 
-        theRoot->m_unk16 = 0;
+        theRoot->m_isPacked = 0;
         status = 0;
     }
 
@@ -11741,7 +11741,7 @@ int i3mRootPackMotion(I3mRoot *theRoot)
         goto done;
     }
     status = 0;
-    if (theRoot->m_unk16 != 1) {
+    if (theRoot->m_isPacked != 1) {
         int count = theRoot->m_nodeCount;
         int index = 0;
         const void *base;
@@ -11761,17 +11761,17 @@ int i3mRootPackMotion(I3mRoot *theRoot)
                 nodes = theRoot->m_nodes;
                 node = (I3mNode *)((unsigned char *)nodes + offset);
                 offset += sizeof(*node);
-                i3dRelocateWordOffset((unsigned int *)&node->m_unk08, base);
+                i3dRelocateWordOffset((unsigned int *)&node->m_keyframes, base);
             } while (index < count);
         } else {
             base = (const void *)(-(__SIZE_TYPE__)theRoot);
         }
-        i3dRelocateWordOffset(&theRoot->m_unk20, base);
-        i3dRelocateWordOffset((unsigned int *)&theRoot->m_unk24, base);
-        i3dRelocateWordOffset(&theRoot->m_unk28, base);
+        i3dRelocateWordOffset(&theRoot->m_vectorTable, base);
+        i3dRelocateWordOffset((unsigned int *)&theRoot->m_timeTable, base);
+        i3dRelocateWordOffset(&theRoot->m_packedTable, base);
         i3dRelocateWordOffset((unsigned int *)&theRoot->m_nodes, base);
 
-        theRoot->m_unk16 = 1;
+        theRoot->m_isPacked = 1;
         status = 0;
     }
 
@@ -11839,7 +11839,7 @@ unsigned int i3mRootGetNodeKeyCount(const I3mRoot *theRoot, unsigned short theIn
     if (status == 0 && theIndex < theRoot->m_nodeCount) {
         register const I3mNode *nodes PS2_REG("$15") = theRoot->m_nodes;
 
-        value = nodes[theIndex].m_unk06;
+        value = nodes[theIndex].m_keyCount;
     }
     return value;
 }
@@ -11853,9 +11853,9 @@ float i3mRootGetNodeKeyframeSample(const I3mRoot *theRoot, unsigned short theNod
         __SIZE_TYPE__ nodeOffset = theNode * sizeof(*theRoot->m_nodes);
         const I3mNode *node = (const I3mNode *)(nodeOffset + (__SIZE_TYPE__)theRoot->m_nodes);
 
-        if (theKeyframe < node->m_unk06) {
-            unsigned int index = (unsigned int)theRoot->m_unk12 * theKeyframe;
-            value = theRoot->m_unk24[node->m_unk08[index]];
+        if (theKeyframe < node->m_keyCount) {
+            unsigned int index = (unsigned int)theRoot->m_keyStride * theKeyframe;
+            value = theRoot->m_timeTable[node->m_keyframes[index]];
         }
     }
     return value;
@@ -11872,10 +11872,10 @@ unsigned int i3mRootExtractNodeSamples(const I3mRoot *theRoot, float *theValues,
     if (status == 0 && index < root->m_nodeCount) {
         __SIZE_TYPE__ offset = index * sizeof(*root->m_nodes);
         const I3mNode *nodes = root->m_nodes;
-        register unsigned short stride PS2_REG("$13") = root->m_unk12;
+        register unsigned short stride PS2_REG("$13") = root->m_keyStride;
         const I3mNode *node = (const I3mNode *)(offset + (__SIZE_TYPE__)nodes);
-        register unsigned short frames PS2_REG("$15") = node->m_unk06;
-        const unsigned short *key = node->m_unk08;
+        register unsigned short frames PS2_REG("$15") = node->m_keyCount;
+        const unsigned short *key = node->m_keyframes;
 
         if (frames != 0) {
             unsigned int step = stride * sizeof(*key);
@@ -11883,9 +11883,9 @@ unsigned int i3mRootExtractNodeSamples(const I3mRoot *theRoot, float *theValues,
             register int count PS2_REG("$13") = frames;
             do {
                 const float *samples;
-                __SIZE_TYPE__ valueOffset = *key * sizeof(*root->m_unk24);
+                __SIZE_TYPE__ valueOffset = *key * sizeof(*root->m_timeTable);
                 --count;
-                __builtin_memcpy(&samples, &root->m_unk24, sizeof(samples));
+                __builtin_memcpy(&samples, &root->m_timeTable, sizeof(samples));
                 key = (const unsigned short *)((const char *)key + step);
                 *out = *(const float *)(valueOffset + (__SIZE_TYPE__)samples);
                 ++out;
@@ -11957,7 +11957,7 @@ void i3cTreeNodePackTree(I3cTreeNode *theNode, unsigned int theBase)
 
 int i3cRootUnpack(I3cRoot *theRoot)
 {
-    if (theRoot->m_unk10 != 0) {
+    if (theRoot->m_isPacked != 0) {
         unsigned int base = (unsigned int)(__SIZE_TYPE__)theRoot;
         unsigned short nodeCount;
         unsigned short groupCount;
@@ -11974,21 +11974,21 @@ int i3cRootUnpack(I3cRoot *theRoot)
                 I3cNode *node = &theRoot->m_nodes[nodeIndex];
                 unsigned short entryCount;
 
-                entryCount = node->m_unk04;
+                entryCount = node->m_entryCount;
                 fixupU32((unsigned int *)&node->m_name, base);
-                fixupU32((unsigned int *)&node->m_unk08, base);
+                fixupU32((unsigned int *)&node->m_entries, base);
 
                 if (entryCount != 0) {
                     int entryRem = entryCount;
                     unsigned int entryIndex = 0;
 
                     do {
-                        fixupU32((unsigned int *)&((I3cNodeEntry *)(*(unsigned int *)&node->m_unk08))[entryIndex].m_unk28, base);
-                        fixupU32((unsigned int *)&((I3cNodeEntry *)(*(unsigned int *)&node->m_unk08))[entryIndex].m_unk24, base);
-                        fixupU32((unsigned int *)&((I3cNodeEntry *)(*(unsigned int *)&node->m_unk08))[entryIndex].m_unk2C, base);
+                        fixupU32((unsigned int *)&((I3cNodeEntry *)(*(unsigned int *)&node->m_entries))[entryIndex].m_bvhRoot, base);
+                        fixupU32((unsigned int *)&((I3cNodeEntry *)(*(unsigned int *)&node->m_entries))[entryIndex].m_triAttrs, base);
+                        fixupU32((unsigned int *)&((I3cNodeEntry *)(*(unsigned int *)&node->m_entries))[entryIndex].m_vertices, base);
 
                         --entryRem;
-                        i3cTreeNodeUnpackTree(((I3cNodeEntry *)(*(unsigned int *)&node->m_unk08))[entryIndex].m_unk28, base);
+                        i3cTreeNodeUnpackTree(((I3cNodeEntry *)(*(unsigned int *)&node->m_entries))[entryIndex].m_bvhRoot, base);
                         ++entryIndex;
                     } while (entryRem != 0);
                 }
@@ -11998,14 +11998,14 @@ int i3cRootUnpack(I3cRoot *theRoot)
             } while (i != 0);
         }
 
-        groupCount = theRoot->m_unk16;
+        groupCount = theRoot->m_groupCount;
         fixupU32((unsigned int *)&theRoot->m_groupNames, base);
 
         for (i = 0; i < (int)groupCount; ++i) {
             fixupU32(&((unsigned int *)(*(unsigned int *)&theRoot->m_groupNames))[i], base);
         }
 
-        theRoot->m_unk10 = 0;
+        theRoot->m_isPacked = 0;
     }
 
     return 0;
@@ -12013,8 +12013,8 @@ int i3cRootUnpack(I3cRoot *theRoot)
 
 int i3cRootPackColli(I3cRoot *theRoot)
 {
-    if (theRoot->m_unk10 != 1) {
-        unsigned short groupCount = theRoot->m_unk16;
+    if (theRoot->m_isPacked != 1) {
+        unsigned short groupCount = theRoot->m_groupCount;
         unsigned short nodeCount;
         int i;
 
@@ -12032,20 +12032,20 @@ int i3cRootPackColli(I3cRoot *theRoot)
             i = nodeCount;
             do {
                 I3cNode *node = (I3cNode *)(nodeOffset + (__SIZE_TYPE__)theRoot->m_nodes);
-                unsigned short entryCount = node->m_unk04;
+                unsigned short entryCount = node->m_entryCount;
 
                 if (entryCount != 0) {
                     int entryRem = entryCount;
                     unsigned int entryIndex = 0;
 
                     do {
-                        i3cTreeNodePackTree(((I3cNodeEntry *)(*(unsigned int *)&node->m_unk08))[entryIndex].m_unk28,
+                        i3cTreeNodePackTree(((I3cNodeEntry *)(*(unsigned int *)&node->m_entries))[entryIndex].m_bvhRoot,
                                       (unsigned int)(__SIZE_TYPE__)theRoot);
-                        fixupU32((unsigned int *)&((I3cNodeEntry *)(*(unsigned int *)&node->m_unk08))[entryIndex].m_unk2C,
+                        fixupU32((unsigned int *)&((I3cNodeEntry *)(*(unsigned int *)&node->m_entries))[entryIndex].m_vertices,
                                  -(unsigned int)(__SIZE_TYPE__)theRoot);
-                        fixupU32((unsigned int *)&((I3cNodeEntry *)(*(unsigned int *)&node->m_unk08))[entryIndex].m_unk24,
+                        fixupU32((unsigned int *)&((I3cNodeEntry *)(*(unsigned int *)&node->m_entries))[entryIndex].m_triAttrs,
                                  -(unsigned int)(__SIZE_TYPE__)theRoot);
-                        fixupU32((unsigned int *)&((I3cNodeEntry *)(*(unsigned int *)&node->m_unk08))[entryIndex].m_unk28,
+                        fixupU32((unsigned int *)&((I3cNodeEntry *)(*(unsigned int *)&node->m_entries))[entryIndex].m_bvhRoot,
                                  -(unsigned int)(__SIZE_TYPE__)theRoot);
 
                         --entryRem;
@@ -12053,7 +12053,7 @@ int i3cRootPackColli(I3cRoot *theRoot)
                     } while (entryRem != 0);
                 }
 
-                fixupU32((unsigned int *)&node->m_unk08, -(unsigned int)(__SIZE_TYPE__)theRoot);
+                fixupU32((unsigned int *)&node->m_entries, -(unsigned int)(__SIZE_TYPE__)theRoot);
                 if (node->m_name == (const char *)-1) {
                     node->m_name = 0;
                 }
@@ -12065,7 +12065,7 @@ int i3cRootPackColli(I3cRoot *theRoot)
         }
 
         fixupU32((unsigned int *)&theRoot->m_nodes, -(unsigned int)(__SIZE_TYPE__)theRoot);
-        theRoot->m_unk10 = 1;
+        theRoot->m_isPacked = 1;
     }
 
     return 0;
@@ -12091,7 +12091,7 @@ const char *i3cRootGetColliNodeName(void *theColli, unsigned short theNode)
 int i3cRootGetColliGroupCount(void *theColli)
 {
     const I3cRoot *root = (const I3cRoot *)theColli;
-    return root->m_unk16;
+    return root->m_groupCount;
 }
 
 const char *i3cRootGetColliGroupName(void *theColli, unsigned short theGroup)
@@ -12099,7 +12099,7 @@ const char *i3cRootGetColliGroupName(void *theColli, unsigned short theGroup)
     const I3cRoot *root = (const I3cRoot *)theColli;
     const char *name = 0;
 
-    if (theGroup < root->m_unk16) {
+    if (theGroup < root->m_groupCount) {
         name = root->m_groupNames[theGroup];
     }
     return name;
@@ -12120,7 +12120,7 @@ int i3cRootFindColliNodeByName(const I3cRoot *theRoot, const char *theName)
 
 int i3cRootFindColliGroupByName(const I3cRoot *theRoot, const char *theName)
 {
-    int count = theRoot->m_unk16;
+    int count = theRoot->m_groupCount;
     int index;
 
     for (index = 0; index < count; ++index) {
@@ -12159,14 +12159,14 @@ unsigned short i3cRootSetColliNodeTag(I3cRoot *theRoot, unsigned short theNode, 
 
 int i3cRootIsColliEnabled(const I3cRoot *theRoot)
 {
-    return theRoot->m_unk12 == 1;
+    return theRoot->m_twoSided == 1;
 }
 
 int i3cRootSetColliEnabled(I3cRoot *theRoot, unsigned char enabled)
 {
-    unsigned char previous = theRoot->m_unk12;
+    unsigned char previous = theRoot->m_twoSided;
 
-    theRoot->m_unk12 = enabled != 0;
+    theRoot->m_twoSided = enabled != 0;
     return previous == 1;
 }
 
@@ -12180,7 +12180,7 @@ static __inline__ const char *i3dEntryName(const I3rItemEntry *theEntry)
 int i3rItemDataBinarySearchName(I3rItemData *theList, const char *theName)
 {
     const I3rItemEntry *entries = theList->m_entries;
-    int count = I3D_U24(theList->m_unk4);
+    int count = I3D_U24(theList->m_typeAndCount);
 
     if (count != 0) {
         register int low PS2_REG("$17");
@@ -12243,7 +12243,7 @@ static inline void entriesToOffset(I3rItemEntry **theEntries, const void *theBas
 // offsets from theBase.
 int i3rItemDataPackItemTree(I3rItemData *theData, const void *theBase)
 {
-    unsigned int header = theData->m_unk4;
+    unsigned int header = theData->m_typeAndCount;
     I3rItemEntry *entries = theData->m_entries;
     int data = theData->m_unk0;
     int extra = theData->m_unkC;
@@ -12285,7 +12285,7 @@ int i3rItemDataPackItemTree(I3rItemData *theData, const void *theBase)
 
 int i3rItemDataUnpackItemTree(I3rItemData *theData, const void *theBase)
 {
-    unsigned int header = theData->m_unk4;
+    unsigned int header = theData->m_typeAndCount;
     I3rItemEntry *entries = theData->m_entries;
     int data = theData->m_unk0;
     int extra = theData->m_unkC;
@@ -12394,7 +12394,7 @@ void func_0022C670(I3rItemData *theData)
     }
 }
 
-unsigned int func_0022C688(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_unk4); }
+unsigned int func_0022C688(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_typeAndCount); }
 
 I3rItemEntry *func_0022C6A0(I3rItem *theItem, int theN) { return &theItem->m_data->m_entries[theN]; }
 
@@ -12403,7 +12403,7 @@ I3rItemEntry *func_0022C6B8(I3rItem *theItem) { return theItem->m_data->m_entrie
 I3rItemEntry *func_0022C6C8(I3rItem *theItem)
 {
     I3rItemData *data = theItem->m_data;
-    return &data->m_entries[I3D_U24(data->m_unk4)];
+    return &data->m_entries[I3D_U24(data->m_typeAndCount)];
 }
 
 void func_0022C6E8(void) {
@@ -12468,7 +12468,7 @@ void func_0022C7F8(I3rItemData *theData)
     }
 }
 
-unsigned int func_0022C810(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_unk4); }
+unsigned int func_0022C810(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_typeAndCount); }
 
 I3rItemEntry *func_0022C828(I3rItem *theItem, int theN) { return &theItem->m_data->m_entries[theN]; }
 
@@ -12496,10 +12496,10 @@ I3rItemEntry *func_0022C8D0(I3rItem *theItem) { return theItem->m_data[0].m_entr
 I3rItemEntry *func_0022C8E0(I3rItem *theItem)
 {
     I3rItemData *data = theItem->m_data;
-    return &data->m_entries[I3D_U24(data->m_unk4)];
+    return &data->m_entries[I3D_U24(data->m_typeAndCount)];
 }
 
-unsigned int func_0022C900(I3rItem *theItem) { return I3D_U24(theItem->m_data[1].m_unk4); }
+unsigned int func_0022C900(I3rItem *theItem) { return I3D_U24(theItem->m_data[1].m_typeAndCount); }
 
 I3rItemEntry *func_0022C918(I3rItem *theItem, int theN) { return &theItem->m_data[1].m_entries[theN]; }
 
@@ -12527,7 +12527,7 @@ I3rItemEntry *func_0022C9D0(I3rItem *theItem) { return theItem->m_data[1].m_entr
 I3rItemEntry *func_0022C9E0(I3rItem *theItem)
 {
     I3rItemData *list = &theItem->m_data[1];
-    return &list->m_entries[I3D_U24(list->m_unk4)];
+    return &list->m_entries[I3D_U24(list->m_typeAndCount)];
 }
 
 void func_0022CA00(void) {
@@ -12536,7 +12536,7 @@ void func_0022CA00(void) {
 void func_0022CA08(void) {
 }
 
-unsigned int func_0022CA10(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_unk4); }
+unsigned int func_0022CA10(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_typeAndCount); }
 
 I3rItemEntry *func_0022CA28(I3rItem *theItem, int theN) { return &theItem->m_data->m_entries[theN]; }
 
@@ -12545,7 +12545,7 @@ I3rItemEntry *func_0022CA40(I3rItem *theItem) { return theItem->m_data[0].m_entr
 I3rItemEntry *func_0022CA50(I3rItem *theItem)
 {
     I3rItemData *data = theItem->m_data;
-    return &data->m_entries[I3D_U24(data->m_unk4)];
+    return &data->m_entries[I3D_U24(data->m_typeAndCount)];
 }
 
 void func_0022CA70(void) {
@@ -12554,7 +12554,7 @@ void func_0022CA70(void) {
 void func_0022CA78(void) {
 }
 
-unsigned int func_0022CA80(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_unk4); }
+unsigned int func_0022CA80(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_typeAndCount); }
 
 I3rItemEntry *func_0022CA98(I3rItem *theItem, int theN) { return &theItem->m_data->m_entries[theN]; }
 
@@ -12563,7 +12563,7 @@ I3rItemEntry *func_0022CAB0(I3rItem *theItem) { return theItem->m_data[0].m_entr
 I3rItemEntry *func_0022CAC0(I3rItem *theItem)
 {
     I3rItemData *data = theItem->m_data;
-    return &data->m_entries[I3D_U24(data->m_unk4)];
+    return &data->m_entries[I3D_U24(data->m_typeAndCount)];
 }
 
 void func_0022CAE0(I3rItemData *theData)
@@ -12594,7 +12594,7 @@ void func_0022CB28(I3rItemData *theData)
     }
 }
 
-unsigned int func_0022CB40(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_unk4); }
+unsigned int func_0022CB40(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_typeAndCount); }
 
 I3rItemEntry *func_0022CB58(I3rItem *theItem, int theN) { return &theItem->m_data->m_entries[theN]; }
 
@@ -12603,10 +12603,10 @@ I3rItemEntry *func_0022CB70(I3rItem *theItem) { return theItem->m_data[0].m_entr
 I3rItemEntry *func_0022CB80(I3rItem *theItem)
 {
     I3rItemData *data = theItem->m_data;
-    return &data->m_entries[I3D_U24(data->m_unk4)];
+    return &data->m_entries[I3D_U24(data->m_typeAndCount)];
 }
 
-unsigned int func_0022CBA0(I3rItem *theItem) { return I3D_U24(theItem->m_data[1].m_unk4); }
+unsigned int func_0022CBA0(I3rItem *theItem) { return I3D_U24(theItem->m_data[1].m_typeAndCount); }
 
 I3rItemEntry *func_0022CBB8(I3rItem *theItem, int theN) { return &theItem->m_data[1].m_entries[theN]; }
 
@@ -12634,10 +12634,10 @@ I3rItemEntry *func_0022CC70(I3rItem *theItem) { return theItem->m_data[1].m_entr
 I3rItemEntry *func_0022CC80(I3rItem *theItem)
 {
     I3rItemData *list = &theItem->m_data[1];
-    return &list->m_entries[I3D_U24(list->m_unk4)];
+    return &list->m_entries[I3D_U24(list->m_typeAndCount)];
 }
 
-unsigned int func_0022CCA0(I3rItem *theItem) { return I3D_U24(theItem->m_data[2].m_unk4); }
+unsigned int func_0022CCA0(I3rItem *theItem) { return I3D_U24(theItem->m_data[2].m_typeAndCount); }
 
 I3rItemEntry *func_0022CCB8(I3rItem *theItem, int theN) { return &theItem->m_data[2].m_entries[theN]; }
 
@@ -12665,14 +12665,14 @@ I3rItemEntry *func_0022CD70(I3rItem *theItem) { return theItem->m_data[2].m_entr
 I3rItemEntry *func_0022CD80(I3rItem *theItem)
 {
     I3rItemData *list = &theItem->m_data[2];
-    return &list->m_entries[I3D_U24(list->m_unk4)];
+    return &list->m_entries[I3D_U24(list->m_typeAndCount)];
 }
 
 I3rItemData *func_0022CDA0(I3rItem *theItem) { return &theItem->m_data[3]; }
 
 int func_0022CDB0(I3rItem *theItem) { return theItem->m_data[3].m_unk0 != 0; }
 
-unsigned int func_0022CDC0(I3rItem *theItem) { return I3D_U24(theItem->m_data[4].m_unk4); }
+unsigned int func_0022CDC0(I3rItem *theItem) { return I3D_U24(theItem->m_data[4].m_typeAndCount); }
 
 I3rItemEntry *func_0022CDD8(I3rItem *theItem, int theN) { return &theItem->m_data[4].m_entries[theN]; }
 
@@ -12700,10 +12700,10 @@ I3rItemEntry *func_0022CE90(I3rItem *theItem) { return theItem->m_data[4].m_entr
 I3rItemEntry *func_0022CEA0(I3rItem *theItem)
 {
     I3rItemData *list = &theItem->m_data[4];
-    return &list->m_entries[I3D_U24(list->m_unk4)];
+    return &list->m_entries[I3D_U24(list->m_typeAndCount)];
 }
 
-unsigned int func_0022CEC0(I3rItem *theItem) { return I3D_U24(theItem->m_data[5].m_unk4); }
+unsigned int func_0022CEC0(I3rItem *theItem) { return I3D_U24(theItem->m_data[5].m_typeAndCount); }
 
 I3rItemEntry *func_0022CED8(I3rItem *theItem, int theN) { return &theItem->m_data[5].m_entries[theN]; }
 
@@ -12712,7 +12712,7 @@ I3rItemEntry *func_0022CEF0(I3rItem *theItem) { return theItem->m_data[5].m_entr
 I3rItemEntry *func_0022CF00(I3rItem *theItem)
 {
     I3rItemData *list = &theItem->m_data[5];
-    return &list->m_entries[I3D_U24(list->m_unk4)];
+    return &list->m_entries[I3D_U24(list->m_typeAndCount)];
 }
 
 void func_0022CF20(I3rItemData *theData)
@@ -12729,7 +12729,7 @@ void func_0022CF38(I3rItemData *theData)
     }
 }
 
-unsigned int func_0022CF50(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_unk4); }
+unsigned int func_0022CF50(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_typeAndCount); }
 
 I3rItemEntry *func_0022CF68(I3rItem *theItem, int theN) { return &theItem->m_data->m_entries[theN]; }
 
@@ -12738,7 +12738,7 @@ I3rItemEntry *func_0022CF80(I3rItem *theItem) { return theItem->m_data[0].m_entr
 I3rItemEntry *func_0022CF90(I3rItem *theItem)
 {
     I3rItemData *data = theItem->m_data;
-    return &data->m_entries[I3D_U24(data->m_unk4)];
+    return &data->m_entries[I3D_U24(data->m_typeAndCount)];
 }
 
 I3rItemData *func_0022CFB0(I3rItem *theItem) { return &theItem->m_data[1]; }
@@ -12837,7 +12837,7 @@ void func_0022D138(I3rItemData *theData)
     }
 }
 
-unsigned int func_0022D150(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_unk4); }
+unsigned int func_0022D150(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_typeAndCount); }
 
 I3rItemEntry *func_0022D168(I3rItem *theItem, int theN) { return &theItem->m_data->m_entries[theN]; }
 
@@ -12846,7 +12846,7 @@ I3rItemEntry *func_0022D180(I3rItem *theItem) { return theItem->m_data[0].m_entr
 I3rItemEntry *func_0022D190(I3rItem *theItem)
 {
     I3rItemData *data = theItem->m_data;
-    return &data->m_entries[I3D_U24(data->m_unk4)];
+    return &data->m_entries[I3D_U24(data->m_typeAndCount)];
 }
 
 void func_0022D1B0(void) {
@@ -12855,7 +12855,7 @@ void func_0022D1B0(void) {
 void func_0022D1B8(void) {
 }
 
-unsigned int func_0022D1C0(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_unk4); }
+unsigned int func_0022D1C0(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_typeAndCount); }
 
 I3rItemEntry *func_0022D1D8(I3rItem *theItem, int theN) { return &theItem->m_data->m_entries[theN]; }
 
@@ -12864,7 +12864,7 @@ I3rItemEntry *func_0022D1F0(I3rItem *theItem) { return theItem->m_data[0].m_entr
 I3rItemEntry *func_0022D200(I3rItem *theItem)
 {
     I3rItemData *data = theItem->m_data;
-    return &data->m_entries[I3D_U24(data->m_unk4)];
+    return &data->m_entries[I3D_U24(data->m_typeAndCount)];
 }
 
 void func_0022D220(void) {
@@ -12944,7 +12944,7 @@ void i3rItemPointerBlockUnpackBlock(I3rItemPointerBlock *theBlock)
     }
 }
 
-unsigned int func_0022D328(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_unk4); }
+unsigned int func_0022D328(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_typeAndCount); }
 
 I3rItemEntry *func_0022D340(I3rItem *theItem, int theN) { return &theItem->m_data->m_entries[theN]; }
 
@@ -12953,7 +12953,7 @@ I3rItemEntry *func_0022D358(I3rItem *theItem) { return theItem->m_data[0].m_entr
 I3rItemEntry *func_0022D368(I3rItem *theItem)
 {
     I3rItemData *data = theItem->m_data;
-    return &data->m_entries[I3D_U24(data->m_unk4)];
+    return &data->m_entries[I3D_U24(data->m_typeAndCount)];
 }
 
 void func_0022D388(void) {
@@ -12966,7 +12966,7 @@ I3rItemData *func_0022D398(I3rItem *theItem) { return theItem->m_data; }
 
 int func_0022D3A0(I3rItem *theItem) { return theItem->m_data[0].m_unk0 != 0; }
 
-unsigned int func_0022D3B0(I3rItem *theItem) { return I3D_U24(theItem->m_data[1].m_unk4); }
+unsigned int func_0022D3B0(I3rItem *theItem) { return I3D_U24(theItem->m_data[1].m_typeAndCount); }
 
 I3rItemEntry *func_0022D3C8(I3rItem *theItem, int theN) { return &theItem->m_data[1].m_entries[theN]; }
 
@@ -12975,7 +12975,7 @@ I3rItemEntry *func_0022D3E0(I3rItem *theItem) { return theItem->m_data[1].m_entr
 I3rItemEntry *func_0022D3F0(I3rItem *theItem)
 {
     I3rItemData *list = &theItem->m_data[1];
-    return &list->m_entries[I3D_U24(list->m_unk4)];
+    return &list->m_entries[I3D_U24(list->m_typeAndCount)];
 }
 
 void func_0022D410(I3rItemData *theData)
@@ -13024,7 +13024,7 @@ void func_0022D490(void) {
 void func_0022D498(void) {
 }
 
-unsigned int func_0022D4A0(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_unk4); }
+unsigned int func_0022D4A0(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_typeAndCount); }
 
 I3rItemEntry *func_0022D4B8(I3rItem *theItem, int theN) { return &theItem->m_data->m_entries[theN]; }
 
@@ -13033,7 +13033,7 @@ I3rItemEntry *func_0022D4D0(I3rItem *theItem) { return theItem->m_data[0].m_entr
 I3rItemEntry *func_0022D4E0(I3rItem *theItem)
 {
     I3rItemData *data = theItem->m_data;
-    return &data->m_entries[I3D_U24(data->m_unk4)];
+    return &data->m_entries[I3D_U24(data->m_typeAndCount)];
 }
 
 I3rItemData *func_0022D500(I3rItem *theItem) { return &theItem->m_data[1]; }
@@ -13042,15 +13042,15 @@ int func_0022D510(I3rItem *theItem) { return theItem->m_data[1].m_unk0 != 0; }
 
 void func_0022D520(I3rItemData *theData)
 {
-    if (theData->m_unk4 != 0) {
-        theData->m_unk4 = theData->m_unk4 - (__SIZE_TYPE__)theData;
+    if (theData->m_typeAndCount != 0) {
+        theData->m_typeAndCount = theData->m_typeAndCount - (__SIZE_TYPE__)theData;
     }
 }
 
 void func_0022D538(I3rItemData *theData)
 {
-    if (theData->m_unk4 != 0) {
-        theData->m_unk4 = theData->m_unk4 + (__SIZE_TYPE__)theData;
+    if (theData->m_typeAndCount != 0) {
+        theData->m_typeAndCount = theData->m_typeAndCount + (__SIZE_TYPE__)theData;
     }
 }
 
@@ -13068,7 +13068,7 @@ void func_0022D568(I3rItemData *theData)
     }
 }
 
-unsigned int func_0022D580(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_unk4); }
+unsigned int func_0022D580(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_typeAndCount); }
 
 I3rItemEntry *func_0022D598(I3rItem *theItem, int theN) { return &theItem->m_data->m_entries[theN]; }
 
@@ -13077,7 +13077,7 @@ I3rItemEntry *func_0022D5B0(I3rItem *theItem) { return theItem->m_data[0].m_entr
 I3rItemEntry *func_0022D5C0(I3rItem *theItem)
 {
     I3rItemData *data = theItem->m_data;
-    return &data->m_entries[I3D_U24(data->m_unk4)];
+    return &data->m_entries[I3D_U24(data->m_typeAndCount)];
 }
 
 I3rItemData *func_0022D5E0(I3rItem *theItem) { return &theItem->m_data[1]; }
@@ -13096,7 +13096,7 @@ void func_0022D610(void) {
 void func_0022D618(void) {
 }
 
-unsigned int func_0022D620(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_unk4); }
+unsigned int func_0022D620(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_typeAndCount); }
 
 I3rItemEntry *func_0022D638(I3rItem *theItem, int theN) { return &theItem->m_data->m_entries[theN]; }
 
@@ -13105,7 +13105,7 @@ I3rItemEntry *func_0022D650(I3rItem *theItem) { return theItem->m_data[0].m_entr
 I3rItemEntry *func_0022D660(I3rItem *theItem)
 {
     I3rItemData *data = theItem->m_data;
-    return &data->m_entries[I3D_U24(data->m_unk4)];
+    return &data->m_entries[I3D_U24(data->m_typeAndCount)];
 }
 
 I3rItemData *func_0022D680(I3rItem *theItem) { return &theItem->m_data[1]; }
@@ -13194,7 +13194,7 @@ void func_0022D818(void) {
 void func_0022D820(void) {
 }
 
-unsigned int func_0022D828(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_unk4); }
+unsigned int func_0022D828(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_typeAndCount); }
 
 I3rItemEntry *func_0022D840(I3rItem *theItem, int theN) { return &theItem->m_data->m_entries[theN]; }
 
@@ -13203,7 +13203,7 @@ I3rItemEntry *func_0022D858(I3rItem *theItem) { return theItem->m_data[0].m_entr
 I3rItemEntry *func_0022D868(I3rItem *theItem)
 {
     I3rItemData *data = theItem->m_data;
-    return &data->m_entries[I3D_U24(data->m_unk4)];
+    return &data->m_entries[I3D_U24(data->m_typeAndCount)];
 }
 
 void func_0022D888(void) {
@@ -13266,7 +13266,7 @@ void func_0022D980(void) {
 void func_0022D988(void) {
 }
 
-unsigned int func_0022D990(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_unk4); }
+unsigned int func_0022D990(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_typeAndCount); }
 
 I3rItemEntry *func_0022D9A8(I3rItem *theItem, int theN) { return &theItem->m_data->m_entries[theN]; }
 
@@ -13275,7 +13275,7 @@ I3rItemEntry *func_0022D9C0(I3rItem *theItem) { return theItem->m_data[0].m_entr
 I3rItemEntry *func_0022D9D0(I3rItem *theItem)
 {
     I3rItemData *data = theItem->m_data;
-    return &data->m_entries[I3D_U24(data->m_unk4)];
+    return &data->m_entries[I3D_U24(data->m_typeAndCount)];
 }
 
 I3rItemData *func_0022D9F0(I3rItem *theItem) { return &theItem->m_data[1]; }
@@ -13288,7 +13288,7 @@ void func_0022DA10(void) {
 void func_0022DA18(void) {
 }
 
-unsigned int func_0022DA20(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_unk4); }
+unsigned int func_0022DA20(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_typeAndCount); }
 
 I3rItemEntry *func_0022DA38(I3rItem *theItem, int theN) { return &theItem->m_data->m_entries[theN]; }
 
@@ -13297,7 +13297,7 @@ I3rItemEntry *func_0022DA50(I3rItem *theItem) { return theItem->m_data[0].m_entr
 I3rItemEntry *func_0022DA60(I3rItem *theItem)
 {
     I3rItemData *data = theItem->m_data;
-    return &data->m_entries[I3D_U24(data->m_unk4)];
+    return &data->m_entries[I3D_U24(data->m_typeAndCount)];
 }
 
 void func_0022DA80(void) {
@@ -13476,7 +13476,7 @@ I3rItemData *func_0022DE20(I3rItem *theItem) { return &theItem->m_data[14]; }
 
 int func_0022DE30(I3rItem *theItem) { return theItem->m_data[14].m_unk0 != 0; }
 
-unsigned int func_0022DE40(I3rItem *theItem) { return I3D_U24(theItem->m_data[15].m_unk4); }
+unsigned int func_0022DE40(I3rItem *theItem) { return I3D_U24(theItem->m_data[15].m_typeAndCount); }
 
 I3rItemEntry *func_0022DE58(I3rItem *theItem, int theN) { return &theItem->m_data[15].m_entries[theN]; }
 
@@ -13485,7 +13485,7 @@ I3rItemEntry *func_0022DE70(I3rItem *theItem) { return theItem->m_data[15].m_ent
 I3rItemEntry *func_0022DE80(I3rItem *theItem)
 {
     I3rItemData *list = &theItem->m_data[15];
-    return &list->m_entries[I3D_U24(list->m_unk4)];
+    return &list->m_entries[I3D_U24(list->m_typeAndCount)];
 }
 
 I3rItemData *func_0022DEA0(I3rItem *theItem) { return &theItem->m_data[16]; }
@@ -13580,7 +13580,7 @@ I3rItemData *func_0022DFD8(I3rItem *theItem) { return theItem->m_data; }
 
 int func_0022DFE0(I3rItem *theItem) { return theItem->m_data[0].m_unk0 != 0; }
 
-unsigned int func_0022DFF0(I3rItem *theItem) { return I3D_U24(theItem->m_data[1].m_unk4); }
+unsigned int func_0022DFF0(I3rItem *theItem) { return I3D_U24(theItem->m_data[1].m_typeAndCount); }
 
 I3rItemEntry *func_0022E008(I3rItem *theItem, int theN) { return &theItem->m_data[1].m_entries[theN]; }
 
@@ -13608,7 +13608,7 @@ I3rItemEntry *func_0022E0C0(I3rItem *theItem) { return theItem->m_data[1].m_entr
 I3rItemEntry *func_0022E0D0(I3rItem *theItem)
 {
     I3rItemData *list = &theItem->m_data[1];
-    return &list->m_entries[I3D_U24(list->m_unk4)];
+    return &list->m_entries[I3D_U24(list->m_typeAndCount)];
 }
 
 void func_0022E0F0(void) {
@@ -13629,7 +13629,7 @@ void func_0022E110(void) {
 void func_0022E118(void) {
 }
 
-unsigned int func_0022E120(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_unk4); }
+unsigned int func_0022E120(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_typeAndCount); }
 
 I3rItemEntry *func_0022E138(I3rItem *theItem, int theN) { return &theItem->m_data->m_entries[theN]; }
 
@@ -13638,7 +13638,7 @@ I3rItemEntry *func_0022E150(I3rItem *theItem) { return theItem->m_data[0].m_entr
 I3rItemEntry *func_0022E160(I3rItem *theItem)
 {
     I3rItemData *data = theItem->m_data;
-    return &data->m_entries[I3D_U24(data->m_unk4)];
+    return &data->m_entries[I3D_U24(data->m_typeAndCount)];
 }
 
 void i3rItemPointerTablePackAltTableEntries(I3rItemPointerTable *theTable)
@@ -13685,7 +13685,7 @@ void i3rItemPointerTableUnpackAltTableEntries(I3rItemPointerTable *theTable)
     }
 }
 
-unsigned int func_0022E240(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_unk4); }
+unsigned int func_0022E240(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_typeAndCount); }
 
 I3rItemEntry *func_0022E258(I3rItem *theItem, int theN) { return &theItem->m_data->m_entries[theN]; }
 
@@ -13694,7 +13694,7 @@ I3rItemEntry *func_0022E270(I3rItem *theItem) { return theItem->m_data[0].m_entr
 I3rItemEntry *func_0022E280(I3rItem *theItem)
 {
     I3rItemData *data = theItem->m_data;
-    return &data->m_entries[I3D_U24(data->m_unk4)];
+    return &data->m_entries[I3D_U24(data->m_typeAndCount)];
 }
 
 void func_0022E2A0(I3rItemData *theData)
@@ -13711,7 +13711,7 @@ void func_0022E2B8(I3rItemData *theData)
     }
 }
 
-unsigned int func_0022E2D0(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_unk4); }
+unsigned int func_0022E2D0(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_typeAndCount); }
 
 I3rItemEntry *func_0022E2E8(I3rItem *theItem, int theN) { return &theItem->m_data->m_entries[theN]; }
 
@@ -13739,7 +13739,7 @@ I3rItemEntry *func_0022E390(I3rItem *theItem) { return theItem->m_data[0].m_entr
 I3rItemEntry *func_0022E3A0(I3rItem *theItem)
 {
     I3rItemData *data = theItem->m_data;
-    return &data->m_entries[I3D_U24(data->m_unk4)];
+    return &data->m_entries[I3D_U24(data->m_typeAndCount)];
 }
 
 I3rItemData *func_0022E3C0(I3rItem *theItem) { return &theItem->m_data[1]; }
@@ -13752,7 +13752,7 @@ void func_0022E3E0(void) {
 void func_0022E3E8(void) {
 }
 
-unsigned int func_0022E3F0(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_unk4); }
+unsigned int func_0022E3F0(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_typeAndCount); }
 
 I3rItemEntry *func_0022E408(I3rItem *theItem, int theN) { return &theItem->m_data->m_entries[theN]; }
 
@@ -13761,7 +13761,7 @@ I3rItemEntry *func_0022E420(I3rItem *theItem) { return theItem->m_data[0].m_entr
 I3rItemEntry *func_0022E430(I3rItem *theItem)
 {
     I3rItemData *data = theItem->m_data;
-    return &data->m_entries[I3D_U24(data->m_unk4)];
+    return &data->m_entries[I3D_U24(data->m_typeAndCount)];
 }
 
 I3rItemData *func_0022E450(I3rItem *theItem) { return &theItem->m_data[1]; }
@@ -13774,7 +13774,7 @@ void func_0022E470(void) {
 void func_0022E478(void) {
 }
 
-unsigned int func_0022E480(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_unk4); }
+unsigned int func_0022E480(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_typeAndCount); }
 
 I3rItemEntry *func_0022E498(I3rItem *theItem, int theN) { return &theItem->m_data->m_entries[theN]; }
 
@@ -13783,7 +13783,7 @@ I3rItemEntry *func_0022E4B0(I3rItem *theItem) { return theItem->m_data[0].m_entr
 I3rItemEntry *func_0022E4C0(I3rItem *theItem)
 {
     I3rItemData *data = theItem->m_data;
-    return &data->m_entries[I3D_U24(data->m_unk4)];
+    return &data->m_entries[I3D_U24(data->m_typeAndCount)];
 }
 
 I3rItemData *func_0022E4E0(I3rItem *theItem) { return &theItem->m_data[1]; }
@@ -13796,7 +13796,7 @@ void func_0022E500(void) {
 void func_0022E508(void) {
 }
 
-unsigned int func_0022E510(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_unk4); }
+unsigned int func_0022E510(I3rItem *theItem) { return I3D_U24(theItem->m_data->m_typeAndCount); }
 
 I3rItemEntry *func_0022E528(I3rItem *theItem, int theN) { return &theItem->m_data->m_entries[theN]; }
 
@@ -13824,14 +13824,14 @@ I3rItemEntry *func_0022E5D0(I3rItem *theItem) { return theItem->m_data[0].m_entr
 I3rItemEntry *func_0022E5E0(I3rItem *theItem)
 {
     I3rItemData *data = theItem->m_data;
-    return &data->m_entries[I3D_U24(data->m_unk4)];
+    return &data->m_entries[I3D_U24(data->m_typeAndCount)];
 }
 
 I3rItemData *func_0022E600(I3rItem *theItem) { return &theItem->m_data[1]; }
 
 int func_0022E610(I3rItem *theItem) { return theItem->m_data[1].m_unk0 != 0; }
 
-unsigned int func_0022E620(I3rItem *theItem) { return I3D_U24(theItem->m_data[2].m_unk4); }
+unsigned int func_0022E620(I3rItem *theItem) { return I3D_U24(theItem->m_data[2].m_typeAndCount); }
 
 I3rItemEntry *func_0022E638(I3rItem *theItem, int theN) { return &theItem->m_data[2].m_entries[theN]; }
 
@@ -13859,10 +13859,10 @@ I3rItemEntry *func_0022E6F0(I3rItem *theItem) { return theItem->m_data[2].m_entr
 I3rItemEntry *func_0022E700(I3rItem *theItem)
 {
     I3rItemData *list = &theItem->m_data[2];
-    return &list->m_entries[I3D_U24(list->m_unk4)];
+    return &list->m_entries[I3D_U24(list->m_typeAndCount)];
 }
 
-unsigned int func_0022E720(I3rItem *theItem) { return I3D_U24(theItem->m_data[3].m_unk4); }
+unsigned int func_0022E720(I3rItem *theItem) { return I3D_U24(theItem->m_data[3].m_typeAndCount); }
 
 I3rItemEntry *func_0022E738(I3rItem *theItem, int theN) { return &theItem->m_data[3].m_entries[theN]; }
 
@@ -13890,7 +13890,7 @@ I3rItemEntry *func_0022E7F0(I3rItem *theItem) { return theItem->m_data[3].m_entr
 I3rItemEntry *func_0022E800(I3rItem *theItem)
 {
     I3rItemData *list = &theItem->m_data[3];
-    return &list->m_entries[I3D_U24(list->m_unk4)];
+    return &list->m_entries[I3D_U24(list->m_typeAndCount)];
 }
 
 I3rItemData *func_0022E820(I3rItem *theItem) { return &theItem->m_data[4]; }
@@ -13908,8 +13908,8 @@ void i3dBlendNodeKeyframes(I3dVector (*theOut)[3], const I3mRoot *theFirst, cons
     int sampledA;
     int sampledB;
 
-    keys.m_first = i3mNodeFindKeyframeAtTime(theNodeA, theFirst->m_unk24, theTimeA);
-    keys.m_second = i3mNodeFindKeyframeAtTime(theNodeB, theSecond->m_unk24, theTimeB);
+    keys.m_first = i3mNodeFindKeyframeAtTime(theNodeA, theFirst->m_timeTable, theTimeA);
+    keys.m_second = i3mNodeFindKeyframeAtTime(theNodeB, theSecond->m_timeTable, theTimeB);
     selected = keys;
     sampledA = i3dSampleKeyframeAtTime(selected.m_first, theOut, theFlags, theFirst, theTimeA);
     sampledB = i3dSampleKeyframeAtTime(selected.m_second, &sample, theFlags, theSecond, theTimeB);
@@ -13927,7 +13927,7 @@ void i3dBlendNodeKeyframes(I3dVector (*theOut)[3], const I3mRoot *theFirst, cons
 float i3mRootGetMotionFrameCount(void *theRoot)
 {
     const I3mRoot *root = (const I3mRoot *)theRoot;
-    return root->m_unk18;
+    return root->m_duration;
 }
 
 void i3mRootSamplePosture(void *theRoot, I3dVector (*theOut)[3], int theFlags, float theTime)
@@ -13944,7 +13944,7 @@ void i3mRootSamplePosture(void *theRoot, I3dVector (*theOut)[3], int theFlags, f
             const unsigned short *keyframe;
 
             --remaining;
-            keyframe = i3mNodeFindKeyframeAtTime(&root->m_nodes[index++], root->m_unk24, theTime);
+            keyframe = i3mNodeFindKeyframeAtTime(&root->m_nodes[index++], root->m_timeTable, theTime);
             i3dSampleKeyframeAtTime(keyframe, posture, theFlags, root, theTime);
             ++posture;
         } while (remaining != 0);
@@ -13966,7 +13966,7 @@ void i3mRootSamplePosturePerNodeTimes(void *theRoot, I3dVector (*theOut)[3], con
             const unsigned short *keyframe;
 
             --remaining;
-            keyframe = i3mNodeFindKeyframeAtTime(&root->m_nodes[index++], root->m_unk24, *time);
+            keyframe = i3mNodeFindKeyframeAtTime(&root->m_nodes[index++], root->m_timeTable, *time);
             i3dSampleKeyframeAtTime(keyframe, posture, theFlags, root, *time);
             ++posture;
             ++time;
@@ -14071,7 +14071,7 @@ void i3mRootBlendIntoPosture(void *theRoot, I3dVector (*theOut)[3], int theFlags
             int sampled;
 
             offset += sizeof(*node);
-            keyframe = i3mNodeFindKeyframeAtTime(node, root->m_unk24, theTime);
+            keyframe = i3mNodeFindKeyframeAtTime(node, root->m_timeTable, theTime);
             sampled = i3dSampleKeyframeAtTime(keyframe, &sample, theFlags, root, theTime);
             target = posture;
             source = posture++;
@@ -14104,7 +14104,7 @@ void i3mRootBlendIntoPosturePerNodeRates(void *theRoot, I3dVector (*theOut)[3], 
             int sampled;
 
             offset += sizeof(*node);
-            keyframe = i3mNodeFindKeyframeAtTime(node, root->m_unk24, theTime);
+            keyframe = i3mNodeFindKeyframeAtTime(node, root->m_timeTable, theTime);
             sampled = i3dSampleKeyframeAtTime(keyframe, &sample, theFlags, root, theTime);
             target = posture;
             source = posture++;
@@ -14139,7 +14139,7 @@ void i3mRootBlendIntoPosturePerNodeTimes(void *theRoot, I3dVector (*theOut)[3], 
             int sampled;
 
             offset += sizeof(*node);
-            keyframe = i3mNodeFindKeyframeAtTime(node, root->m_unk24, *time);
+            keyframe = i3mNodeFindKeyframeAtTime(node, root->m_timeTable, *time);
             buffer = &sample;
             sampled = i3dSampleKeyframeAtTime(keyframe, buffer, theFlags, root, *time++);
             target = posture;
@@ -14163,7 +14163,7 @@ void i3mRootBlendIntoPosturePerNodeTimesRates(const void *theRoot, I3dVector (*t
 
     for (index = 0; index < count; ++index) {
         const unsigned short *keyframe =
-            i3mNodeFindKeyframeAtTime(&root->m_nodes[index], root->m_unk24, theTimes[index]);
+            i3mNodeFindKeyframeAtTime(&root->m_nodes[index], root->m_timeTable, theTimes[index]);
 
         if (i3dSampleKeyframeAtTime(keyframe, &sample, theFlags, root, theTimes[index])) {
             func_0022F610(&theOut[index], &theOut[index], &sample, theRates[index]);
@@ -14347,7 +14347,7 @@ void i3dDecodeKeyframeWindow(I3dVector (*theOut)[3], const unsigned short *theKe
     i3dDecodeKeyframePair(theOut, theKeyframe, theRoot);
     flags &= 0x222;
     if (flags != 0) {
-        flags = theRoot->m_unk10;
+        flags = theRoot->m_encodingMask;
         flags >>= 1;
         flags &= 1;
 
@@ -14378,7 +14378,7 @@ int i3dSampleKeyframeAtTime(const unsigned short *theKeyframe, I3dVector (*theOu
     if (theRoot == 0) {
         return 0;
     }
-    times = theRoot->m_unk24;
+    times = theRoot->m_timeTable;
     start = times[theKeyframe[0]];
     if (theTime < start) {
         rate = 1.0f;
@@ -14392,7 +14392,7 @@ int i3dSampleKeyframeAtTime(const unsigned short *theKeyframe, I3dVector (*theOu
         i3dDecodeSingleKeyframe(theOut, theKeyframe, theRoot);
         return 1;
     }
-    if ((theFlags & 0x222) && (theRoot->m_unk10 & 4)) {
+    if ((theFlags & 0x222) && (theRoot->m_encodingMask & 4)) {
         theFlags = (theFlags & ~0x222) | ((theFlags & 0x222) >> 1);
     }
     func_0022FD58(theKeyframe, theRoot, theOut, theFlags, rate);
@@ -14403,14 +14403,14 @@ INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00230258);
 
 unsigned short i3mTrackGetKeyframeCount(const I3mTrack *theTrack)
 {
-    return theTrack->m_unk06;
+    return theTrack->m_keyCount;
 }
 
 const unsigned short *i3mNodeFindKeyframeAtTime(const I3mNode *theNode, const float *theTimes,
                                      float theTime)
 {
-    int stride = (unsigned char)theNode->m_unk04;
-    int count = theNode->m_unk06;
+    int stride = (unsigned char)theNode->m_keyStride;
+    int count = theNode->m_keyCount;
     register const unsigned short *keys PS2_REG("$4");
     const unsigned short *key = 0;
     register const unsigned short *base PS2_REG("$12");
@@ -14422,7 +14422,7 @@ const unsigned short *i3mNodeFindKeyframeAtTime(const I3mNode *theNode, const fl
     if (count == 0) {
         goto done;
     }
-    keys = theNode->m_unk08;
+    keys = theNode->m_keyframes;
     if (keys == 0) {
         goto done;
     }
@@ -14722,7 +14722,7 @@ int i3cQueryQueryShape(I3cQuery *theQuery, float *theShape, I3dMatrix *theMat, I
     int i, j;
 
     root = (const I3cRoot *)theQuery->m_root;
-    anyGroup = theQuery->m_unk20 != 0;
+    anyGroup = theQuery->m_allGroups != 0;
     count = root->m_nodeCount;
     hits = 0;
     perNode = 1;
@@ -14732,7 +14732,7 @@ int i3cQueryQueryShape(I3cQuery *theQuery, float *theShape, I3dMatrix *theMat, I
     context.m_shape = (const float *)shape;
     context.m_query = theQuery;
     context.m_group = 0;
-    twoSided = root->m_unk12 != 0;
+    twoSided = root->m_twoSided != 0;
     if (theScaled) {
         if (D_002DB634) {
             context.m_mat = (I3dMatrix *)scale;
@@ -14787,20 +14787,20 @@ int i3cQueryQueryShape(I3cQuery *theQuery, float *theShape, I3dMatrix *theMat, I
         }
         context.m_group = i;
         {
-            int entries = root->m_nodes[i].m_unk04;
+            int entries = root->m_nodes[i].m_entryCount;
 
             for (j = 0; j < entries; ++j) {
-                I3cNodeEntry *entry = &root->m_nodes[i].m_unk08[j];
+                I3cNodeEntry *entry = &root->m_nodes[i].m_entries[j];
 
                 if (anyGroup || entry->m_group == theQuery->m_group) {
-                    theQuery->m_unk1C = (int)entry;
+                    theQuery->m_nodeEntry = (int)entry;
                     if (theScaled) {
                         i3dMultiplyVectorLanes(center, entry->m_center, scale[0]);
                         i3dMultiplyVectorLanes(extent, entry->m_extent, scale[0]);
-                        hits += i3dTraverseBvhNode(&context, entry->m_unk28, (I3dVector *)entry->m_unk2C, center,
+                        hits += i3dTraverseBvhNode(&context, entry->m_bvhRoot, (I3dVector *)entry->m_vertices, center,
                                               extent, twoSided);
                     } else {
-                        hits += i3dTraverseBvhNode(&context, entry->m_unk28, (I3dVector *)entry->m_unk2C,
+                        hits += i3dTraverseBvhNode(&context, entry->m_bvhRoot, (I3dVector *)entry->m_vertices,
                                               entry->m_center, entry->m_extent, twoSided);
                     }
                 }
@@ -14928,21 +14928,21 @@ int i3dInterpolateTriangleAttrs(float *theOut, const I3cQuery *theQuery, const u
                   const I3dVector *theVertices, const float *theDefault, const I3dVector thePoint)
 {
     int ret = 0;
-    const I3cNodeEntry *entry = (const I3cNodeEntry *)theQuery->m_unk1C;
-    const I3cTriangleAttr *table = (const I3cTriangleAttr *)entry->m_unk24;
+    const I3cNodeEntry *entry = (const I3cNodeEntry *)theQuery->m_nodeEntry;
+    const I3cTriangleAttr *table = (const I3cTriangleAttr *)entry->m_triAttrs;
     register const float *def PS2_REG("$17") = theDefault;
 
     if (table != 0) {
         const I3cRoot *root = (const I3cRoot *)theQuery->m_root;
         const I3cTriangleAttr *attr = &table[theTriangle[3]];
-        unsigned int stride = root->m_unk11;
+        unsigned int stride = root->m_attrStride;
         const unsigned char *base = (const unsigned char *)(root + 1);
         I3cAttrPtrs verts;
         {
             I3cAttrPtrs tmp;
-            tmp.p[0] = (const float *)(base + attr->m_unk00[0] * stride);
-            tmp.p[1] = (const float *)(base + attr->m_unk00[1] * stride);
-            tmp.p[2] = (const float *)(base + attr->m_unk00[2] * stride);
+            tmp.p[0] = (const float *)(base + attr->m_vertexIndices[0] * stride);
+            tmp.p[1] = (const float *)(base + attr->m_vertexIndices[1] * stride);
+            tmp.p[2] = (const float *)(base + attr->m_vertexIndices[2] * stride);
             verts = tmp;
         }
         {
@@ -14950,7 +14950,7 @@ int i3dInterpolateTriangleAttrs(float *theOut, const I3cQuery *theQuery, const u
 
             i3dComputeBarycentricWeights(weights, theVertices, theTriangle, thePoint);
 
-            switch (attr->m_unk06 >> 4) {
+            switch (attr->m_attrMode >> 4) {
             default:
                 __builtin_memset(theOut, 0, 20);
                 break;
@@ -14987,7 +14987,7 @@ int i3dInterpolateTriangleAttrs(float *theOut, const I3cQuery *theQuery, const u
                 theOut[4] = verts.p[0][2] * weights[0] + verts.p[1][2] * weights[1] + verts.p[2][2] * weights[2];
                 break;
             }
-            ret = attr->m_unk06 >> 4;
+            ret = attr->m_attrMode >> 4;
         }
     }
     return ret;

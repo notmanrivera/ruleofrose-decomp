@@ -23,10 +23,10 @@ struct I3cQuery {
     int m_group;                    // +0x0C: -1: all
     int (*m_func)(I3cQuery *theQuery, void *, unsigned short *theTri, float (*theVert)[4],
                   float *theNormal, float *theHit);   // +0x10
-    int m_unk14;                    // +0x14
+    int m_nodeFunc;                    // +0x14
     void *m_user;                   // +0x18
-    int m_unk1C;                    // +0x1C
-    int m_unk20;                    // +0x20
+    int m_nodeEntry;                    // +0x1C
+    int m_allGroups;                    // +0x20
     int m_unk24;                    // +0x24
     int m_unk28;                    // +0x28
     int m_unk2C;                    // +0x2C

@@ -6,10 +6,10 @@
 typedef struct I3dTextureCacheNode I3dTextureCacheNode;
 
 typedef struct I3dTextureResource {
-    union { struct I3dTextureResource *m_unk00; };
-    union { unsigned int m_unk04; };
+    union { struct I3dTextureResource *m_owner; };
+    union { unsigned int m_blockCount; };
     I3dTextureCacheNode *m_cacheNode;
-    unsigned int m_unk0C;
+    unsigned int m_acquireStamp;
 } I3dTextureResource;
 
 typedef struct I3dPictureLevel {
@@ -17,8 +17,8 @@ typedef struct I3dPictureLevel {
     union { unsigned long long m_trxreg; };
     union { void *m_pixels; };
     union { int m_qwordCount; };
-    union { int m_unk18; };
-    union { int m_unk1C; };
+    union { int m_baseBlock; };
+    union { int m_bufferWidth; };
 } I3dPictureLevel;
 
 typedef struct I3dPictureDesc {
@@ -47,7 +47,7 @@ struct I3dPicture {
     I3dTextureResource m_resource;
 #endif
     union { unsigned int m_unk10; };
-    union { unsigned int m_unk14; };
+    union { unsigned int m_isVramResident; };
     union { unsigned long long m_tex0; };   // +0x18: GS TEX0 register
     union { unsigned long long m_tex1; };   // +0x20: GS TEX1 register
 #if defined(__cplusplus) && !defined(TARGET_PC)
@@ -58,9 +58,9 @@ struct I3dPicture {
     int m_height;                   // +0x128
     unsigned char m_pad12C[4];
 #else
-    union { unsigned long long m_unk28; };
-    union { unsigned long long m_unk30; };
-    union { unsigned long long m_unk38; };
+    union { unsigned long long m_tex2; };
+    union { unsigned long long m_mipBasesLow; };
+    union { unsigned long long m_mipBasesHigh; };
     union {
         I3dPictureLevel m_levels[7];
         struct {
@@ -68,7 +68,7 @@ struct I3dPicture {
             void *m_pixels;
         };
     };
-    union { unsigned int m_unk120; };
+    union { unsigned int m_levelCount; };
     union { int m_width; };         // in pixels
     union { int m_height; };
     unsigned char m_pad12C[4];
