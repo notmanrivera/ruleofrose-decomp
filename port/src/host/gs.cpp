@@ -20,6 +20,7 @@
 #include <algorithm>
 #include <mutex>
 #include <thread>
+#include <type_traits>
 #include <unordered_map>
 
 namespace ror {
@@ -233,6 +234,9 @@ static struct {
     float q;                // from the last packed ST
     Vertex v[3];
     int count;              // vertices waiting
+    SentCorner left[2];     // the last two of a strip, if `left_waits`: then they are v[0] and v[1], for whoever asks
+    uint64_t left_offset;   // XYOFFSET then
+    bool left_waits, left_xyzf;
     uint32_t cbp0, cbp1;
     uint32_t tx, ty;        // the transfer's place
     uint64_t pending;       // bits of a transfer left over between words
@@ -2399,11 +2403,12 @@ static uint64_t draw_rows(const Queue &q, Rows rows);
 
 static bool g_hw_solid;                     // the draw is part of the scene
 static bool g_hw_goes_on;                   // the same state again is the same draw: it reads nothing it draws
+static bool g_hw_strips;                    // a strip is only its corners: see strip_quickly
 
 static void hw_begin()
 {
     hw_flush();
-    g_state_changed = g_hw_goes_on = false;
+    g_state_changed = g_hw_goes_on = g_hw_strips = false;
     Draw &d = g_hw_draw;
     d = Draw{};
     setup(d);
@@ -2513,7 +2518,10 @@ static void hw_begin()
     const Range texture = d.tme ? picture_range(d.tex.psm, d.tex.bp[0], d.tex.bw[0], 1u << d.tex.th) : Range{0, 0};
     const Range palette = indexed ? g_clut_load.from : Range{0, 0};
     const auto drawn = [&](Range r) { return overlap(r, frame) || (d.zwrite && overlap(r, depth)); };
-    g_hw_goes_on = !s.reads_picture() && !drawn(texture) && !drawn(palette);
+    const bool reads = s.reads_picture();
+    g_hw_goes_on = !reads && !drawn(texture) && !drawn(palette);
+    // Each corner of its own colour, and nobody asks how depth goes with distance (hw_scene_done).
+    g_hw_strips = !reads && s.texture != s.target && d.iip && !(g_hw_solid && d.tme && g_enhance.corners != 0.0f);
 }
 
 static void vertex(uint32_t xy, uint32_t z, uint32_t fog, bool kick);
@@ -2651,6 +2659,92 @@ struct SentCorners {
 #endif
 };
 
+#ifdef __ARM_NEON
+// What is nearly all of the game: a strip as VU1's thread sends it, each corner of its own colour. A corner is in registers once,
+// and all that is asked of it is done there. The corners that its triangles need, from the first of them on, go to `c`, three
+// numbers for each triangle to `to`. In a strip those are always the last three that were made: one that is left out has the two before
+// it made for the next, or they are there. How many were made; 0: one is deeper than a float says to the bit, make them the other way.
+enum class Fog { ONE, FIRST, WITH_Z };          // the register's, the one before each corner, or XYZF2's
+template <Fog FOG> static uint32_t strip_made(const SentCorner *p, uint32_t begin, uint32_t loops, int32x2_t start, float fog, GlVertex *c, uint32_t first, uint16_t *&index, GlBounds &bounds)
+{
+    float32x4_t low = vld1q_f32(bounds.low), high = vld1q_f32(bounds.high);
+    uint8x8_t dark = vdup_n_u8(255), light = vdup_n_u8(0);
+    uint32x2_t deepest = vdup_n_u32(0);
+    const int32x2_t by = {-4, FOG == Fog::WITH_Z ? -4 : 0};
+    const uint32x2_t bits = {255, FOG == Fog::WITH_Z ? 0xFFFFFF : ~0u}, second = {0, ~0u};
+    const float32x2_t same = vdup_n_f32(fog);
+    float *v = &c[first].x;
+    uint16_t *to = index;
+    uint32_t next = 0, three = first | (first + 1) << 16;          // less three: the last three's
+    for (uint32_t k = begin; k < loops; k++) {
+        __builtin_prefetch(p + k + 8);
+        if (p[k].flags & 0x8000)
+            continue;
+        const SentCorner *from = p + (k - next >= 2 ? k - 2 : next), *const last = p + k;
+        next = k + 1;
+        do {
+            const uint32x4_t a = vld1q_u32((const uint32_t *)from), b = vld1q_u32((const uint32_t *)from + 4);       // s t q z, xy flags rgba fog
+            const int32x4_t place = vreinterpretq_s32_u32(vmovl_u16(vreinterpret_u16_u32(vget_low_u32(b))));
+            const uint32x2_t with_fog = FOG == Fog::WITH_Z ? vreinterpret_u32_s32(vget_high_s32(place)) : vget_high_u32(b);
+            const uint32x2_t end = vbsl_u32(second, vget_high_u32(a), vreinterpret_u32_u64(vshr_n_u64(vreinterpret_u64_u32(with_fog), 32)));
+            const uint32x2_t fog_z = vand_u32(vshl_u32(end, by), bits);
+            const float32x2_t fz = vcvt_f32_u32(fog_z), xy = vcvt_n_f32_s32(vsub_s32(vget_low_s32(place), start), 4);
+            const float32x2_t st = vreinterpret_f32_u32(vget_low_u32(a)), q = vreinterpret_f32_u32(vget_high_u32(a));
+            const float32x4_t at = vcombine_f32(xy, vext_f32(fz, st, 1));
+            const uint8x8_t rgba = vreinterpret_u8_u32(vget_high_u32(b));
+            vst1q_f32(v, at);                           // a GlVertex, from its first number to its last
+            v += 4;
+            vst1_f32(v, vext_f32(st, q, 1));
+            v += 2;
+            vst1q_f32(v, vcvtq_f32_u32(vmovl_u16(vget_low_u16(vmovl_u8(rgba)))));
+            v += 4;
+            vst1_lane_f32(v, FOG == Fog::ONE ? same : fz, 0);
+            v++;
+            low = vminq_f32(low, at);
+            high = vmaxq_f32(high, at);
+            dark = vmin_u8(dark, rgba);
+            light = vmax_u8(light, rgba);
+            deepest = vmax_u32(deepest, fog_z);
+            three += 0x10001;
+        } while (from++ != last);
+        const uint32_t two = three - 0x30003;
+        memcpy(to, &two, 4);
+        to[2] = (uint16_t)((two >> 16) + 1);
+        to += 3;
+    }
+    if (vget_lane_u32(deepest, 1) >> 24)
+        return 0;
+    const auto floats = [](uint8x8_t x) { return vcvtq_f32_u32(vmovl_u16(vget_low_u16(vmovl_u8(x)))); };
+    vst1q_f32(bounds.low, low);
+    vst1q_f32(bounds.high, high);
+    vst1q_f32(bounds.dark, vminq_f32(vld1q_f32(bounds.dark), floats(dark)));
+    vst1q_f32(bounds.light, vmaxq_f32(vld1q_f32(bounds.light), floats(light)));
+    index = to;
+    static_assert(sizeof(GlVertex) == 11 * 4, "what is written above");
+    return (three & 0xFFFF) - first;
+}
+#endif
+
+// The registers after a strip or a fan that ends with these two: as after all of its packet. The corners wait for left_made.
+static inline void left_behind(const SentCorner &old, const SentCorner &last, bool fog_first, bool xyzf, uint64_t offset)
+{
+    uint32_t stq[3];
+    memcpy(stq, last.stq, 12);
+    g.st = stq[0] | (uint64_t)stq[1] << 32;
+    g.rgbaq = last.rgba | (uint64_t)stq[2] << 32;
+    memcpy(&g.q, &stq[2], 4);
+    g.left[0] = old;
+    g.left[1] = last;
+    if (fog_first)
+        g.fog = (uint64_t)(last.fog >> 4 & 255) << 56;
+    else if (!xyzf)
+        g.left[0].fog = g.left[1].fog = (uint32_t)field(g.fog, 56, 8) << 4;
+    g.left_offset = offset;
+    g.left_xyzf = xyzf;
+    g.left_waits = true;
+    g.count = 2;
+}
+
 // The registers are after it as after all of the packet. False: nothing done.
 template <class From> static bool hw_corners(const From &from, uint32_t loops)
 {
@@ -2662,20 +2756,35 @@ template <class From> static bool hw_corners(const From &from, uint32_t loops)
     while (begin < loops && from.skips(begin))
         begin++;
     // A strip goes on from its last two corners, a fan from its first and its last.
+    const uint64_t offset = g.ctx[field(prim, 9, 1)].xyoffset;
+    const int32_t left = (int32_t)field(offset, 0, 16), top = (int32_t)field(offset, 32, 16);
     const auto leave = [&] {
+        if constexpr (std::is_same<From, SentCorners>::value)
+            return left_behind(from.p[type == 5 ? 0 : loops - 2], from.p[loops - 1], from.fog_first, from.xyzf, offset);
         for (const uint32_t k : {type == 5 ? 0 : loops - 2, loops - 1}) {
-            uint32_t xyz[3], stq[3];
+            Vertex &v = g.v[k == loops - 1];
+            uint32_t xyz[3];
             from.at(k, xyz);
-            float f[3];
-            from.texture(k, f);
-            memcpy(stq, f, 12);
-            g.st = stq[0] | (uint64_t)stq[1] << 32;
-            g.rgbaq = from.colour(k) | (uint64_t)stq[2] << 32;
-            g.q = f[2];
+            v.x = (float)((int32_t)(xyz[0] & 0xFFFF) - left) / 16.0f;
+            v.y = (float)((int32_t)(xyz[1] & 0xFFFF) - top) / 16.0f;
+            v.z = from.xyzf ? xyz[2] >> 4 & 0xFFFFFF : xyz[2];
             if (from.fog_first)
                 g.fog = (uint64_t)from.first_fog(k) << 56;
-            vertex((xyz[0] & 0xFFFF) | xyz[1] << 16, from.xyzf ? xyz[2] >> 4 & 0xFFFFFF : xyz[2], from.xyzf ? from.fog(k) : field(g.fog, 56, 8), false);
+            v.fog = (float)(from.xyzf ? from.fog(k) : field(g.fog, 56, 8));
+            from.texture(k, &v.s);
+#ifdef __ARM_NEON
+            vst1q_f32(v.c, vcvtq_f32_u32(from.colours(k)));
+#else
+            for (int n = 0; n < 4; n++)
+                v.c[n] = (float)(from.colour(k) >> 8 * n & 255);
+#endif
         }
+        uint32_t stq[3];
+        memcpy(stq, &g.v[1].s, 12);
+        g.st = stq[0] | (uint64_t)stq[1] << 32;
+        g.rgbaq = from.colour(loops - 1) | (uint64_t)stq[2] << 32;
+        g.q = g.v[1].q;
+        g.count = 2;
     };
     if (begin == loops) {                       // beside the picture, or its back to the eye: nothing of it draws
         leave();
@@ -2689,10 +2798,8 @@ template <class From> static bool hw_corners(const From &from, uint32_t loops)
     g_hw_frame->dirty = true;
     if (g_hw_depth && d.zwrite)
         g_hw_depth->dirty = true;
-    const uint64_t offset = g.ctx[field(prim, 9, 1)].xyoffset;
-    const int32_t left = (int32_t)field(offset, 0, 16), top = (int32_t)field(offset, 32, 16);
     const float fog = (float)field(g.fog, 56, 8);
-    const bool measured = g_hw_solid && d.tme, flat = !d.iip, fogs = from.xyzf || from.fog_first;
+    const bool solid = g_hw_solid && d.tme, measured = solid && g_enhance.corners != 0.0f, flat = !d.iip, fogs = from.xyzf || from.fog_first;
     if (g_hw_batch.corners.size() + 3 * (size_t)loops > GlTriangles::MOST)
         hw_flush();
     // Each corner is made when the first of its triangles is: in a strip that turns its back to the eye, most never are.
@@ -2705,6 +2812,7 @@ template <class From> static bool hw_corners(const From &from, uint32_t loops)
 #ifdef __ARM_NEON
     const int32x2_t start = {left, top};
 #endif
+    g_hw_batch.bounded = false;
     const auto make = [&](uint32_t k) __attribute__((always_inline)) {
         GlVertex &v = c[made];
         uint32_t xyz[3];
@@ -2735,7 +2843,7 @@ template <class From> static bool hw_corners(const From &from, uint32_t loops)
         from.ahead(k);
         if (from.skips(k))
             continue;
-        g_hw_scene.triangles += measured;
+        g_hw_scene.triangles += solid;
         if (flat) {                             // all of its last one's colour: nobody else's corners
             const uint32_t rgba = from.colour(k);
             for (const uint32_t n : {type == 5 ? 0 : k - 2, k - 1, k}) {
@@ -2775,8 +2883,59 @@ bool gs_corners(const uint32_t *p, uint32_t loops, uint32_t each, bool fog_first
 {
     return hw_corners(PackedCorners{p, each, fog_first, xyzf}, loops);
 }
+#ifdef __ARM_NEON
+// hw_corners for a strip that strip_made can do. False: nothing done but hw_begin.
+static bool strip_quickly(const SentCorner *p, uint32_t loops, bool fog_first, bool xyzf)
+{
+    const uint32_t prim = (uint32_t)(g.prmodecont & 1 ? g.prim : g.prmode);
+    if ((g.prim & 7) != 4 || g.count || !g_hw_scale || g_skip_drawing || g_trace || (prim >> 8 & 1) || loops < 3)
+        return false;
+    const uint64_t offset = g.ctx[prim >> 9 & 1].xyoffset;
+    uint32_t begin = 2;
+    while (begin < loops && p[begin].flags & 0x8000)
+        begin++;
+    if (begin != loops) {
+        if (g_state_changed)
+            hw_begin();
+        if (!g_hw_strips)
+            return false;
+        GlTriangles &t = g_hw_batch;
+        if (t.corners.size() + loops > GlTriangles::MOST)
+            hw_flush();
+        const size_t old = t.corners.size(), old_index = t.index.size();
+        if (!old)
+            t.bounds = GlBounds();
+        else if (!t.bounded)
+            return false;
+        t.corners.resize(old + loops);
+        t.index.resize(old_index + 3 * (size_t)(loops - 2));
+        uint16_t *to = t.index.data() + old_index;
+        const auto make = xyzf ? strip_made<Fog::WITH_Z> : fog_first ? strip_made<Fog::FIRST> : strip_made<Fog::ONE>;
+        const uint32_t made = make(p, begin, loops, int32x2_t{(int32_t)(offset & 0xFFFF), (int32_t)(offset >> 32 & 0xFFFF)}, (float)(uint32_t)(g.fog >> 56),
+                                   t.corners.data(), (uint32_t)old, to, t.bounds);
+        t.corners.resize(old + made);
+        t.index.resize(made ? (size_t)(to - t.index.data()) : old_index);
+        if (!made)
+            return false;
+        t.bounded = true;
+        g_hw_frame->dirty = true;
+        if (g_hw_depth && g_hw_draw.zwrite)
+            g_hw_depth->dirty = true;
+        if (g_hw_solid && g_hw_draw.tme)
+            g_hw_scene.triangles += (int)((t.index.size() - old_index) / 3);
+        if (t.index.size() > 60000)
+            hw_flush();
+    }
+    left_behind(p[loops - 2], p[loops - 1], fog_first, xyzf, offset);
+    return true;
+}
+#endif
 bool gs_corners(const SentCorner *p, uint32_t loops, bool fog_first, bool xyzf)
 {
+#ifdef __ARM_NEON
+    if (strip_quickly(p, loops, fog_first, xyzf))
+        return true;
+#endif
     return hw_corners(SentCorners{p, fog_first, xyzf}, loops);
 }
 
@@ -3069,8 +3228,27 @@ static void enqueue(int type, const Vertex *v, int n)
         submit();
 }
 
+// What hw_corners has left behind: nearly always the next strip begins anew, and nobody asks.
+static void left_made()
+{
+    g.left_waits = false;
+    for (int k = 0; k < 2 && g.count; k++) {
+        const SentCorner &c = g.left[k];
+        Vertex &v = g.v[k];
+        v.x = (float)((int32_t)c.x - (int32_t)field(g.left_offset, 0, 16)) / 16.0f;
+        v.y = (float)((int32_t)c.y - (int32_t)field(g.left_offset, 32, 16)) / 16.0f;
+        v.z = g.left_xyzf ? c.z >> 4 & 0xFFFFFF : c.z;
+        v.fog = (float)((g.left_xyzf ? c.flags : c.fog) >> 4 & 255);
+        memcpy(&v.s, c.stq, 12);
+        for (int n = 0; n < 4; n++)
+            v.c[n] = (float)(c.rgba >> 8 * n & 255);
+    }
+}
+
 static void vertex(uint32_t xy, uint32_t z, uint32_t fog, bool kick)
 {
+    if (g.left_waits)
+        left_made();
     const uint64_t prim = field(g.prmodecont, 0, 1) ? g.prim : g.prmode;
     const uint64_t offset = g.ctx[field(prim, 9, 1)].xyoffset;
     Vertex &v = g.v[g.count];

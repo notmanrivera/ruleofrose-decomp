@@ -100,6 +100,7 @@ struct Shape {
     bool registers;                             // else the first draw's go for all
     bool near;                                  // all strips from one small place
     int each;                                   // which of each()'s
+    bool kinds;                                 // fans, one colour for a triangle, packets that go on with the one before ...
 };
 struct Room {
     Words data;
@@ -168,6 +169,7 @@ private:
         }
         o.packets.push_back(Packet{2, at, 1 + many});
         o.registers += many;
+        m_new = true;
     }
     static uint64_t two(uint32_t a, uint32_t b) { return a | (uint64_t)b << 32; }
     void picture(const PictureRef &p, uint32_t bp, uint32_t bw, uint32_t psm, uint32_t w, uint32_t h)
@@ -206,6 +208,7 @@ private:
             o.wanted.push_back(c);
         }
         o.triangles += 2;
+        m_register = 0;
     }
     void small_target()                     // the game's shadows and its focus: something small apart, and back
     {
@@ -222,7 +225,7 @@ private:
             const uint64_t tex0 = (TEXTURES + slot * 256) | 4ull << 14 | 0x13ull << 20 | 8ull << 26 | 8ull << 30 | 1ull << 34 | (uint64_t)(PALETTES + slot * 4) << 37 | 1ull << 61;
             const uint64_t clamp = r.below(4) ? 0 : 5, test = (leaves ? 1 | 6 << 1 | 64 << 4 : 1 | 6 << 1) | 1 << 16 | 2 << 17;
             const uint64_t zbuf = ZBUF | (uint64_t)(glass && !leaves) << 32;
-            m_prim = 4 | 1 << 3 | 1 << 4 | 1 << 5 | (glass ? 1 << 6 : 0);
+            m_prim = (s.kinds && r.below(3) == 0 ? 5 : 4) | (s.kinds && r.below(4) == 0 ? 0 : 1 << 3) | 1 << 4 | 1 << 5 | (glass ? 1 << 6 : 0);
             for (int again = r.below(3) == 0; again >= 0; again--)      // some things are sent in two parts, with all of it again
                 ad({{0x3F, 0}, {0x14, 0x60}, {0x06, tex0}, {0x34, 0}, {0x36, 0}, {0x08, clamp}, {0x42, 1ull << 2 | 1ull << 6 | 128ull << 32}, {0x47, test}, {0x4E, zbuf}, {0x3D, 0x604830}});
         }
@@ -244,14 +247,29 @@ private:
         const uint32_t which = o.strips % 16;
         uint32_t at = (uint32_t)o.data.size();
         std::vector<SentCorner> c(n);
+        bool goes_on = false;
         if (again && m_near[which].corners == n) {
             at = m_near[which].at;
             memcpy(c.data(), o.data.data() + at + 4, n * sizeof(SentCorner));
         } else {
             corners(c);
-            const uint32_t tag[4] = {0x8000 | n, 4u << 28 | m_prim << 15 | 1 << 14, 0x412A | 0x1000, 0};
-            const uint32_t regs[4] = {tag[0], tag[1], 0x512A, 0};
-            o.data.append(regs, 4);
+            // The fog before each corner, as the game has it; or of the kinds: with its depth, or none, and then the last one goes on.
+            const int fog = s.kinds ? (int)r.below(3) : 0;
+            goes_on = s.kinds && m_last.size() == 2 && !m_new && r.below(3) == 0;
+            for (SentCorner &v : c) {
+                if (fog == 1) {
+                    v.flags |= (uint16_t)(v.fog & 0xFF0);
+                    v.z = r.below(65536) << 4;
+                }
+#ifndef ROR_BATCH_CHIP                          // it holds them at the largest depth, and cuts triangles for that
+                if (s.kinds && fog != 1 && r.below(40) == 0)
+                    v.z = r.bits();
+#endif
+                if (fog == 2)
+                    v.fog = r.below(256) << 4;
+            }
+            const uint32_t tag[4] = {0x8000 | n, 4u << 28 | (goes_on ? 0 : m_prim << 15 | 1 << 14), fog == 0 ? 0x512Au : fog == 1 ? 0x412Fu : 0x512Fu, 0};
+            o.data.append(tag, 4);
             o.data.append(c.data(), n * sizeof(SentCorner) / 4);
         }
         Packet p = {1, at, 1 + 2 * n};
@@ -260,24 +278,37 @@ private:
             m_near.push_back(p);
         o.packets.push_back(p);
         // What has to come of it: the plain way.
-        const auto want = [&](const SentCorner &v) {
+        std::vector<GlVertex> all;
+        std::vector<bool> shows;
+        if (goes_on)
+            all = m_last, shows = {false, false};
+        const uint32_t regs = o.data[at + 2] & 0xFFFF;
+        for (const SentCorner &v : c) {
+            if (regs != 0x512F)
+                m_fog = (regs == 0x412F ? v.flags : v.fog) >> 4 & 255;
             GlVertex g;
             g.x = (float)((int)v.x - 1792 * 16) / 16;
             g.y = (float)((int)v.y - 1824 * 16) / 16;
-            g.z = (float)v.z;
+            g.z = (float)(regs == 0x412F ? v.z >> 4 : v.z);
             memcpy(&g.s, v.stq, 12);
             for (int k = 0; k < 4; k++)
                 g.c[k] = (float)(v.rgba >> 8 * k & 255);
-            g.fog = (float)(v.fog >> 4 & 255);
-            o.wanted.push_back(g);
-        };
-        for (uint32_t k = 2; k < n; k++)
-            if (!(c[k].flags >> 15)) {
-                want(c[k - 2]);
-                want(c[k - 1]);
-                want(c[k]);
+            g.fog = (float)(regs == 0x412F ? m_fog : m_register = regs == 0x512A ? m_fog : m_register);
+            all.push_back(g);
+            shows.push_back(!(v.flags >> 15));
+        }
+        const bool fan = (m_prim & 7) == 5;
+        for (size_t k = 2; k < all.size(); k++)
+            if (shows[k]) {
+                for (const size_t n : {fan ? 0 : k - 2, k - 1, k}) {
+                    o.wanted.push_back(all[n]);
+                    if (!(m_prim >> 3 & 1))
+                        memcpy(o.wanted.back().c, all[k].c, sizeof all[k].c);
+                }
                 o.triangles++;
             }
+        m_last = {all[fan ? 0 : all.size() - 2], all.back()};
+        m_new = false;
     }
     void corners(std::vector<SentCorner> &c)
     {
@@ -306,7 +337,9 @@ private:
     Room &o;
     const Shape &s;
     Random r;
-    uint32_t m_frame, m_prim = 0;
+    uint32_t m_frame, m_prim = 0, m_fog = 0, m_register = 0;    // the last fog, and FOG's
+    std::vector<GlVertex> m_last;           // what the next packet goes on from
+    bool m_new = true;                      // but not after other registers
     std::vector<Packet> m_near;
 };
 
@@ -394,12 +427,13 @@ static int run()
     }
     make_textures(g_first);
     static const Shape kShapes[] = {
-        {"the room", 840, 63316, 0, true, false, -1},
-        {"its corners alone: all of them one draw's", 840, 63316, 0, false, false, 0},
-        {"the same from a place that is near", 840, 63316, 0, false, true, -1},
-        {"the same corners in strips of 3", 840, 63315, 3, false, false, 1},
-        {"its draws alone: one triangle in each", 840, 2520, 3, true, false, 2},
-        {"twice the draws, one triangle in each", 1680, 5040, 3, true, false, 3}};
+        {"the room", 840, 63316, 0, true, false, -1, false},
+        {"its corners alone: all of them one draw's", 840, 63316, 0, false, false, 0, false},
+        {"the same from a place that is near", 840, 63316, 0, false, true, -1, false},
+        {"the same corners in strips of 3", 840, 63315, 3, false, false, 1, false},
+        {"its draws alone: one triangle in each", 840, 2520, 3, true, false, 2, false},
+        {"twice the draws, one triangle in each", 1680, 5040, 3, true, false, 3, false},
+        {"strips and fans of every kind", 210, 16000, 0, true, false, -1, true}};
     int wrong = 0;
     for (const int busy : {0, 2}) {
         if (busy && g_only >= 0)

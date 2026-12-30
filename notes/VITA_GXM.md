@@ -198,6 +198,11 @@ of 9 that is 9 x 44 + 7 x 6 = 438 bytes, where it was 7 x 3 x 44 = 924, and that
 ring. Triangles of one colour (IIP off) and those that the scissor or a depth beyond the largest cuts have corners of their own as before. OpenGL's side
 still gets them one after the other. `card`'s list `strips` compares.
 
+**Task 48, the corners.** `strip_made` does nearly every strip: a corner comes into registers once, and its place, depth, fog, colour, texture and what the draw's bounds
+need of it are done there. What a strip leaves behind for the next one is kept as it came and worked out only if somebody goes on from it (`left_made`), for nearly every strip begins anew. Counted under qemu in `batch`'s
+room: 8.2 million instructions a picture before, 5.0 after. Fans, triangles of one colour, a depth of more than 24 bits and `--improve corners` go the way before it (`hw_corners`).
+`batch`'s last shape has all of those mixed.
+
 A register that is written with the value it has does not end the draw any more (`gs_same`), so what the game draws in pieces with the same state is one draw for the chip. It
 does end it when the draw reads what is being drawn, and when another palette was loaded in between. `card again` is the test.
 

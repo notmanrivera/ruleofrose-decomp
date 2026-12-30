@@ -54,11 +54,20 @@ struct GlVertex {
     float fog;
 };
 typedef Raw<GlVertex> GlVertices;
+// The least and the most x, y and z, and of the colours.
+struct GlBounds {
+    float low[4] = {1e9f, 1e9f, 1e10f, 0}, high[4] = {-1e9f, -1e9f, -1, 0};
+    float dark[4] = {1e9f, 1e9f, 1e9f, 1e9f}, light[4] = {-1e9f, -1e9f, -1e9f, -1e9f};
+    bool one_rgb() const { return dark[0] == light[0] && dark[1] == light[1] && dark[2] == light[2]; }
+    bool one_colour() const { return one_rgb() && dark[3] == light[3]; }
+};
 // Triangles, each three of `index`. In a strip two of a triangle's corners are the next one's too: here
 // they are once, so there is a third as much to write, to look at and to send. Every corner is some triangle's.
 struct GlTriangles {
     GlVertices corners;
     Raw<uint16_t> index;
+    GlBounds bounds;                            // of all corners, if `bounded`: whoever made them has seen to it
+    bool bounded = false;
     enum { MOST = 65536 };                      // corners that an index can tell apart
     bool empty() const { return index.empty(); }
     size_t size() const { return index.size(); }
@@ -67,11 +76,13 @@ struct GlTriangles {
     {
         corners.clear();
         index.clear();
+        bounded = false;
     }
     void push_back(const GlVertex &v)
     {
         index.push_back((uint16_t)corners.size());
         corners.push_back(v);
+        bounded = false;
     }
 };
 struct GlPart {                                 // so many triangles of a longer list
@@ -219,13 +230,6 @@ inline void gl_kind(GlCounts &c, const GlState &s, size_t corners, unsigned area
 GlCounts gl_counts();
 // Will anybody read them? They take a look at every corner that OpenGL draws. Off in a game on a PC without ROR_PULSE.
 inline std::atomic<bool> g_gl_looked_at{true};
-// The least and the most x, y and z, and of the colours.
-struct GlBounds {
-    float low[4] = {1e9f, 1e9f, 1e10f, 0}, high[4] = {-1e9f, -1e9f, -1, 0};
-    float dark[4] = {1e9f, 1e9f, 1e9f, 1e9f}, light[4] = {-1e9f, -1e9f, -1e9f, -1e9f};
-    bool one_rgb() const { return dark[0] == light[0] && dark[1] == light[1] && dark[2] == light[2]; }
-    bool one_colour() const { return one_rgb() && dark[3] == light[3]; }
-};
 inline GlBounds gl_bounds(const GlVertex *v, size_t many)
 {
     GlBounds b;
@@ -256,7 +260,8 @@ inline GlBounds gl_bounds(const GlVertex *v, size_t many)
 #endif
     return b;
 }
-template <class V> inline GlBounds gl_bounds(const V &v) { return gl_bounds(gl_each(v).data(), gl_each(v).size()); }
+inline GlBounds gl_bounds(const GlVertices &v) { return gl_bounds(v.data(), v.size()); }
+inline GlBounds gl_bounds(const GlTriangles &v) { return v.bounded ? v.bounds : gl_bounds(v.corners.data(), v.corners.size()); }
 // Of those; -1: it does not read.
 inline int gl_read_reason(const GlState &s)
 {
