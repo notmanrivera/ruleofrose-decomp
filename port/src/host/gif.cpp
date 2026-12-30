@@ -1144,7 +1144,7 @@ private:
     std::atomic<const uint32_t *> m_cut{nullptr};       // where it begins, once it knows
     std::atomic<bool> m_enough{false};                  // VU1's thread is there, or past it
     bool m_started = false, m_dropped = false;
-    VifChain m_chain{};
+    VifChain m_chain{}, m_its{};                        // VU1's thread's, and the other one's, which may be the last one still
     Job m_held;
     const uint32_t *m_from = nullptr, *m_end = nullptr, *m_check_end = nullptr;
     size_t m_ref = 0;
@@ -1169,6 +1169,7 @@ private:
     }
     void give(const uint32_t *w, size_t ref)
     {
+        m_its = m_chain;
         m_from = w;
         m_ref = ref;
         m_unit.vif = g_vu1.vif;
@@ -1239,14 +1240,14 @@ private:
         u.track = &m_track;
         m_cut.store(w, std::memory_order_release);
         Until until{*this};
-        vif1(u, m_chain, w, m_ref, until);
+        vif1(u, m_its, w, m_ref, until);
         m_end = w;
     }
     // From `w` to the first new vertices that are LEAD further, and all of VIF1's state and what may matter of VU1's memory on
     // the way. False: a code that it does not know, or none come.
     bool look_ahead(Unit &u, const uint32_t *&w)
     {
-        const VifChain &c = m_chain;
+        const VifChain &c = m_its;
         while (w < c.end) {
             const uint32_t code = *w++, op = code >> 24 & 0x7F, imm = code & 0xFFFF, num = code >> 16 & 0xFF, left = (uint32_t)(c.end - w);
             if (!op)
