@@ -814,10 +814,19 @@ template <int BYTES, bool SIGNED, int COUNT> inline __m128i unpacked(const uint8
 // `take`, `given`, `keep` for each cycle: whose bits go to memory; without a mask, all are the data's.
 struct UnpackMask { __m128i take[4], given[4], keep[4]; };
 
-// One after the other: most of them.
-template <int BYTES, bool SIGNED, int COUNT> static void unpack_row(__m128i *out, const uint8_t *p, uint32_t n)
+// One after the other: most of them. With a mask, its first cycle's.
+enum { ALL_TAKEN, SOME_GIVEN, SOME_KEPT };
+template <int BYTES, bool SIGNED, int COUNT, int MASKED = ALL_TAKEN> static void unpack_row(__m128i *out, const uint8_t *p, uint32_t n, const UnpackMask *mask)
 {
     enum { STEP = BYTES * COUNT };
+    const __m128i zero = _mm_setzero_si128(), take = MASKED ? mask->take[0] : zero, given = MASKED ? mask->given[0] : zero, keep = MASKED == SOME_KEPT ? mask->keep[0] : zero;
+    const auto put = [&](__m128i *to, __m128i v) {
+        if (MASKED)
+            v = _mm_or_si128(_mm_and_si128(v, take), given);
+        if (MASKED == SOME_KEPT)
+            v = _mm_or_si128(v, _mm_and_si128(_mm_load_si128(to), keep));
+        _mm_store_si128(to, v);
+    };
     for (; n >= 4; n -= 4, p += 4 * STEP, out += 4) {
 #ifdef __arm__
         __builtin_prefetch(p + 192);        // the game's data comes from far away, a Cortex-A9 fetches nothing ahead by itself
@@ -826,13 +835,13 @@ template <int BYTES, bool SIGNED, int COUNT> static void unpack_row(__m128i *out
 #endif
         const __m128i v0 = unpacked<BYTES, SIGNED, COUNT>(p), v1 = unpacked<BYTES, SIGNED, COUNT>(p + STEP),
                       v2 = unpacked<BYTES, SIGNED, COUNT>(p + 2 * STEP), v3 = unpacked<BYTES, SIGNED, COUNT>(p + 3 * STEP);
-        _mm_store_si128(out, v0);
-        _mm_store_si128(out + 1, v1);
-        _mm_store_si128(out + 2, v2);
-        _mm_store_si128(out + 3, v3);
+        put(out, v0);
+        put(out + 1, v1);
+        put(out + 2, v2);
+        put(out + 3, v3);
     }
     for (; n; n--, p += STEP)
-        _mm_store_si128(out++, unpacked<BYTES, SIGNED, COUNT>(p));
+        put(out++, unpacked<BYTES, SIGNED, COUNT>(p));
 }
 template <int BYTES, bool SIGNED, int COUNT>
 static void unpack_vectors(uint8_t *memory, const uint8_t *p, uint32_t num, uint32_t to, uint32_t cl, uint32_t wl, const UnpackMask *mask)
@@ -840,7 +849,7 @@ static void unpack_vectors(uint8_t *memory, const uint8_t *p, uint32_t num, uint
     enum { STEP = BYTES * COUNT };
     __m128i *const mem = (__m128i *)memory;
     if (!mask && (cl == wl || num <= wl) && (to & 0x3FF) + num <= 1024)
-        return unpack_row<BYTES, SIGNED, COUNT>(mem + (to & 0x3FF), p, num);
+        return unpack_row<BYTES, SIGNED, COUNT>(mem + (to & 0x3FF), p, num, nullptr);
     for (uint32_t n = 0; n < num; to += cl) {
         const uint32_t row = std::min(num - n, wl);
         n += row;
@@ -862,21 +871,55 @@ static void unpack_vectors(uint8_t *memory, const uint8_t *p, uint32_t num, uint
 template <int BYTES, bool SIGNED> static constexpr decltype(&unpack_vectors<4, false, 4>) kUnpack[4] = {
     unpack_vectors<BYTES, SIGNED, 1>, unpack_vectors<BYTES, SIGNED, 2>, unpack_vectors<BYTES, SIGNED, 3>, unpack_vectors<BYTES, SIGNED, 4>};
 
-// Nearly all that the game sends: whole vectors, one after the other, nothing masked or added. How many words they are; 0: not
-// one of these.
-static inline uint32_t unpack_plain(Unit &u, uint32_t code, uint32_t num, const uint32_t *w, uint32_t left)
+static inline void read_mask(const Vif &vif, uint32_t c, UnpackMask &mask)
 {
-#define ROW(bytes, is_signed) unpack_row<bytes, is_signed, 1>, unpack_row<bytes, is_signed, 2>, unpack_row<bytes, is_signed, 3>, unpack_row<bytes, is_signed, 4>
-    static constexpr struct { decltype(&unpack_row<4, false, 4>) row[4]; } kRow[2][3] = {{{ROW(4, false)}, {ROW(2, true)}, {ROW(1, true)}}, {{ROW(4, false)}, {ROW(2, false)}, {ROW(1, false)}}};
+    const __m128i m = _mm_and_si128(_mm_set1_epi32((int)(vif.mask >> 8 * c)), _mm_setr_epi32(3, 3 << 2, 3 << 4, 3 << 6));
+    mask.take[c] = _mm_cmpeq_epi32(m, _mm_setzero_si128());
+    mask.given[c] = _mm_or_si128(_mm_and_si128(_mm_loadu_si128((const __m128i *)vif.row), _mm_cmpeq_epi32(m, _mm_setr_epi32(1, 1 << 2, 1 << 4, 1 << 6))),
+                                 _mm_and_si128(_mm_set1_epi32((int)vif.col[c]), _mm_cmpeq_epi32(m, _mm_setr_epi32(2, 2 << 2, 2 << 4, 2 << 6))));
+    mask.keep[c] = _mm_cmpeq_epi32(m, _mm_setr_epi32(3, 3 << 2, 3 << 4, 3 << 6));
+}
+
+// Nearly all that the game sends: whole vectors, one after the other, nothing added to them. Three kinds: as they are; with a
+// mask that is the same for each, for what a vertex has no number of; and with CL 0 none come at all, and all that is written
+// is the mask's, as for a number that all have. True: done, and it was `words` long.
+static inline bool unpack_plain(Unit &u, uint32_t code, uint32_t num, const uint32_t *w, uint32_t left, uint32_t &words)
+{
+#define ROW(bytes, is_signed, how) unpack_row<bytes, is_signed, 1, how>, unpack_row<bytes, is_signed, 2, how>, unpack_row<bytes, is_signed, 3, how>, unpack_row<bytes, is_signed, 4, how>
+#define ROWS(how) {{{ROW(4, false, how)}, {ROW(2, true, how)}, {ROW(1, true, how)}}, {{ROW(4, false, how)}, {ROW(2, false, how)}, {ROW(1, false, how)}}}
+    static constexpr struct { decltype(&unpack_row<4, false, 4>) row[4]; } kRow[3][2][3] = {ROWS(ALL_TAKEN), ROWS(SOME_GIVEN), ROWS(SOME_KEPT)};
+#undef ROWS
 #undef ROW
-    const uint32_t vn = code >> 26 & 3, vl = code >> 24 & 3, imm = code & 0xFFFF, cl = u.vif.cl, wl = u.vif.wl;
-    if (vl == 3 || code >> 28 & 1 || u.vif.mode || !wl || (cl != wl && (cl < wl || num > wl)))
-        return 0;
-    const uint32_t words = (num * ((4 * (vn + 1)) >> vl) + 3) / 4, to = (imm + (imm >> 15 ? u.vif.tops : 0)) & 0x3FF;
-    if (to + num > 1024 || words + 4 > left)        // it reads up to three words more
-        return 0;
-    kRow[imm >> 14 & 1][vl].row[vn]((__m128i *)u.mem + to, (const uint8_t *)w, num);
-    return words;
+    const uint32_t vn = code >> 26 & 3, vl = code >> 24 & 3, imm = code & 0xFFFF, cl = u.vif.cl, wl = u.vif.wl, mask = u.vif.mask;
+    const uint32_t to = (imm + (imm >> 15 ? u.vif.tops : 0)) & 0x3FF;
+    const bool masked = code >> 28 & 1;
+    if (vl == 3 || u.vif.mode || !wl || to + num > 1024)
+        return false;
+    __m128i *out = (__m128i *)u.mem + to;
+    // Whether each cycle has the same; COL is another in each.
+    const bool same = wl == 1 || (mask == (mask & 255) * 0x01010101 && !(mask >> 1 & ~mask & 0x55));
+    if (cl ? (cl != wl && (cl < wl || num > wl)) || (masked && !same) : !masked || num > wl || (mask & mask >> 1 & 0x55555555))
+        return false;
+    UnpackMask m;
+    if (masked)
+        read_mask(u.vif, 0, m);
+    if (!cl) {
+        __m128i all = m.given[0];                   // what is the data's is 0
+        for (uint32_t n = 0; n < num; n++) {
+            if (!same && n && n < 4) {
+                read_mask(u.vif, n, m);
+                all = m.given[n];
+            }
+            _mm_store_si128(out + n, all);
+        }
+        words = 0;
+        return true;
+    }
+    words = (num * ((4 * (vn + 1)) >> vl) + 3) / 4;
+    if (words + 4 > left)                           // it reads up to three words more
+        return false;
+    kRow[!masked ? ALL_TAKEN : mask & mask >> 1 & 0x55 ? SOME_KEPT : SOME_GIVEN][imm >> 14 & 1][vl].row[vn](out, (const uint8_t *)w, num, &m);
+    return true;
 }
 
 // The common ones, a vector at a time: nothing added to them, none made up.
@@ -891,18 +934,8 @@ static bool unpack_fast(Unit &u, uint32_t code, const uint8_t *p, const uint8_t 
         return false;
     UnpackMask mask;
     const bool masked = code >> 28 & 1;
-    for (uint32_t c = 0; c < 4 && masked; c++) {
-        alignas(16) uint32_t t[4], g[4], k[4];
-        for (uint32_t i = 0; i < 4; i++) {
-            const uint32_t m = u.vif.mask >> (8 * c + 2 * i) & 3;
-            t[i] = m == 0 ? ~0u : 0;
-            g[i] = m == 1 ? u.vif.row[i] : m == 2 ? u.vif.col[c] : 0;
-            k[i] = m == 3 ? ~0u : 0;
-        }
-        mask.take[c] = _mm_load_si128((const __m128i *)t);
-        mask.given[c] = _mm_load_si128((const __m128i *)g);
-        mask.keep[c] = _mm_load_si128((const __m128i *)k);
-    }
+    for (uint32_t c = 0; c < 4 && masked; c++)
+        read_mask(u.vif, c, mask);
     const bool usn = imm >> 14 & 1;
     const auto *const all = vl == 0 ? kUnpack<4, false> : vl == 1 ? (usn ? kUnpack<2, false> : kUnpack<2, true>) : usn ? kUnpack<1, false> : kUnpack<1, true>;
     all[vn](u.mem, p, num, to, cl, wl, masked ? &mask : nullptr);
@@ -975,6 +1008,21 @@ static void unpack(Unit &u, uint32_t code, const uint8_t *p, const uint8_t *end)
                 to += cl - wl;
         }
     }
+}
+
+// Any UNPACK. How many words of data it had, which may be more than are left. COUNTS: for the log.
+template <bool COUNTS> static inline uint32_t unpack_any(Unit &u, uint32_t code, const uint32_t *w, uint32_t left)
+{
+    const uint32_t num = code >> 16 & 0xFF ? code >> 16 & 0xFF : 256;
+    uint32_t words;
+    if (COUNTS)
+        sent(u, SENT_UNPACKED, num);
+    if (unpack_plain(u, code, num, w, left, words))
+        return words;
+    if (COUNTS)
+        sent(u, SENT_UNPACKED_SLOWLY, num);
+    unpack(u, code, (const uint8_t *)w, (const uint8_t *)(w + left));
+    return unpack_words(u.vif, code >> 26 & 3, code >> 24 & 3, num);
 }
 
 // A chain's words, with the packets that came by reference.
@@ -1073,14 +1121,8 @@ template <class Step> static void vif1(Unit &u, const VifChain &c, const uint32_
             }
             if (u.track)
                 mark_unpack(u, code);
-            sent(u, SENT_UNPACKED, num ? num : 256);
             chain_ahead((const uint8_t *)w + 192);
-            uint32_t size = unpack_plain(u, code, num ? num : 256, w, left);
-            if (!size) {
-                sent(u, SENT_UNPACKED_SLOWLY, num ? num : 256);
-                size = unpack_words(u.vif, code >> 26 & 3, code >> 24 & 3, num ? num : 256);
-                unpack(u, code, (const uint8_t *)w, (const uint8_t *)end);
-            }
+            const uint32_t size = unpack_any<true>(u, code, w, left);
             if (g_trace)                            // what it wrote, as floats and words
                 for (uint32_t i = 0, to = (imm & 0x3FF) + (imm >> 15 ? u.vif.tops : 0); i < std::min(num, 20u); i++, to++) {
                     uint32_t q[4];
@@ -1361,9 +1403,7 @@ private:
                 // Not the vertices and what the strips are made of: the next ones bring their own.
                 enum { MODEL = NEW_VERTICES, MODEL_END = VuTrack::SCRATCH, LIST = 40 };
                 const bool passes = imm >> 15 ? (imm & 0x3FF) >= LIST : (imm & 0x3FF) >= MODEL && (imm & 0x3FF) < MODEL_END;
-                if (!passes)
-                    unpack(u, code, (const uint8_t *)w, (const uint8_t *)c.end);
-                w += std::min(unpack_words(u.vif, code >> 26 & 3, code >> 24 & 3, num ? num : 256), left);
+                w += std::min(passes ? unpack_words(u.vif, code >> 26 & 3, code >> 24 & 3, num ? num : 256) : unpack_any<false>(u, code, w, left), left);
                 continue;
             }
             if (set_vif(u.vif, op, imm, w, left))

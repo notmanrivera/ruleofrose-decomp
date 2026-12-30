@@ -91,7 +91,7 @@ struct Made {
     std::vector<uint32_t> w;
     std::vector<Packet> refs;
     Random r;
-    bool lit = false, bad = false;
+    bool lit = false, small = false;
     uint32_t odd = 0;                           // one number in so many is one that a float of a PC's cannot be, or nearly
     explicit Made(uint32_t seed) : r(seed) {}
 
@@ -135,6 +135,25 @@ struct Made {
         to(3);
         code(0x6C000000 | at);
         return w.size();
+    }
+    // As mw/i3d takes them from the game's files (i3dDmaBufferPatchVifUnpackAddr): vertices may be three numbers and texture
+    // places two, and the mask gives the rest, from ROW.
+    void rest(uint32_t mask, float x, float y, float z, float w)
+    {
+        code(0x20000000);
+        code(mask);
+        code(0x30000000);
+        f(x, y, z, w);
+    }
+    void few(uint32_t each, uint32_t at, uint32_t n, float most)
+    {
+        code((each == 3 ? 0x78000000 : 0x74000000) | n << 16 | at);
+        for (uint32_t k = 0; k < each * n; k++) {
+            const float v = real(most);
+            uint32_t u;
+            memcpy(&u, &v, 4);
+            code(u);
+        }
     }
     void close(size_t from) { w[from - 1] |= (uint32_t)((w.size() - from) / 4) << 16; }
 
@@ -198,6 +217,7 @@ struct Made {
     {
         const bool cuts = r.below(4) == 0;
         lit = r.below(3) != 0;
+        small = r.below(4) != 0;
         size_t l = list(0x8000);
         q(0x190, 978 + 12, 978, 0);
         rows(4, 1), rows(4, 1), rows(4, 1);
@@ -218,6 +238,11 @@ struct Made {
             for (const uint32_t at : {476u, 556u}) {
                 if (at == 556 && !lit)
                     break;
+                if (small) {
+                    rest(0x40404040, 0, 0, 0, at == 476);
+                    few(3, at, v, 12);
+                    continue;
+                }
                 l = list(at);
                 for (uint32_t k = 0; k < v; k++)
                     f(real(12), real(12), real(12), at == 476);
@@ -283,14 +308,27 @@ struct Made {
             const bool hidden = k < 2 || none || r.below(9) == 0;
             code(r.below(v) | (hidden ? 0x18000 : r.below(2) ? 0 : 0xFF800000));     // the second half is what 168 adds to
         }
-        to(3);
-        code(0x6C008000 | 23 | n << 16);
-        for (uint32_t k = 0; k < n; k++)
-            f(real(1), real(1), 1, 0);
-        to(3);
-        code(0x6E00C000 | 43 | n << 16);
-        for (uint32_t k = 0; k < n; k++)
-            code(r.bits() | 0x80000000);
+        if (small) {
+            rest(0x50505050, 0, 0, 1, 0);
+            few(2, 0x8000 | 23, n, 1);
+        } else {
+            to(3);
+            code(0x6C008000 | 23 | n << 16);
+            for (uint32_t k = 0; k < n; k++)
+                f(real(1), real(1), 1, 0);
+        }
+        // A colour for each corner, or one for all: then no data comes, only the mask's (CL 0).
+        if (r.below(4)) {
+            code(0x01000000 | n << 8);
+            rest(0x55555555, 200 + real(100), 200 + real(100), 200 + real(100), 128);
+            code(0x7C008000 | 43 | n << 16);
+            code(0x01000101);
+        } else {
+            to(3);
+            code(0x6C008000 | 43 | n << 16);
+            for (uint32_t k = 0; k < n; k++)
+                f(200 + real(100), 200 + real(100), 200 + real(100), 128);
+        }
         const size_t l = list(0x8000);
         q(0x190, 1019, 1018, 0);
         q(23, 43, 3, n);
