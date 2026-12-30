@@ -4,6 +4,7 @@
 #include "enhance.h"
 #include "gsgl.h"
 #include "runtime.h"
+#include "stick.h"
 #include "spent.h"
 
 #include <SDL3/SDL.h>
@@ -663,6 +664,8 @@ void video_frame(const char *who)
         g_sticks[1] = axis(SDL_GAMEPAD_AXIS_RIGHTY);
         g_sticks[2] = axis(SDL_GAMEPAD_AXIS_LEFTX);
         g_sticks[3] = axis(SDL_GAMEPAD_AXIS_LEFTY);
+        static Stick left;
+        left.steady(g_sticks + 2);
     }
     for (const auto &p : g_opt.presses)
         for (int i = 0; i < 4; i++)

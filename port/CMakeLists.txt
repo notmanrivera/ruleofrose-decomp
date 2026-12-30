@@ -601,6 +601,13 @@ if(NOT WIN32 AND NOT VITA AND NOT ROR_MOVED)
     target_link_libraries(sent PRIVATE Threads::Threads m)
 endif()
 
+# `cmake --build DIR --target stick && DIR/stick`: a trembling left stick must not stop her (tests/stick.cpp).
+if(NOT WIN32 AND NOT VITA)
+    add_executable(stick EXCLUDE_FROM_ALL tests/stick.cpp)
+    target_compile_features(stick PRIVATE cxx_std_17)
+    target_compile_options(stick PRIVATE -Wall -Wextra)
+endif()
+
 # `cmake --build DIR --target film && DIR/film`: the films' pictures by one, two and three threads (tests/film.cpp).
 if(NOT WIN32 AND NOT VITA)
     add_executable(film EXCLUDE_FROM_ALL tests/film.cpp src/host/film.cpp src/host/stage.cpp)
