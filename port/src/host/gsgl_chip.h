@@ -151,21 +151,33 @@ template <class V> inline bool chip_ahead(const V &v)
     return true;
 }
 
-// One pass of `area` tens of pixels in the table of programs. `out`, `test` and `reads`: the indices of the program's table.
-inline void chip_count(GlCounts &c, const ChipLook &l, int out, bool fog, int test, int reads, bool alone, unsigned area)
+// Where one pass is counted in the table of programs, and `steps`, the instructions of its program. `out`, `test` and `reads`: the
+// indices of the program's table.
+inline int chip_find(GlCounts &c, const ChipLook &l, int out, bool fog, int test, int reads, bool alone, unsigned &steps)
 {
     const unsigned family = l.lean ? 0 : l.fast ? 1 : 2, last = l.lean ? (unsigned)reads : (unsigned)l.tex;
-    const unsigned steps = l.lean ? kLeanSteps[out][fog][test][last] : l.fast ? kFastSteps[out][fog][test != 0] : kPixelSteps[out][fog][test != 0][last];
+    steps = l.lean ? kLeanSteps[out][fog][test][last] : l.fast ? kFastSteps[out][fog][test != 0] : kPixelSteps[out][fog][test != 0][last];
     const unsigned look = 1 | family << 1 | (unsigned)out << 3 | (unsigned)fog << 5 | (unsigned)(test != 0) << 6 | last << 7 | (unsigned)alone << 10 | l.why << 11;
     int k = 0;
     while (k < GlCounts::PROGRAMS - 1 && c.programs[k].look && c.programs[k].look != look)
         k++;
     if (k < GlCounts::PROGRAMS - 1)
         c.programs[k].look = look;
+    return k;
+}
+// One pass of `area` tens of pixels there.
+inline void chip_add(GlCounts &c, int k, unsigned steps, unsigned area)
+{
     c.programs[k].passes++;
     c.programs[k].pixels += area;
     c.programs[k].work += area * steps / 100;
     c.work += area * steps / 100;
+}
+inline void chip_count(GlCounts &c, const ChipLook &l, int out, bool fog, int test, int reads, bool alone, unsigned area)
+{
+    unsigned steps;
+    const int k = chip_find(c, l, out, fog, test, reads, alone, steps);
+    chip_add(c, k, steps, area);
 }
 
 // What makes the second blending of chip_look's `lifts`.
