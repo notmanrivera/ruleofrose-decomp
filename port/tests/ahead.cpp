@@ -2,6 +2,7 @@
 // by VU1's thread alone, with the other one ahead of it, and with each of its pieces compared. All that is drawn, and
 // VU1's memory at the end, must be the same.
 //   ahead [CHAINS [SEED]]
+// First, how long a thread takes to answer another (host/lock.h).
 // On a PS Vita it is rorahead.vpk, which needs no disc and writes ux0:data/ruleofrose/ahead.txt: there the times are worth
 // reading, though the models are made up and nothing is drawn.
 #include "../src/host/gif.cpp"
@@ -340,6 +341,115 @@ static void play(int ahead, int chains, uint32_t seed, Seen &out)
         out.sent[k] = g_sent[k];
 }
 
+// The lock and the wait of lock.h. Two threads that take turns, each asleep until the other's word, with the C++ library's
+// own and with these; and the lock must be held again after a wait whose time was over.
+static uint32_t used()                          // of a processor by this thread, in microseconds
+{
+#ifdef __vita__
+    SceKernelThreadInfo info = {};
+    info.size = sizeof info;
+    return sceKernelGetThreadInfo(sceKernelGetThreadId(), &info) >= 0 ? (uint32_t)info.runClocks : 0;
+#else
+    timespec t;
+    clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t);
+    return (uint32_t)(t.tv_sec * 1000000 + t.tv_nsec / 1000);
+#endif
+}
+struct Theirs {
+    std::mutex lock;
+    std::condition_variable at;
+    typedef std::unique_lock<std::mutex> Hold;
+    void tell() { at.notify_all(); }
+    template <class There> void wait(Hold &hold, There there) { while (!there()) at.wait_for(hold, std::chrono::milliseconds(100)); }
+};
+struct Ours {
+    Lock lock;
+    Word at{lock};
+    typedef std::unique_lock<Lock> Hold;
+    void tell() { at.notify_all(); }
+    template <class There> void wait(Hold &hold, There there) { wait_until(at, hold, there); }
+};
+template <class Kind> static void turns(const char *name, int times)
+{
+    static Kind k;                              // as long as the program
+    static int turn, last;
+    static uint32_t other;
+    last = times;
+    const auto play = [](int me) {
+        const uint32_t before = used();
+        typename Kind::Hold hold(k.lock);
+        for (int n = me; n < 2 * last; n += 2) {
+            k.wait(hold, [&] { return turn == n; });
+            turn++;
+            k.tell();
+        }
+        hold.unlock();
+        return used() - before;
+    };
+    std::thread one([&] { other = play(1); });
+    const uint32_t since = spent_now(), mine = play(0);
+    one.join();
+    const uint32_t took = spent_now() - since;
+    tell("       %d turns each, %s: %.1f us from a word to the answer, of these %.1f of a processor\n", times, name, (double)took / times, (double)(mine + other) / times);
+}
+static bool held()
+{
+    static Lock lock;
+    static Word never(lock);
+    static int count;
+    enum { TIMES = 40 };
+    const auto add = [] {
+        for (int n = 0; n < TIMES; n++) {
+            std::unique_lock<Lock> hold(lock);
+            never.at.wait(hold, 1);             // nobody tells: the time is over
+            const int was = count;
+            std::this_thread::sleep_for(std::chrono::microseconds(300));
+            count = was + 1;
+        }
+    };
+    std::thread one(add), two(add);
+    add();
+    one.join();
+    two.join();
+    const bool good = count == 3 * TIMES;
+    tell("%s  the lock after a wait whose time was over: %d of %d\n", good ? "ok   " : "WRONG", count, 3 * TIMES);
+    return good;
+}
+static bool waits()
+{
+#ifdef __vita__
+    const int times = 2000;
+#else
+    const int times = 20000;
+#endif
+    turns<Theirs>("the C++ library's wait", times);
+    turns<Ours>("ours", times);
+    bool good = held();
+#ifdef __vita__
+    static Ours k;                              // a thread that is not pthread's
+    static int step;
+    const SceUID id = sceKernelCreateThread("bare", [](SceSize, void *) {
+        Ours::Hold hold(k.lock);
+        k.wait(hold, [] { return step == 1; });
+        step = 2;
+        k.tell();
+        return 0;
+    }, 0x10000100, 64 << 10, 0, 0, nullptr);
+    if (id >= 0 && sceKernelStartThread(id, 0, nullptr) >= 0) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        Ours::Hold hold(k.lock);
+        step = 1;
+        k.tell();
+        const uint32_t since = spent_now();
+        while (step != 2 && spent_now() - since < 1000000)
+            k.at.at.wait(hold, 10);
+    }
+    tell("%s  a thread that is not pthread's\n", step == 2 ? "ok   " : "WRONG");
+    good &= step == 2;
+#endif
+    return good;
+}
+
 int main(int argc, char **argv)
 {
     setvbuf(stdout, nullptr, _IONBF, 0);
@@ -358,7 +468,7 @@ int main(int argc, char **argv)
 #endif
     g_drawn_by = drawn;
     g_enhance.card = 1;
-    int wrong = 0;
+    int wrong = !waits();
     static Seen alone, other;
     for (uint32_t s = seed; s < seed + 4; s++) {
         play(0, chains, s, alone);

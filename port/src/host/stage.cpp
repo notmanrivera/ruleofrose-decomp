@@ -15,7 +15,7 @@ static size_t held_by(const Job &job) { return 4 * job.data.capacity() + sizeof(
 
 Job Stage::take()
 {
-    std::lock_guard<std::mutex> hold(m_lock);
+    std::lock_guard<Lock> hold(m_lock);
     Job job;
     if (!m_free.empty()) {
         job = std::move(m_free.back());
@@ -44,11 +44,11 @@ void Stage::post(Job &&job)
     if (inline_jobs) {
         const Spend time(m_part, m_thread < 0 ? nullptr : g_spent_here);
         job.run(job);
-        std::lock_guard<std::mutex> hold(m_lock);
+        std::lock_guard<Lock> hold(m_lock);
         done(std::move(job));
         return;
     }
-    std::unique_lock<std::mutex> hold(m_lock);
+    std::unique_lock<Lock> hold(m_lock);
     if (!m_started) {
         m_started = true;
         // Until the process ends.
@@ -68,7 +68,7 @@ void Stage::post(Job &&job)
 
 void Stage::wait()
 {
-    std::unique_lock<std::mutex> hold(m_lock);
+    std::unique_lock<Lock> hold(m_lock);
     if (m_pending) {
         const Spend time(SPENT_WAIT);
         wait_until(m_done, hold, [&] { return !m_pending; });
@@ -80,7 +80,7 @@ void Stage::loop()
     room_thread("stage");
     plain_floats();
     spent_begin(m_thread, SPENT_IDLE);
-    std::unique_lock<std::mutex> hold(m_lock);
+    std::unique_lock<Lock> hold(m_lock);
     for (;;) {
         m_sleeps = true;
         wait_until(m_work, hold, [&] { return !m_queue.empty(); });

@@ -18,7 +18,6 @@
 #include <string.h>
 
 #include <algorithm>
-#include <condition_variable>
 #include <mutex>
 #include <thread>
 #include <unordered_map>
@@ -1296,8 +1295,8 @@ static int g_filling;                       // the queue that fills
 static const uint32_t kNoPalette = ~0u;
 
 struct Workers {
-    std::mutex lock;
-    Word start, done;
+    Lock lock;
+    Word start{lock}, done{lock};
     std::vector<std::thread> threads;
     Queue *work = nullptr;
     unsigned round = 0;
@@ -1339,7 +1338,7 @@ static void worker(int index, int count)
     spent_begin(SPENT_T_PIXELS + index, SPENT_IDLE);
     Workers &w = workers();
     unsigned seen = 0;
-    std::unique_lock<std::mutex> hold(w.lock);
+    std::unique_lock<Lock> hold(w.lock);
     for (;;) {
         wait_until(w.start, hold, [&] { return w.round != seen; });
         seen = w.round;
@@ -1360,7 +1359,7 @@ static void worker(int index, int count)
 static void wait_workers()
 {
     Workers &w = workers();
-    std::unique_lock<std::mutex> hold(w.lock);
+    std::unique_lock<Lock> hold(w.lock);
     if (w.running) {
         const Spend time(SPENT_WAIT);
         wait_until(w.done, hold, [&] { return w.running == 0; });
@@ -1395,12 +1394,12 @@ static void submit()
         q.clear();
     } else {
         {
-            std::lock_guard<std::mutex> hold(w.lock);
+            std::lock_guard<Lock> hold(w.lock);
             w.work = &q;
             w.running = (int)w.threads.size();
             w.round++;
+            w.start.notify_all();
         }
-        w.start.notify_all();
         g_filling ^= 1;
     }
     g_state_changed = true;                 // the next draw goes in a new queue

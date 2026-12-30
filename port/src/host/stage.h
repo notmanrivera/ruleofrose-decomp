@@ -4,6 +4,7 @@
 #ifndef ROR_STAGE_H
 #define ROR_STAGE_H
 
+#include "lock.h"
 #include "picture.h"
 #include "raw.h"
 #include "spent.h"
@@ -45,12 +46,15 @@ struct Job {
 // Starts the thread of a stage that is sampled (sampler.cpp); false: as usual.
 inline bool (*g_stage_thread)(int thread, void (*run)(void *), void *arg);
 
-// Says to who waits that something is there. It keeps when, for wait_until.
+// Says to who waits that something is there, with the lock that it is made with. It keeps when, for wait_until; and with nobody
+// waiting it says nothing to the system.
 struct Word {
-    std::condition_variable at;
+    Cond at;
+    int waiting = 0;                                        // with the lock
     std::atomic<uint32_t> since{0};
-    void notify_one() { since.store(spent_now(), std::memory_order_relaxed); at.notify_one(); }
-    void notify_all() { since.store(spent_now(), std::memory_order_relaxed); at.notify_all(); }
+    explicit Word(Lock &lock) : at(lock) {}
+    void notify_one() { since.store(spent_now(), std::memory_order_relaxed); if (waiting) at.tell_one(); }
+    void notify_all() { since.store(spent_now(), std::memory_order_relaxed); if (waiting) at.tell_all(); }
 };
 // Waits for `there`, which somebody makes true and then notifies `at`. On a PS Vita it also looks by itself now and then:
 // should a word get lost on the way, the wait ends late, in place of never. One that finds it there and has not been told is
@@ -62,20 +66,21 @@ inline std::atomic<int> g_look_again{0};
 #endif
 struct NotTold { std::atomic<uint32_t> chance{0}, lost{0}, worst{0}; };     // the longest that one lay there, in microseconds
 inline NotTold g_not_told;
-template <class There> void wait_until(Word &word, std::unique_lock<std::mutex> &hold, There there)
+template <class There> void wait_until(Word &word, std::unique_lock<Lock> &hold, There there)
 {
     enum { ON_ITS_WAY = 5000 };                             // microseconds: a thread of a higher priority may be in between
     const int often = g_look_again.load(std::memory_order_relaxed);
-    if (!often)
-        return word.at.wait(hold, there);
+    word.waiting++;
     while (!there())
-        if (word.at.wait_for(hold, std::chrono::milliseconds(often)) == std::cv_status::timeout && there()) {
+        if (!word.at.wait(hold, often) && there()) {
             const uint32_t lay = spent_now() - word.since.load(std::memory_order_relaxed);
             (lay > ON_ITS_WAY ? g_not_told.lost : g_not_told.chance)++;
             if (lay > g_not_told.worst)
                 g_not_told.worst = lay;
         }
+    word.waiting--;
 }
+// For who has the C++ library's own (film.cpp).
 template <class There> void wait_until(std::condition_variable &at, std::unique_lock<std::mutex> &hold, There there)
 {
     while (!there())
@@ -119,8 +124,8 @@ private:
     void loop();
     void done(Job &&job);
     int m_thread, m_part;
-    std::mutex m_lock;
-    Word m_work, m_done;
+    Lock m_lock;
+    Word m_work{m_lock}, m_done{m_lock};
     std::deque<Job> m_queue;
     std::vector<Job> m_free;
     size_t m_bytes = 0, m_held = 0;

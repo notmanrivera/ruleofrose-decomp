@@ -247,24 +247,24 @@ struct Drawing {
 typedef std::shared_ptr<Drawing> DrawingRef;
 static struct {
     enum { MOST = 4 };          // one is the last frame, for the next to be compared with
-    std::mutex lock;
-    std::condition_variable change;
+    Lock lock;
+    Word change{lock};
     std::vector<Drawing *> spare;
     int made = 0;
     // Waits while all are in use: the GS is that far behind.
     DrawingRef take()
     {
-        std::unique_lock<std::mutex> hold(lock);
+        std::unique_lock<Lock> hold(lock);
         if (spare.empty() && made < MOST) {
             made++;
             spare.push_back(new Drawing);
         }
-        change.wait(hold, [&] { return !spare.empty(); });
+        wait_until(change, hold, [&] { return !spare.empty(); });
         Drawing *d = spare.back();
         spare.pop_back();
         d->moved = d->paired = d->now.shaped = false;
         return DrawingRef(d, [this](Drawing *back) {
-            std::lock_guard<std::mutex> hold(lock);
+            std::lock_guard<Lock> hold(lock);
             spare.push_back(back);
             change.notify_all();
         });
@@ -334,7 +334,7 @@ static void pair_frame(Job &j)
     }
     g_pairs.was = d;
     g_pairs.drawn = true;
-    std::lock_guard<std::mutex> hold(g_drawings.lock);
+    std::lock_guard<Lock> hold(g_drawings.lock);
     d->paired = true;
     g_drawings.change.notify_all();
 }
@@ -349,8 +349,8 @@ static void run_frame(Job &j)
     const uint64_t *shown = d->shown;
     gs_untry();                         // what came before the chain runs again with it
     {
-        std::unique_lock<std::mutex> hold(g_drawings.lock);
-        g_drawings.change.wait(hold, [&] { return d->paired; });
+        std::unique_lock<Lock> hold(g_drawings.lock);
+        wait_until(g_drawings.change, hold, [&] { return d->paired; });
     }
     if (d->moved) {
         gs_try();
@@ -563,8 +563,8 @@ void gfx_picture(GsPicture &out)
     gfx_picture_wait(out);
 }
 
-static std::mutex g_picture_lock;
-static Word g_picture_done;
+static Lock g_picture_lock;
+static Word g_picture_done{g_picture_lock};
 
 void gfx_picture_later(GsPicture &out, bool between)
 {
@@ -592,7 +592,7 @@ void gfx_picture_later(GsPicture &out, bool between)
             }
             gl_then([](void *arg) {
                 GsPicture &q = *(GsPicture *)arg;
-                std::lock_guard<std::mutex> hold(g_picture_lock);
+                std::lock_guard<Lock> hold(g_picture_lock);
                 if (q.card)
                     q.card = gl_shown(q.slot, q.card);
                 q.ready = true;
@@ -606,13 +606,13 @@ void gfx_picture_later(GsPicture &out, bool between)
 
 bool gfx_picture_ready(GsPicture &p)
 {
-    std::lock_guard<std::mutex> hold(g_picture_lock);
+    std::lock_guard<Lock> hold(g_picture_lock);
     return p.ready;
 }
 
 void gfx_picture_wait(GsPicture &p)
 {
-    std::unique_lock<std::mutex> hold(g_picture_lock);
+    std::unique_lock<Lock> hold(g_picture_lock);
     wait_until(g_picture_done, hold, [&] { return p.ready; });
 }
 
@@ -1127,23 +1127,23 @@ public:
     {
         if (m_state == IDLE)
             return;
-        std::unique_lock<std::mutex> hold(m_lock);
+        std::unique_lock<Lock> hold(m_lock);
         wait_until(m_done, hold, [&] { return m_state == DONE; });
         forget();
     }
     void restart()                      // after a fork, settled
     {
-        new (&m_lock) std::mutex;
-        new (&m_work) Word;
-        new (&m_done) Word;
+        new (&m_lock) Lock;
+        new (&m_work) Word(m_lock);
+        new (&m_done) Word(m_lock);
         m_started = false;
     }
 
 private:
     enum { LEAD = 6000, LEAST = 4 * LEAD };     // words: so far ahead, and so many left at least
     enum { IDLE, GIVEN, DONE };
-    std::mutex m_lock;
-    Word m_work, m_done;
+    Lock m_lock;
+    Word m_work{m_lock}, m_done{m_lock};
     std::atomic<int> m_state{IDLE};
     std::atomic<const uint32_t *> m_cut{nullptr};       // where it begins, once it knows
     std::atomic<bool> m_enough{false};                  // VU1's thread is there, or past it
@@ -1181,7 +1181,7 @@ private:
         m_cut = nullptr;
         m_enough = false;
         sent(SENT_AHEAD_GIVEN, 1);
-        std::lock_guard<std::mutex> hold(m_lock);
+        std::lock_guard<Lock> hold(m_lock);
         m_state = GIVEN;
         if (!m_started) {
             m_started = true;
@@ -1196,7 +1196,7 @@ private:
         room_thread("ahead");
         spent_begin(SPENT_T_AHEAD, SPENT_IDLE);
         after_all_others();
-        std::unique_lock<std::mutex> hold(m_lock);
+        std::unique_lock<Lock> hold(m_lock);
         for (;;) {
             wait_until(m_work, hold, [&] { return m_state == GIVEN; });
             hold.unlock();
@@ -1350,7 +1350,7 @@ private:
             const Spend time(SPENT_WAIT);
             const uint32_t since = spent_now();
             while (m_state.load(std::memory_order_acquire) != DONE && spent_now() - since < 30) {}      // it ends with the program that it is at
-            std::unique_lock<std::mutex> hold(m_lock);
+            std::unique_lock<Lock> hold(m_lock);
             wait_until(m_done, hold, [&] { return m_state == DONE; });
         }
         if (m_track.lost || !holds()) {

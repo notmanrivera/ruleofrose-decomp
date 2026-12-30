@@ -703,15 +703,15 @@ static void rectangles(uint32_t seed, int times)
 static void words()
 {
     g_look_again = 10;
-    std::mutex lock;
+    Lock lock;
     for (const int when : {0, 1, 2}) {
-        Word word;
+        Word word(lock);
         bool there = false;
         g_not_told.chance = g_not_told.lost = 0;
         std::thread other([&] {
             {
                 std::this_thread::sleep_for(std::chrono::milliseconds(3));
-                std::lock_guard<std::mutex> hold(lock);
+                std::lock_guard<Lock> hold(lock);
                 there = true;
                 if (when == 0)
                     word.notify_all();
@@ -724,7 +724,7 @@ static void words()
             }
         });
         {
-            std::unique_lock<std::mutex> hold(lock);
+            std::unique_lock<Lock> hold(lock);
             wait_until(word, hold, [&] { return there; });
         }
         other.join();

@@ -217,6 +217,12 @@ waits for, how often it was stopped, and the jobs that its stage has to do.
 
 A thread made with `sceKernelCreateThread` itself, as these have to be, lacks what `pthread_create` gives: a wait with a time limit then reads at address 8. `like_a_pthread` gives it.
 
+**The lock and the wait are the system's own** (`lock.h`: `SceKernelLwMutexWork`, `SceKernelLwCondWork`) for the stages, the GS's drawing threads and the one that goes
+ahead. The C++ library's go through vitasdk's pthread. Read in its `libpthread.a`: who waits asks first whether its thread is to be cancelled and then waits for a semaphore for
+500 microseconds, twice as long each time until 100 ms; a word still wakes it at once. A time limit is in whole milliseconds, and an error of `sceKernelSignalSema` is dropped.
+What it costs: three calls of the system from a word to who waits for it, and three more each time that it looks, in place of two and none. A thread that waits with these needs
+nothing of pthread's. `rorahead.vpk` times both kinds. The films and the replaced textures still have the library's.
+
 ### The game's thread
 
 `--sample` in `options.txt` (off unless asked for; `port/src/host/sampler.cpp`). Every 0.7 to 1.3 ms a thread of its own stops the game's, asks
