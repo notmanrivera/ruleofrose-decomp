@@ -17,6 +17,13 @@ public:
         std::vector<uint8_t> plane[3];  // Y, Cb, Cr
     };
 
+    // Somebody who has a second thread: calls `part` on this one, and on the other at the same time if it is free,
+    // and is back when neither is in it. The two share the work out among them.
+    struct Helper {
+        virtual void both(void (*part)(void *), void *on) = 0;
+    };
+    void help(Helper *by) { m_helper = by; }    // null: all on this thread; the pictures are the same
+
     void reset();
     void feed(const uint8_t *data, size_t size);
     // Decodes up to the next picture in display order. Null: it needs more
@@ -33,36 +40,45 @@ public:
 
 private:
     enum { INTRA = 1, PATTERN = 2, BACK = 4, FORW = 8, QUANT = 16 };
+    struct Bits {                       // a unit being read, with zeros after it
+        const uint8_t *unit;
+        size_t end;                     // its size, in bytes
+        size_t bit = 0;                 // where in it
+        int dc[3] = {};                 // of a slice: the last blocks'
+        uint32_t peek(int n) const;
+        uint32_t operator()(int n) { uint32_t v = peek(n); bit += n; return v; }
+    };
+    struct Slice { size_t at, size; int row; };
 
     bool startCode(size_t from, size_t &at) const;
-    void sequence();
-    void extension();
-    void quantMatrix(uint8_t *to);
-    void beginPicture();
+    void sequence(Bits &bits);
+    void extension(Bits &bits);
+    static void quantMatrix(Bits &bits, uint8_t *to);
+    void beginPicture(Bits &bits);
     const Frame *endPicture();
-    void slice(int row);
+    void slice(Bits &bits, int row);
+    void slices();
     struct Block {
         alignas(16) int16_t coef[64];
         uint8_t used[8];                // the places of each row that are not zero, or may not be
     };
-    bool block(int cc, Block &out, int scale, bool intra);
-    int motion(int f_code, int pred);
+    bool block(Bits &bits, int cc, Block &out, int scale, bool intra);
+    static int motion(Bits &bits, int f_code, int pred);
     void predict(int mbx, int mby, int flags, const int mv[2][2]);
     void addBlock(uint8_t *to, int stride, const Block &b, bool intra);
 
-    uint32_t peek(int n);
-    uint32_t bits(int n) { uint32_t v = peek(n); m_bit += n; return v; }
+    void columns(const Frame &f, uint32_t *out, int first, int last) const;
 
-    std::vector<uint8_t> m_buf, m_unit;     // the unit being read, with zeros after it
+    Helper *m_helper = nullptr;
+    std::vector<uint8_t> m_buf, m_unit;     // the unit being read; with a helper also the picture's slices, until there are all
+    std::vector<Slice> m_slices;            // those
     size_t m_pos = 0;           // of the next start code in m_buf
     uint64_t m_gone = 0, m_needed = 0;      // bytes that were in m_buf before
-    size_t m_bit = 0, m_end = 0;    // where in it, in bits; its size, in bytes
     int m_width = 0, m_height = 0, m_mbw = 0, m_mbh = 0;
     uint8_t m_intra[64], m_inter[64];
     int m_type = 0, m_fcode[2][2] = {}, m_dcPrecision = 0;
     bool m_nonlinear = false, m_altScan = false, m_intraVlc = false;
     bool m_open = false, m_held = false;
-    int m_dc[3];
     int m_cur = 0, m_old = 1, m_new = 2, m_refs = 0;
     Frame m_frame[3];           // two references and one B picture
     const char *m_error = nullptr;

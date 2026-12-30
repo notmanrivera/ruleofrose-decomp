@@ -601,6 +601,16 @@ if(NOT WIN32 AND NOT VITA AND NOT ROR_MOVED)
     target_link_libraries(sent PRIVATE Threads::Threads m)
 endif()
 
+# `cmake --build DIR --target film && DIR/film`: the films' pictures by one, two and three threads (tests/film.cpp).
+if(NOT WIN32 AND NOT VITA)
+    add_executable(film EXCLUDE_FROM_ALL tests/film.cpp src/host/film.cpp src/host/stage.cpp)
+    target_compile_features(film PRIVATE cxx_std_17)
+    target_include_directories(film PRIVATE ${ROR_ROOT}/include src src/host)
+    target_compile_definitions(film PRIVATE TARGET_PC)
+    target_compile_options(film PRIVATE -Wall -Wextra -Wno-unused-parameter ${ROR_ARM_OPTIONS} ${ROR_FLOAT_OPTIONS} -O2 -fno-math-errno -fno-trapping-math)
+    target_link_libraries(film PRIVATE Threads::Threads m)
+endif()
+
 # `cmake --build DIR --target guest && DIR/guest`: the pointers in the PS2's data,
 # the bridge and the DMA, with that memory where this build has it (ROR_GUEST_AT)
 # and an ELF made up by the test.

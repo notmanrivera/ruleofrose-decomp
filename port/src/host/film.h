@@ -22,6 +22,27 @@ namespace ror {
 
 class Stage;
 struct FilmPicture;             // picture.h
+
+// The second thread for a film's pictures. Whoever has a picture to make does not count on it: it comes when a processor
+// is free, and what it has not begun by the end nobody waits for.
+class FilmHelper : public Mpeg2::Helper {
+public:
+    explicit FilmHelper(int thread);            // which of SpentThread; -1: not counted
+    void both(void (*part)(void *), void *on) override;
+    void settle();                  // around a fork
+    void restart_thread();
+
+private:
+    void come();
+    std::mutex m_lock;              // of all below
+    std::condition_variable m_news;
+    void (*m_part)(void *) = nullptr;           // null: too late
+    void *m_on = nullptr;
+    int m_what = 0;                 // for spent.h
+    bool m_called = false, m_in = false;        // a job is posted that has not begun; it is at it
+    Stage &m_stage;
+};
+
 class Film {
 public:
     Film();
@@ -67,6 +88,7 @@ private:
     std::vector<std::shared_ptr<FilmPicture>> m_pictures;
     uint32_t m_number = 0;          // of the last one, never 0 again; of whoever decodes
     Stage &m_stage;
+    FilmHelper &m_helper;
 };
 extern Film g_film;
 

@@ -17,19 +17,82 @@ Film g_film;
 // left of a sector then never gets here.
 enum { SECTOR = 2048 };
 
-static bool wanted()
+// How many threads. 1 or 2 on a PC: to try it.
+static int wanted()
 {
-    const char *const said = getenv("ROR_FILMS_AHEAD");     // 1 on a PC: to try it
+    const char *const said = getenv("ROR_FILMS_AHEAD");
 #ifdef __vita__
-    return !said || *said != '0';
+    return !said ? 2 : atoi(said);
 #else
-    return said && *said != '0';
+    return !said ? 0 : atoi(said);
 #endif
 }
 
-Film::Film() : m_thread(wanted()), m_ahead(m_thread), m_stage(*new Stage(SPENT_T_FILM, SPENT_FILM)) {}
-void Film::settle() { m_stage.wait(); }
-void Film::restart_thread() { m_stage.restart(); }
+FilmHelper::FilmHelper(int thread) : m_stage(*new Stage(thread, SPENT_FILM)) {}
+void FilmHelper::settle() { m_stage.wait(); }
+void FilmHelper::restart_thread() { m_stage.restart(); }
+
+void FilmHelper::both(void (*part)(void *), void *on)
+{
+    bool call;
+    {
+        std::lock_guard<std::mutex> hold(m_lock);
+        m_part = part;
+        m_on = on;
+        m_what = g_spent_here ? g_spent_here->part : (int)SPENT_FILM;
+        call = !m_called;           // one that was posted for something before will do
+        m_called = true;
+    }
+    if (call) {
+        Job job = m_stage.take();
+        job.arg = this;
+        job.run = [](Job &j) { static_cast<FilmHelper *>(j.arg)->come(); };
+        m_stage.post(std::move(job));
+    }
+    part(on);
+    std::unique_lock<std::mutex> hold(m_lock);
+    m_part = nullptr;
+    if (m_in) {
+        const Spend time(SPENT_WAIT);
+        wait_until(m_news, hold, [&] { return !m_in; });
+    }
+}
+
+void FilmHelper::come()
+{
+    std::unique_lock<std::mutex> hold(m_lock);
+    m_called = false;
+    if (!m_part)
+        return;
+    void (*const part)(void *) = m_part;
+    void *const on = m_on;
+    const int what = m_what;
+    m_in = true;
+    hold.unlock();
+    {
+        const Spend time(what);
+        part(on);
+    }
+    hold.lock();
+    m_in = false;
+    m_news.notify_all();
+}
+
+Film::Film() : m_thread(wanted() > 0), m_ahead(m_thread), m_stage(*new Stage(SPENT_T_FILM, SPENT_FILM)), m_helper(*new FilmHelper(SPENT_T_FILM_TOO))
+{
+    if (wanted() > 1)
+        m_decoder.help(&m_helper);
+}
+void Film::settle()
+{
+    m_stage.wait();
+    m_helper.settle();
+}
+void Film::restart_thread()
+{
+    m_stage.restart();
+    m_helper.restart_thread();
+}
 
 void Film::reset()
 {

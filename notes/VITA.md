@@ -190,6 +190,11 @@ decoder 2 KB at a time when it asks for a picture, too late to be ahead. So the 
 handed out only when the game has fed all that the decoder needs for it. The game gets the answers that it would get without the thread, in the same order. If it ever feeds something
 else than what came, the log says so and the film goes on without the thread, from its next whole picture.
 
+**Two threads for one picture** (task 45; `FilmHelper`, on a PC with `ROR_FILMS_AHEAD=2`, off on a Vita with 1). On the owner's console the films' thread worked some 16.5 ms in each vsync: 12.2 decoding, 4.3 for the colours. A
+picture's slices each write a row of macroblocks of their own and read only pictures that are done, and its colours are made column by column. So the slices wait until the picture has
+all of them, and then the films' thread and a helper take one row after the other, whichever is free; then the same with the columns. The films' thread waits only for the row that the helper has begun: if no processor is free for the
+helper, it does all by itself, as before. When a picture counts as there has not changed. `port/tests/film.cpp` (target `film`) compares it all with the decoder alone.
+
 By llvm-mca's Cortex-A9 a made-up picture of 512 x 448 at 5 Mbit/s costs 8.8 million cycles to decode, 56 before, and 1.6 for the colours, 4.9 before (G: no waiting for memory).
 Vita3K is no measure for it: there the transform with NEON takes four times as long as float by float.
 

@@ -36,7 +36,11 @@ struct Writer {
         unit.clear();
     }
 };
+#ifdef ROR_TEST_FILM            // tests/film.cpp: as large as the game's
+enum { MBW = 32, MBH = 21 };
+#else
 enum { MBW = 5, MBH = 4 };
+#endif
 
 void block(Writer &w, Random &r, int cc, bool intra, bool second)
 {
@@ -85,7 +89,8 @@ void block(Writer &w, Random &r, int cc, bool intra, bool second)
         w.code(kCoef0, EOB);
 }
 
-void picture(Writer &w, Random &r, int type, bool second)
+// `cut`: some rows are of more than one slice, and between two there may be other matrices.
+void picture(Writer &w, Random &r, int type, bool second, bool cut = false)
 {
     w.put(0, 10);
     w.put((uint32_t)type, 3);
@@ -114,7 +119,12 @@ void picture(Writer &w, Random &r, int type, bool second)
         w.put(0, 1);
         for (int x = 0; x < MBW; x++) {
             int step = 1;
-            if (type > 1 && x && x + 1 < MBW && !r.below(6))
+            if (cut && x && !r.below(8)) {
+                w.end(1 + row);
+                w.put(1 + r.below(8), 5);
+                w.put(0, 1);
+                step = x + 1;
+            } else if (type > 1 && x && x + 1 < MBW && !r.below(6))
                 step = 2, x++;
             w.code(kIncrement, step);
             const Code c = type == 1 ? kTypeI[r.below(2)] : type == 2 ? kTypeP[r.below(7)] : kTypeB[r.below(11)];
@@ -139,6 +149,15 @@ void picture(Writer &w, Random &r, int type, bool second)
                     block(w, r, b < 4 ? 0 : b - 3, intra, intra && second);
         }
         w.end(1 + row);
+        if (cut && !r.below(8)) {       // other matrices for the rows that follow
+            w.put(3, 4);
+            for (int m = 0; m < 2; m++) {
+                w.put(1, 1);
+                for (int k = 0; k < 64; k++)
+                    w.put(8 + r.below(60), 8);
+            }
+            w.end(0xB5);
+        }
     }
 }
 }  // namespace

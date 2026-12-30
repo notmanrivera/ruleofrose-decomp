@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include <algorithm>
+#include <atomic>
 
 #ifdef __ARM_NEON
 #include <arm_neon.h>
@@ -187,7 +188,9 @@ inline uint8_t clamp8(int v) { return v < 0 ? 0 : v > 255 ? 255 : (uint8_t)v; }
 
 void Mpeg2::reset()
 {
+    Helper *const by = m_helper;
     *this = Mpeg2();
+    m_helper = by;
 }
 
 void Mpeg2::feed(const uint8_t *data, size_t size)
@@ -201,21 +204,21 @@ void Mpeg2::feed(const uint8_t *data, size_t size)
 }
 
 // The next n bits, 25 at most. After the unit come zeros (next).
-uint32_t Mpeg2::peek(int n)
+inline uint32_t Mpeg2::Bits::peek(int n) const
 {
     uint32_t v;
-    const size_t at = m_bit >> 3;
-    if (at > m_end)
+    const size_t at = bit >> 3;
+    if (at > end)
         return 0;
-    memcpy(&v, m_unit.data() + at, 4);
-    return __builtin_bswap32(v) << (m_bit & 7) >> (32 - n);
+    memcpy(&v, unit + at, 4);
+    return __builtin_bswap32(v) << (bit & 7) >> (32 - n);
 }
 
 #define VLC(table, var)                                   \
-    const Vlc::Entry var##_entry = t.table[peek(kBits)];  \
+    const Vlc::Entry var##_entry = t.table[bits.peek(kBits)];  \
     int var = var##_entry.value;                          \
     int var##_len = var##_entry.length;                   \
-    m_bit += var##_len
+    bits.bit += var##_len
 
 bool Mpeg2::startCode(size_t from, size_t &at) const
 {
@@ -246,19 +249,25 @@ const Mpeg2::Frame *Mpeg2::next()
                 return f;
         }
         m_pos = end;
-        m_bit = 0;
-        m_end = end - at - 4;
-        m_unit.assign(m_buf.begin() + (long)at + 4, m_buf.begin() + (long)end);
-        m_unit.resize(m_end + 8);
+        const bool of_slice = code >= 0x01 && code <= 0xAF;
+        if (!of_slice)
+            slices();                   // they go by what was said before them
+        const size_t size = end - at - 4, before = m_slices.empty() ? 0 : m_unit.size();
+        m_unit.resize(before);
+        m_unit.insert(m_unit.end(), m_buf.begin() + (long)at + 4, m_buf.begin() + (long)end);
+        m_unit.resize(before + size + 8);
+        Bits bits{m_unit.data() + before, size};
         if (code == 0xB3) {
-            sequence();
+            sequence(bits);
         } else if (code == 0xB5) {
-            extension();
+            extension(bits);
         } else if (code == 0x00) {
-            beginPicture();
-        } else if (code >= 0x01 && code <= 0xAF) {
-            if (m_open)
-                slice(code - 1);
+            beginPicture(bits);
+        } else if (of_slice) {
+            if (m_open && m_helper)
+                m_slices.push_back(Slice{before, size, code - 1});
+            else if (m_open)
+                slice(bits, code - 1);
         } else if (code == 0xB7 && m_held) {
             m_held = false;
             m_refs = 0;
@@ -268,13 +277,13 @@ const Mpeg2::Frame *Mpeg2::next()
     return nullptr;
 }
 
-void Mpeg2::quantMatrix(uint8_t *to)
+void Mpeg2::quantMatrix(Bits &bits, uint8_t *to)
 {
     for (int i = 0; i < 64; i++)
         to[kZigzag[i]] = (uint8_t)bits(8);
 }
 
-void Mpeg2::sequence()
+void Mpeg2::sequence(Bits &bits)
 {
     const int w = (int)bits(12), h = (int)bits(12);
     bits(8);                        // aspect and frame rate
@@ -282,9 +291,9 @@ void Mpeg2::sequence()
     memcpy(m_intra, kIntra, 64);
     memset(m_inter, 16, 64);
     if (bits(1))
-        quantMatrix(m_intra);
+        quantMatrix(bits, m_intra);
     if (bits(1))
-        quantMatrix(m_inter);
+        quantMatrix(bits, m_inter);
     if (w == m_width && h == m_height)
         return;
     if (!w || !h || w > 1920 || h > 1152) {
@@ -299,7 +308,7 @@ void Mpeg2::sequence()
     m_held = m_open = false;
 }
 
-void Mpeg2::extension()
+void Mpeg2::extension(Bits &bits)
 {
     switch (bits(4)) {
     case 1:                         // sequence
@@ -310,9 +319,9 @@ void Mpeg2::extension()
         break;
     case 3:                         // quantiser matrices
         if (bits(1))
-            quantMatrix(m_intra);
+            quantMatrix(bits, m_intra);
         if (bits(1))
-            quantMatrix(m_inter);
+            quantMatrix(bits, m_inter);
         break;
     case 8: {                       // picture coding
         for (int i = 0; i < 4; i++)
@@ -331,7 +340,7 @@ void Mpeg2::extension()
     }
 }
 
-void Mpeg2::beginPicture()
+void Mpeg2::beginPicture(Bits &bits)
 {
     bits(10);                       // temporal_reference
     m_type = (int)bits(3);
@@ -345,6 +354,7 @@ void Mpeg2::beginPicture()
 
 const Mpeg2::Frame *Mpeg2::endPicture()
 {
+    slices();
     m_open = false;
     if (m_type == 3)
         return &m_frame[m_cur];
@@ -358,7 +368,7 @@ const Mpeg2::Frame *Mpeg2::endPicture()
     return show ? &m_frame[m_old] : nullptr;
 }
 
-int Mpeg2::motion(int f_code, int pred)
+int Mpeg2::motion(Bits &bits, int f_code, int pred)
 {
     const Tables &t = tables();
     VLC(motion, code);
@@ -438,7 +448,7 @@ void Mpeg2::predict(int mbx, int mby, int flags, const int mv[2][2])
 
 // Reads one block's coefficients, already multiplied by their quantiser
 // matrix and by `scale`.
-bool Mpeg2::block(int cc, Block &b, int scale, bool intra)
+bool Mpeg2::block(Bits &bits, int cc, Block &b, int scale, bool intra)
 {
     int16_t *const out = b.coef;
     const uint8_t *matrix = intra ? m_intra : m_inter;
@@ -455,9 +465,9 @@ bool Mpeg2::block(int cc, Block &b, int scale, bool intra)
         }
         if (size) {
             int d = (int)bits(size);
-            m_dc[cc] += d < 1 << (size - 1) ? d - (1 << size) + 1 : d;
+            bits.dc[cc] += d < 1 << (size - 1) ? d - (1 << size) + 1 : d;
         }
-        out[0] = (int16_t)(m_dc[cc] * (8 >> m_dcPrecision));
+        out[0] = (int16_t)(bits.dc[cc] * (8 >> m_dcPrecision));
         sum = out[0];
         b.used[0] = 1;
         n = 1;
@@ -465,16 +475,16 @@ bool Mpeg2::block(int cc, Block &b, int scale, bool intra)
     const Vlc &vlc = intra && m_intraVlc ? t.coef1 : t.coef0;
     for (bool first = !intra;; first = false) {
         int run, level;
-        uint32_t at = peek(kBits);
+        uint32_t at = bits.peek(kBits);
         if (first && at >> (kBits - 1)) {       // as the first one, "1s" is run 0, level 1
-            m_bit += 1;
+            bits.bit += 1;
             run = 0;
             level = bits(1) ? -1 : 1;
         } else {
             const Vlc::Entry e = vlc[at];
             if (!e.length)
                 return false;
-            m_bit += e.length;
+            bits.bit += e.length;
             const int v = e.value;
             if (v == EOB)
                 break;
@@ -582,15 +592,34 @@ void Mpeg2::addBlock(uint8_t *to, int stride, const Block &b, bool intra)
 #endif
 }
 
-void Mpeg2::slice(int row)
+// The slices that wait, all of one picture. Each writes its own row of the picture alone and reads the pictures
+// before it, which are done: so two threads take one row after the other, in any order.
+void Mpeg2::slices()
+{
+    if (m_slices.empty())
+        return;
+    struct Work { Mpeg2 &of; std::atomic<int> next; } work{*this, {0}};
+    m_helper->both([](void *on) {
+        Work &w = *static_cast<Work *>(on);
+        for (int row; (row = w.next.fetch_add(1, std::memory_order_relaxed)) < w.of.m_mbh;)
+            for (const Slice &s : w.of.m_slices)
+                if (s.row == row) {
+                    Bits bits{w.of.m_unit.data() + s.at, s.size};
+                    w.of.slice(bits, row);
+                }
+    }, &work);
+    m_slices.clear();
+}
+
+void Mpeg2::slice(Bits &bits, int row)
 {
     if (row >= m_mbh)
         return;
     const Tables &t = tables();
     auto scale_of = [this](uint32_t code) { return m_nonlinear ? kNonlinear[code] : (int)code * 2; };
-    auto reset_dc = [this] { m_dc[0] = m_dc[1] = m_dc[2] = 128 << m_dcPrecision; };
+    auto reset_dc = [&] { bits.dc[0] = bits.dc[1] = bits.dc[2] = 128 << m_dcPrecision; };
     int scale = scale_of(bits(5));
-    if (peek(1)) {                              // intra_slice and reserved bits
+    if (bits.peek(1)) {                              // intra_slice and reserved bits
         bits(9);
         while (bits(1))
             bits(8);
@@ -602,7 +631,7 @@ void Mpeg2::slice(int row)
     reset_dc();
     Frame &frame = m_frame[m_cur];
     const int stride = m_mbw * 16;
-    while (m_bit + 7 < m_end * 8 && peek(23)) {
+    while (bits.bit + 7 < bits.end * 8 && bits.peek(23)) {
         int step = 0;
         for (;;) {
             VLC(increment, inc);
@@ -642,7 +671,7 @@ void Mpeg2::slice(int row)
         for (int s = 0; s < 2; s++)
             if (flags & (s ? BACK : FORW))
                 for (int i = 0; i < 2; i++)
-                    mv[s][i] = motion(m_fcode[s][i], mv[s][i]);
+                    mv[s][i] = motion(bits, m_fcode[s][i], mv[s][i]);
         if (intra) {
             memset(mv, 0, sizeof(mv));
         } else {
@@ -661,7 +690,7 @@ void Mpeg2::slice(int row)
                 continue;
             Block coef = {};
             const int cc = i < 4 ? 0 : i - 3;
-            if (!block(cc, coef, scale, intra))
+            if (!block(bits, cc, coef, scale, intra))
                 return;
             if (cc)
                 addBlock(frame.plane[cc].data() + row * 8 * (stride / 2) + x * 8, stride / 2, coef, intra);
@@ -674,13 +703,27 @@ void Mpeg2::slice(int row)
 
 void Mpeg2::rgb(const Frame &f, uint32_t *out) const
 {
+    if (!m_helper)
+        return columns(f, out, 0, m_mbw);
+    struct Work { const Mpeg2 &of; const Frame &f; uint32_t *out; std::atomic<int> next; } work{*this, f, out, {0}};
+    m_helper->both([](void *on) {
+        Work &w = *static_cast<Work *>(on);
+        for (int k; (k = w.next.fetch_add(1, std::memory_order_relaxed)) < w.of.m_mbw;)
+            w.of.columns(w.f, w.out, k, k + 1);
+    }, &work);
+}
+
+// Those from `first` up to `last`, each of 16 pixels; `out` is where the picture begins.
+void Mpeg2::columns(const Frame &f, uint32_t *out, int first, int last) const
+{
     const int w = m_mbw * 16, h = m_mbh * 16;
+    out += (size_t)first * 16 * (size_t)h;
 #ifdef __ARM_NEON
     // The sums below, with what is a multiple of 256 taken out first: the rest has room in 16 bits.
     const int16x4_t by = {42, 153, 48, -100}, few = {2, 4, 0, 0};
     const int16x8_t half = vdupq_n_s16(128);
     const uint8x8_t black = vdup_n_u8(16), grey = vdup_n_u8(128);
-    for (int left = 0; left < w; left += 16) {
+    for (int left = first * 16; left < last * 16; left += 16) {
         const uint8_t *py = f.plane[0].data() + left, *pb = f.plane[1].data() + left / 2, *pr = f.plane[2].data() + left / 2;
         for (int y = 0; y < h; y += 2, py += 2 * w, pb += w / 2, pr += w / 2, out += 32) {
             const int16x8_t b = vreinterpretq_s16_u16(vsubl_u8(vld1_u8(pb), grey)), r = vreinterpretq_s16_u16(vsubl_u8(vld1_u8(pr), grey));
@@ -701,7 +744,7 @@ void Mpeg2::rgb(const Frame &f, uint32_t *out) const
         }
     }
 #else
-    for (int left = 0; left < w; left += 16)
+    for (int left = first * 16; left < last * 16; left += 16)
         for (int y = 0; y < h; y++, out += 16) {
             const uint8_t *const py = f.plane[0].data() + y * w + left;
             const uint8_t *const pb = f.plane[1].data() + (y / 2) * (w / 2) + left / 2;
