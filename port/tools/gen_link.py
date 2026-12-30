@@ -63,6 +63,7 @@ fputs fputc fflush fopen fclose fread fwrite fseek ftell sscanf stdout stderr st
 sin cos tan asin acos atan atan2 sqrt exp log log10 pow fabs floor ceil fmod modf
 ldexp frexp sinf cosf tanf asinf acosf atanf atan2f sqrtf expf logf log10f powf
 fabsf floorf ceilf fmodf modff ldexpf frexpf
+sincos sincosf
 isalpha isdigit isalnum isspace isupper islower isxdigit isprint ispunct iscntrl
 toupper tolower strlwr strupr
 ror_asinf ror_acosf ror_atanf ror_atan2f ror_tanf

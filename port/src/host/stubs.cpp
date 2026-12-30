@@ -5,6 +5,7 @@
 #include "spent.h"
 #include "stub_runtime.h"
 
+#include <math.h>
 #include <SDL3/SDL.h>
 
 #include <stdio.h>
@@ -217,4 +218,23 @@ extern "C" void ror_missing_virtual(const char *cls, int slot)
     log_backtrace();
     if (g_opt.stop_at_stub)
         finish(EXIT_STUB, "--stop-at-first-stub");
+}
+
+// Where the game asks for the sine and the cosine of one angle, a compiler that optimises asks for
+// both at once, by these names. They bring what the two would: not every system's own do. (The angle
+// is read twice, or this would become a call to itself.)
+extern "C" void sincosf(float angle, float *sine, float *cosine)
+{
+    volatile float at = angle;
+    const float s = sinf(at), c = cosf(at);
+    *sine = s;
+    *cosine = c;
+}
+
+extern "C" void sincos(double angle, double *sine, double *cosine)
+{
+    volatile double at = angle;
+    const double s = sin(at), c = cos(at);
+    *sine = s;
+    *cosine = c;
 }

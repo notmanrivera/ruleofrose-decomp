@@ -203,6 +203,13 @@ if(ROR_GAME_ZERO)
 endif()
 set(ROR_GAME_OPT "" CACHE STRING "Flags after the others for the game's own code, such as -O1")
 target_compile_options(ror_game PRIVATE $<$<BOOL:${VITA}>:-O0> ${ROR_GAME_OPT})
+# The two files of it where a PS Vita spends its time. The others wait: all of it at -O1 stops at
+# the first room. Not on x86, whose old unit rounds elsewhere then; with ROR_GAME_SSE it does not.
+option(ROR_GAME_QUICK "Optimise src/mw/i3d.cpp and src/mag/magscenerender.cpp" ${ROR_ARM})
+if(ROR_GAME_QUICK)
+    set_source_files_properties(${ROR_ROOT}/src/mw/i3d.cpp ${ROR_ROOT}/src/mag/magscenerender.cpp
+        PROPERTIES COMPILE_OPTIONS "-O1;-fno-strict-aliasing;-ffp-contract=off")
+endif()
 # The PS2's asinf, acosf, atanf, atan2f and tanf (src/sdk/ps2math.c) for the game's code,
 # in place of the C library's: newlib's source, with its two options for the EE's floats
 # as tools/configure.py has them. In SSE on x86 whatever the game's own code uses, so

@@ -250,6 +250,10 @@ port counts as its own. It works on a PC, too: `ROR_FUNCTIONS=FILE` names the li
 **A table from a package built today is one of code without optimisation**: on a Vita the game's own sources are compiled with `-O0` (`ROR_GAME_OPT` adds flags after it),
 because they are not yet free of undefined behaviour. What is long in the table is what is worth trying with `-O1` first, file by file.
 
+**Two of its files are at `-O1` from 2026-12-30 on** (`ROR_GAME_QUICK`, on for ARM): `src/mw/i3d.cpp` and `src/mag/magscenerender.cpp`, where most of what was left of the game's own time was (some 3 ms
+a vsync with several children on the screen). On a PC with `ROR_GAME_SSE` 91 pictures are the same with and without. A compiler that optimises makes one `sincosf` of a sine and a cosine, which the port
+took for a missing function: it has one now (`stubs.cpp`). All of the game at `-O1` stops at the first room, by a call to FFFF0000: not looked into.
+
 **What copying a chain costs.** What the game sends to be drawn lies in thousands of pieces, and its own thread copies them (`dma.cpp`). For a made-up chain of 5717 pieces and 879 KB
 (`port/tests/chain.cpp`) the port ran 2.08 million ARM instructions, 363 a piece, counted under qemu. At one a clock that is 4.7 ms at 444 MHz, half of what a console took for as much.
 `--chain 2` to `5` run 0.80 million, 139 a piece: one short loop for the tags that need no look, and no list of where each piece comes from
