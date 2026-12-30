@@ -1922,3 +1922,14 @@ date	tool	version	file	function	start	end	compiles	seconds	exact	landed	false_po
 2026-12-29 18:00	Triborg	d34882f861	mw/i3d	i3dWriteViewFogVuPacket	80	54	1501	1354	0	0	0	600.0 min, stale 0
 2026-12-29 18:01	Triborg	d34882f861	sdk/libmc/libmc	sceMcWrite	12	0	13	2	1	0	1	600.0 min, stale 0
 2026-12-29 18:31	Triborg	d34882f861	sdk/libdbc	sceDbcCreateSocket	9	2	1501	1814	0	0	0	600.0 min, stale 0
+2026-12-29 18:52	Triborg	d34882f861	mw/i3d	i3dTransposeMatrix	32	29	1501	1113	0	0	0	600.0 min, stale 0
+2026-12-29 19:08	Triborg	d34882f861	mw/i3d	i3dVuTransposeMatrix	32	29	1501	946	0	0	0	600.0 min, stale 0
+2026-12-29 19:18	Triborg	d34882f861	sdk/libmpeg/mpeg	_clearOnce	2	2	1500	605	0	0	0	600.0 min, stale 0
+2026-12-29 19:21	Triborg	d34882f861	sdk/libmpeg/pack	_sceMpegType2id	14	10	1501	148	0	0	0	600.0 min, stale 0
+2026-12-29 20:28	Triborg	d34882f861	sdk/libcdvd/cdvd000	sceCdPOffCallback	14	8	1501	3997	0	0	0	600.0 min, stale 0
+2026-12-29 20:43	Triborg	d34882f861	sdk/libscf/libscf	sceScfGetSummerTime	3	3	1504	862	0	0	0	600.0 min, stale 0
+2026-12-29 20:57	Triborg	d34882f861	sdk/libscf/libscf	sceScfGetTimeNotation	3	3	1504	842	0	0	0	600.0 min, stale 0
+2026-12-29 21:00	Triborg	d34882f861	sdk/libscf/libscf	sceScfGetDateNotation	2	0	13	5	1	0	1	600.0 min, stale 0
+2026-12-29 21:24	Triborg	d34882f861	mw/i3d	i3dCalcLogSize	23	2	1501	1391	0	0	0	600.0 min, stale 0
+2026-12-29 21:24	Triborg	d34882f861	sdk/libcdvd/cdvd000	_sceCd_Poff_Intr	3	3	317	33	0	0	0	600.0 min, stale 0
+2026-12-29 21:25	Triborg	d34882f861	sdk/libscf/libscf	frombcd	2	2	2	1	0	0	0	600.0 min, stale 0
