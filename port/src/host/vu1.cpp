@@ -814,6 +814,8 @@ template <bool MADE, bool PLAIN, class Corners>
 void across(List &l, Cutter &cutter, const unsigned *out, uint32_t left, uint32_t at, uint32_t index, uint32_t back, const Corners &c)
 {
     const unsigned beyond = out[0] & out[1] & out[2];
+    if (l.v.track)
+        l.v.track->cutter = true;
     if (beyond == 1)                        // the last test's branch stores this on its way out
         l.mem(Cutter::KEPT + 2).u[0] = left;
     if (beyond)

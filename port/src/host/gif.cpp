@@ -1201,9 +1201,21 @@ private:
     Vif m_cut_vif{};
     Unit m_unit{};
     VuTrack m_track{};
+    // Of VU1's memory the other one gets the parts of 32 quadwords in which its programs have found something so far, a bit
+    // each; at first a material's strips and what a model has beside its vertices. It is far for a processor what another
+    // one has just written.
+    enum { PART = 32 };
+    uint32_t m_parts = 1u << 448 / PART | 1u << 960 / PART | 1u << 992 / PART;
     alignas(16) uint8_t m_guess[kVuMem], m_mem[kVuMem], m_check[kVuMem];
 
     static bool own(uint32_t q) { return (q >= VuTrack::SCRATCH && q < VuTrack::SCRATCH_END) || (q >= VuTrack::KEPT && q < VuTrack::KEPT_END); }
+    void copy_parts(uint8_t *to, const uint8_t *from) const
+    {
+        for (uint32_t bits = m_parts; bits; bits &= bits - 1) {
+            const size_t at = 16 * PART * (size_t)__builtin_ctz(bits);
+            memcpy(to + at, from + at, 16 * PART);
+        }
+    }
     void drop()
     {
         m_dropped = true;
@@ -1223,7 +1235,7 @@ private:
         m_from = w;
         m_ref = ref;
         m_unit.vif = g_vu1.vif;
-        memcpy(m_guess, g_vu1_mem, sizeof m_guess);
+        copy_parts(m_guess, g_vu1_mem);
         m_cut = nullptr;
         m_enough = false;
         sent(SENT_AHEAD_GIVEN, 1);
@@ -1278,7 +1290,7 @@ private:
         if (!look_ahead(u, w))
             return;
         m_cut_vif = u.vif;
-        memcpy(m_mem, m_guess, sizeof m_mem);
+        copy_parts(m_mem, m_guess);
         for (uint32_t q = VuTrack::SCRATCH; q < VuTrack::KEPT_END; q++)
             for (int k = 0; k < 4 && own(q); k++)
                 ((VuReg *)m_mem)[q].u[k] = VuTrack::NOTHING;
@@ -1345,8 +1357,15 @@ private:
 
     // ---- VU1's thread again
     // Whether what the other one read that it had not written is so in the true memory.
-    bool holds() const
+    bool holds()
     {
+        uint32_t found = 0;
+        for (uint32_t w = 0; w < 32; w++)
+            found |= (m_track.need[0][w] | m_track.need[1][w] ? 1u : 0u) << w;
+        if (found & ~m_parts) {                     // it did not have that: it will the next time
+            m_parts |= found;
+            return false;
+        }
         const Vif &a = m_cut_vif, &b = g_vu1.vif;
         if (memcmp(&a, &b, offsetof(Vif, next_pc)))
             return false;
@@ -1385,6 +1404,8 @@ private:
                     out[q].u[3] = from[q].u[3];
             }
         }
+        if (!m_track.cutter)
+            return;
         for (uint32_t q = VuTrack::SCRATCH; q < VuTrack::KEPT_END; q == VuTrack::SCRATCH_END - 1 ? q = VuTrack::KEPT : q++)
             for (int k = 0; k < 4; k++)
                 if (from[q].u[k] != VuTrack::NOTHING)

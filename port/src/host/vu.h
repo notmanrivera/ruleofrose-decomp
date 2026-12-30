@@ -25,6 +25,7 @@ struct VuTrack {
     static constexpr uint32_t NOTHING = 0xFFBADBAD;     // in each word there at the start
     uint32_t need[2][32], wrote[2][32];
     bool lost;                          // it cannot be said, or a routine is not there
+    bool cutter;                        // something is in the cutter's places
     uint32_t placed, lit, corners, slow, near_edge, cut;      // for the log (spent.h)
     void reads(uint32_t q, uint32_t n, unsigned what = ALL)
     {
