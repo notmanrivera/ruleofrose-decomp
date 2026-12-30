@@ -158,6 +158,19 @@ struct Made {
         }
     }
     void close(size_t from) { w[from - 1] |= (uint32_t)((w.size() - from) / 4) << 16; }
+    // The end of a list, right after the rest of it, as i3d has it: a quadword of the chain, with the code that starts VU1.
+    void goes_on(uint32_t at)                   // in the third quadword with what the material left: two numbers, the routine's place and its value
+    {
+        for (const uint32_t c : {0x64018002u, 0x00Eu, at})
+            code(c);
+        run();
+    }
+    void last(uint32_t at, uint32_t place)      // a routine that has no value, and none after it: one number each
+    {
+        for (const uint32_t c : {0x60028000 | at, place, 0u})
+            code(c);
+        run();
+    }
 
     void scene()
     {
@@ -190,14 +203,15 @@ struct Made {
         q(511u << 16 | (r.below(200)), 400u << 16 | r.below(200), 0x40, 0);     // SCISSOR_1
         refs.push_back(Packet{0, at, 2, 0x100000 + at});
         if (r.below(2)) {                       // others go by VU1, in their turn among its strips
-            const size_t l = list(0x8000);
-            q(0x011, 2, 0, 0);
+            const size_t l = list(0x8001);
             q(0x8001, 1u << 28, 0xE, 0);
             q(r.bits() & 0xFFFFFF, 0, 0x3D, 0);                                 // FOGCOL
-            q(0x00A, 0, 0, 0);
-            q(0, 0, 0, 0);
             close(l);
-            run();
+            to(2);
+            for (const uint32_t c : {0x64018000u, 0x011u, 2u})                  // the list's first comes after them, as two numbers
+                code(c);
+            to(0);
+            last(3, 0x00A);
         }
     }
     // What the strips of a material begin with: it stays until the next one.
@@ -253,10 +267,8 @@ struct Made {
             l = list(0x8000);
             q(0x190, 1012, 1011, 0);
             q(0, cuts ? 0x8000 : 0, 0, v);
-            q(0x015, 0, 0, 0);
-            q(0, 0, 0, 0);
             close(l);
-            run();
+            last(2, 0x015);
             if (lit)
                 lights();
             if (r.below(12)) {                  // else a strip may use what an older model left
@@ -340,9 +352,8 @@ struct Made {
         const size_t l = list(0x8000);
         q(0x190, 1019, 1018, 0);
         q(23, 43, 3, n);
-        q(0x00E, 458, 0, 0);
         close(l);
-        run();
+        goes_on(458);
     }
 };
 
@@ -500,10 +511,8 @@ struct Room : Made {
         l = list(0x8000);
         q(0x190, 1012, 1011, 0);
         q(0, near_edge ? 0x8000 : 0, 0, n);
-        q(0x015, 0, 0, 0);
-        q(0, 0, 0, 0);
         close(l);
-        run();
+        last(2, 0x015);
         if (has_light) {
             l = list(0x8000);
             q(0x039, 0, 0, 0);
@@ -539,9 +548,8 @@ struct Room : Made {
         const size_t l = list(0x8000);
         q(0x190, 1019, 1018, 0);
         q(23, 43, 3, n);
-        q(0x00E, 458, 0, 0);
         close(l);
-        run();
+        goes_on(458);
     }
 };
 
@@ -824,11 +832,16 @@ int main(int argc, char **argv)
             play(ahead, (int)many, s, other, room);
             const bool drawn_same = alone.sum == other.sum && alone.corners == other.corners, memory = !memcmp(alone.mem, other.mem, sizeof alone.mem),
                        vif = !memcmp(&alone.vif, &other.vif, sizeof alone.vif), counted = !memcmp(alone.sent, other.sent, 4 * SENT_AHEAD);
-            const bool good = drawn_same && memory && vif && counted && !g_told;
-            tell("%s  seed %u, %s: %.2f ms; %u corners, %u programs, %u of them ahead; asked %u times, good %u, changed %u, late %u, not known %u%s%s%s%s\n", good ? "ok   " : "WRONG", s,
+            // Compared, VU1's thread waits for the other one, so this has nothing to do with time: that one must know its way
+            // through each chain, and nearly all that it does must be as it thought.
+            const uint32_t taken = other.sent[SENT_AHEAD_TAKEN], asked = other.sent[SENT_AHEAD_GIVEN], unknown = other.sent[SENT_AHEAD_UNKNOWN];
+            const bool useful = ahead != 2 || (taken && !unknown && 4 * taken >= 3 * asked);
+            const bool good = drawn_same && memory && vif && counted && useful && !g_told;
+            tell("%s  seed %u, %s: %.2f ms; %u corners, %u programs, %u of them ahead; asked %u times, good %u, changed %u, late %u, not known %u%s%s%s%s%s\n", good ? "ok   " : "WRONG", s,
                  ahead == 2 ? "compared" : ahead ? "ahead" : "alone again", other.ms, (unsigned)other.corners, other.sent[SENT_PROGRAMS], other.sent[SENT_AHEAD], other.sent[SENT_AHEAD_GIVEN],
                  other.sent[SENT_AHEAD_TAKEN], other.sent[SENT_AHEAD_CHANGED], other.sent[SENT_AHEAD_LATE], other.sent[SENT_AHEAD_UNKNOWN], drawn_same ? "" : "; OTHER triangles",
-                 memory ? "" : "; OTHER memory", vif ? "" : "; OTHER state of VIF1", counted ? "" : "; OTHER counts");
+                 memory ? "" : "; OTHER memory", vif ? "" : "; OTHER state of VIF1", counted ? "" : "; OTHER counts",
+                 useful ? "" : "; NOTHING gained by going ahead");
             wrong += !good;
         }
     }
