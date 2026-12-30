@@ -418,13 +418,21 @@ void gfx_swap(uint64_t dispfb, uint64_t display)
         g_smooth.now.data.clear();
         g_smooth.now.packets.clear();
         g_smooth.now.pictures.clear();
-        Job pair = g_pair_stage.take();
-        pair.run = [](Job &) {
-            if (!g_pairs.drawn)
-                g_pairs.was.reset();
-            g_pairs.drawn = false;
-        };
-        g_pair_stage.post(std::move(pair));
+        // The last frame is let go at the second swap without one. After that its thread sleeps: with `smooth` off it would be
+        // woken for each picture, for nothing, where a console has three processors and as many busy threads.
+        static int swaps;
+        if (g_smooth.on)
+            swaps = 3;
+        if (swaps > 0) {
+            swaps--;
+            Job pair = g_pair_stage.take();
+            pair.run = [](Job &) {
+                if (!g_pairs.drawn)
+                    g_pairs.was.reset();
+                g_pairs.drawn = false;
+            };
+            g_pair_stage.post(std::move(pair));
+        }
         Job then = g_gs_stage.take();
         then.arg = g_smooth.on ? &g_smooth : nullptr;
         then.run = [](Job &j) {
