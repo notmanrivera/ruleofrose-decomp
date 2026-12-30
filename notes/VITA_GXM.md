@@ -313,7 +313,8 @@ have a second half that nobody sees, or stay as they are. A PC with `card=1` say
 
 (Made-up numbers.) **How to read them.** All the numbers are for a picture that was drawn; the game shows most of them for two vsyncs. "The chip ended 9.0 after its last order" is measured every 64th picture. Near 0: the processor is what is slow. Several ms: the chip is, and dividing
 the fourth line's number by that time says how many instructions a second it does. "Orders" is what our own code takes on the thread that draws. The pixels are the triangles' areas, once
-for each pass: those hidden behind others count, though the chip may skip them.
+for each pass: those hidden behind others count, though the chip may skip them. Since task 48 the area of one draw in eight, by chance, counts for all but the smallest (4 triangles
+and fewer count each): over a minute the sums are the same but for a few in a hundred, and one picture's are not to be trusted.
 
 If GXM does not start, or a first small picture does not come out of it as it went in, `messages.txt` says so (`graphics chip: ...; the processor goes on drawing`) and the software GS
 draws, as with `card` off. If it stops answering later, nobody waits more than five seconds for it: the picture stays wrong, and the program goes on.

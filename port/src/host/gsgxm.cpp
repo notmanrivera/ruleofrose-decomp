@@ -1013,7 +1013,10 @@ void gl_draw(const GlState &state, const GlTriangles &given)
     GlLess less;
     GlBounds bounds = gl_bounds(given);
     const bool any = gl_less(s, bounds, s.texture >= 0 && !g_images[(size_t)s.texture].target ? &g_images[(size_t)s.texture].alphas : nullptr, less);
-    const unsigned area = gl_area(given, s);
+    // Only for the log: so of the long draws one in eight counts for all.
+    static uint32_t dice = 1;
+    dice = dice * 1103515245 + 12345;
+    const unsigned times = given.size() <= 12 ? 1 : dice >> 29 ? 0 : 8, area = times ? times * gl_area(given, s) : 0;
     gl_count_test(g_counts, state, s, any, less, area);
     if (!any)
         return;
