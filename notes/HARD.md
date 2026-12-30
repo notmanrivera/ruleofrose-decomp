@@ -12,4 +12,4 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 |---:|---|---|---|---|
 | 1 | `mw/i3d` | func_00225378 | bnel: loop repeats with a store in the branch delay slot | Blocker commit |
 | 10 | `mw/i3d` | func_0021A270 | size: GCC folds the incremental packet cursor updates into base-relative stores and schedu | attempt.py: 4 tries without gain |
-| 267 | `mw/i3d` | func_0021C960 | other: ee-gcc 3.2 ignores __builtin_prefetch so the two backward copy loops lack pref 0x00 | Blocker commit |
+| 330 | `mw/i3d` | func_0021C960 | other: ee-gcc 3.2 ignores __builtin_prefetch so the two backward copy loops lack pref 0x00 | Blocker commit |
