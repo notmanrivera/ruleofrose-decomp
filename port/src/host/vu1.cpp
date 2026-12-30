@@ -130,6 +130,10 @@ enum { ONE_BY_ONE = 1 };
 #else
 enum { ONE_BY_ONE = 0 };
 #endif
+// The longest of them are written for its registers.
+#if defined(ROR_ONE_BY_ONE) && defined(__arm__) && defined(__ARM_NEON)
+#define ROR_VFP
+#endif
 
 #if defined(__ARM_NEON)
 typedef uint32x4_t Top;
@@ -162,11 +166,63 @@ struct Matrix {
     float m[16];
     explicit Matrix(const Columns &from) { memcpy(m, from.c, sizeof m); }
 };
+#ifdef ROR_VFP
+// turn_all() for four lanes, two vertices at a time: on a Cortex-A9 a sum of products waits eight cycles for the one before it,
+// which are the eight of two vertices, and the compiler has not enough registers for that. `n` is even.
+template <int W, bool ADDS> inline void turn_pairs(VuReg *to, const VuReg *from, uint32_t n, const float *m)
+{
+    const float *old = to->f;
+    __asm__ volatile(
+        ".syntax unified\n"
+        "vldmia %[m], {d0-d7}\n"
+        "1:\n"
+        "vldmia %[from]!, {d8-d11}\n"
+        "subs %[n], %[n], #2\n"
+        "vmul.f32 s24, s0, s16\nvmul.f32 s25, s1, s16\nvmul.f32 s26, s2, s16\nvmul.f32 s27, s3, s16\n"
+        "vmul.f32 s28, s0, s20\nvmul.f32 s29, s1, s20\nvmul.f32 s30, s2, s20\nvmul.f32 s31, s3, s20\n"
+        "vmla.f32 s24, s4, s17\nvmla.f32 s25, s5, s17\nvmla.f32 s26, s6, s17\nvmla.f32 s27, s7, s17\n"
+        "vmla.f32 s28, s4, s21\nvmla.f32 s29, s5, s21\nvmla.f32 s30, s6, s21\nvmla.f32 s31, s7, s21\n"
+        "vmla.f32 s24, s8, s18\nvmla.f32 s25, s9, s18\nvmla.f32 s26, s10, s18\nvmla.f32 s27, s11, s18\n"
+        "vmla.f32 s28, s8, s22\nvmla.f32 s29, s9, s22\nvmla.f32 s30, s10, s22\nvmla.f32 s31, s11, s22\n"
+        ".if %c[w] == 1\n"
+        "vadd.f32 s24, s24, s12\nvadd.f32 s25, s25, s13\nvadd.f32 s26, s26, s14\nvadd.f32 s27, s27, s15\n"
+        "vadd.f32 s28, s28, s12\nvadd.f32 s29, s29, s13\nvadd.f32 s30, s30, s14\nvadd.f32 s31, s31, s15\n"
+        ".endif\n"
+        ".if %c[w] == 2\n"
+        "vmla.f32 s24, s12, s19\nvmla.f32 s25, s13, s19\nvmla.f32 s26, s14, s19\nvmla.f32 s27, s15, s19\n"
+        "vmla.f32 s28, s12, s23\nvmla.f32 s29, s13, s23\nvmla.f32 s30, s14, s23\nvmla.f32 s31, s15, s23\n"
+        ".endif\n"
+        ".if %c[adds]\n"
+        "vldmia %[old]!, {d8-d11}\n"
+        "vadd.f32 s24, s24, s16\nvadd.f32 s25, s25, s17\nvadd.f32 s26, s26, s18\nvadd.f32 s27, s27, s19\n"
+        "vadd.f32 s28, s28, s20\nvadd.f32 s29, s29, s21\nvadd.f32 s30, s30, s22\nvadd.f32 s31, s31, s23\n"
+        ".endif\n"
+        "vstmia %[to]!, {d12-d15}\n"
+        "bne 1b\n"
+        : [to] "+r"(to), [from] "+r"(from), [n] "+r"(n), [old] "+r"(old)
+        : [m] "r"(m), [w] "i"(W), [adds] "i"(ADDS ? 1 : 0)
+        : "cc", "memory", "d0", "d1", "d2", "d3", "d4", "d5", "d6", "d7", "d8", "d9", "d10", "d11", "d12", "d13", "d14", "d15");
+}
+#endif
 // to = m * from. W: 0, without the last column; 1, with it as it is; 2, times w.
 // ADDS: to what is there.
 template <int W, int LANES, bool ADDS = false> inline void turn_all(VuReg *to, const VuReg *from, uint32_t n, const Matrix &by)
 {
     const float *const m = by.m;
+#ifdef ROR_VFP
+    if (LANES == 4) {
+        if (n & ~1u)
+            turn_pairs<W, ADDS>(to, from, n & ~1u, m);
+        if (n & 1) {
+            alignas(16) VuReg one[2] = {from[n - 1], from[n - 1]}, two[2];
+            if (ADDS)
+                two[0] = two[1] = to[n - 1];
+            turn_pairs<W, ADDS>(two, one, 2, m);
+            to[n - 1] = two[0];
+        }
+        return;
+    }
+#endif
     const float a0 = m[0], a1 = m[1], a2 = m[2], a3 = m[3], b0 = m[4], b1 = m[5], b2 = m[6], b3 = m[7], c0 = m[8], c1 = m[9],
                 c2 = m[10], c3 = m[11], d0 = m[12], d1 = m[13], d2 = m[14], d3 = m[15];
     for (uint32_t i = 0; i < n; i++) {
