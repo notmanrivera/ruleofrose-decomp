@@ -670,9 +670,9 @@ static void kick(Vu &, uint32_t quadword)
     }
     n = std::min(n, all);
     const uint32_t from = quadword % all, part = std::min(n, all - from);
-    if (part == n && send_corners(g_vu1_mem + 16 * from, n))
-        return;
-    packet(1, g_vu1_mem + 16 * from, part, g_vu1_mem, n - part);
+    if (part != n || !send_corners(g_vu1_mem + 16 * from, n))
+        packet(1, g_vu1_mem + 16 * from, part, g_vu1_mem, n - part);
+    FloatMode::again();
 }
 
 static void run_vu1(uint32_t pc)

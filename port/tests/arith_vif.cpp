@@ -154,7 +154,10 @@ void test_gif()
                 const uint32_t at = r.below(1024);
                 for (uint32_t w = 0; w < many; w++)
                     memcpy(g_vu1_mem + (16 * at + 4 * w) % kVuMem, from + w, 4);
-                kick(g_vu1, at);
+                {
+                    FloatMode mode;             // as a program does it
+                    kick(g_vu1, at);
+                }
                 send_batch();
             } else {
                 gif(2, (const uint8_t *)from, many / 4);

@@ -109,6 +109,14 @@ void vu1_new_code();
 struct FloatMode {
     FloatMode();
     ~FloatMode();
+    // While one lives, after something that may have called the system: in Vita3K a thread comes back from there with the
+    // usual rounding now and then, and a strip had a corner of another last bit.
+    static void again()
+    {
+#ifdef __arm__
+        __builtin_arm_set_fpscr(0x01C00000);
+#endif
+    }
     unsigned m_old;
 };
 static inline float ps2_float(float v)
