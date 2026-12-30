@@ -10,6 +10,7 @@
 
 #include <math.h>
 #include <stdint.h>
+#include <string.h>
 
 #include <algorithm>
 #include <atomic>
@@ -22,6 +23,29 @@
 #endif
 
 namespace ror {
+
+// A film's picture in rows, `to` in whatever memory: each column's 16 pixels at once, and the columns one after the
+// other, for that is how they lie and a Cortex-A9 fetches nothing ahead by itself.
+inline void film_rows(uint32_t *to, size_t stride, const uint32_t *columns, int across, int h)
+{
+    const uint32_t *from = columns;
+    for (int c = 0; c < across; c++) {
+        uint32_t *row = to + 16 * (size_t)c;
+        for (int y = 0; y < h; y++, from += 16, row += stride) {
+#ifdef __ARM_NEON
+            __builtin_prefetch(from + 64);
+            __builtin_prefetch(from + 72);
+            const uint32x4_t p0 = vld1q_u32(from), p1 = vld1q_u32(from + 4), p2 = vld1q_u32(from + 8), p3 = vld1q_u32(from + 12);
+            vst1q_u32(row, p0);
+            vst1q_u32(row + 4, p1);
+            vst1q_u32(row + 8, p2);
+            vst1q_u32(row + 12, p3);
+#else
+            memcpy(row, from, 64);
+#endif
+        }
+    }
+}
 
 struct GlVertex {
     float x, y, z;
@@ -98,6 +122,9 @@ void gl_free(int image);
 // A target from and to the original's size. Depths are floats, z / zmax + 1.
 // Colours can also be loaded in a part of it, from x, y on.
 void gl_load(int target, int w, int h, const void *pixels, int x = 0, int y = 0);
+// The same from a film's picture (picture.h): `across` columns of 16 pixels, one after the other. The same `number`
+// is the same picture.
+void gl_load_film(int target, int across, int h, const uint32_t *columns, unsigned number, int x, int y);
 void gl_store(int target, int w, int h, void *pixels);
 void gl_draw(const GlState &s, const GlTriangles &triangles);
 // Shade where things meet, over what `target` has now. A depth of `depth`

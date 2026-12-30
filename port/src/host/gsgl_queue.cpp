@@ -234,6 +234,15 @@ void gl_load(int target, int w, int h, const void *pixels, int x, int y)
         hand_over();
 }
 
+void gl_load_film(int target, int across, int h, const uint32_t *columns, unsigned, int x, int y)
+{
+    const int w = across * 16;
+    Order &o = order(LOAD, {target, w, h, x, y});
+    film_rows(room(o, (size_t)w * h), (size_t)w, columns, across, h);
+    if (g_lot->pixels.size() > kPixels)
+        hand_over();
+}
+
 void gl_store(int target, int w, int h, void *pixels)
 {
     order(STORE, {target, w, h}).to = pixels;

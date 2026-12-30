@@ -152,6 +152,24 @@ Counted in the game on a PC with `--improve card` (2026-12-28, averages of 600 v
 `gl_load` and `gl_store`: the memory is one, so the chip's picture is only copied, after waiting for the chip.
 The wait is the cost: it makes the two work in turns. A film, which is a picture from the processor each frame, needs one load and no store.
 
+### A film's picture
+
+**How the game sends it** (`movieDraw`, `src/snd/rxmpeg.cpp`). The decoder's picture, 512 x 336 in 32 bits, lies in one of two places in the game's memory, as the IPU leaves it: 32 columns of 16
+pixels, one after the other. `movieDraw` puts it straight into the frame that the game draws in (bp 0 or 0xE00, by turns), 64 rows down (`base + 512` blocks), not into a texture. It goes in the stage's own packet,
+so through VIF1 and the GIF's path 2: BITBLTBUF and TRXREG once, then for each column a DIRECT of four quadwords (TRXPOS, TRXDIR, the image's tag) and a `ref` of 1344 quadwords with a DIRECT of its own. 672 KB, each vsync, and
+the picture changes every second vsync (`movieDemux` counts by `s_movieTopFieldFirst`): each one is sent twice, once into each frame.
+
+**What the port did with it:** copied it into the chain, wrote it into the GS's memory by blocks, read it out again by blocks, and copied it into a texture that the chip lays over the frame.
+On the GS's thread each pixel was read three times and written three times, each vsync.
+
+**What it does now** (task 45), only while the card draws. `Film` keeps each picture as an object that never changes while anybody has it (`FilmPicture`, `host/picture.h`), and the game's thread
+remembers which one it put in which of the two places. `read_chain` knows a column by its place and by the two codes before it, and sends a reference. In `gs.cpp` each column waits as the
+textures do (`Later`, `film_put`): its blocks are its own, and whoever wants them in memory, or writes a part of one, has them written first. When the next draw wants the frame and all that is newer in memory is one whole
+picture (`film_load`), it goes from the decoder's object into the chip's texture, its columns turned into rows on the way (`gl_load_film`). That texture stays until another picture comes, so the
+second time only the chip has something to do. If anything is not as `movieDraw` does it, all goes the old way.
+
+In the line `time: sent each vsync` a film now has some 32 pictures of 672 KB by reference and next to nothing copied. If "put into the GS's memory" is not 0 there, somebody still wants the film in memory.
+
 ## 6. Who owns the chip
 
 GXM can be started once in a program, and has one context for drawing at once. **SDL's renderer takes both today**, on the main thread, while `gsgl.h` is

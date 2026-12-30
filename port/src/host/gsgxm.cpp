@@ -813,10 +813,13 @@ static void drop(Image &i)
     leave(i.data);
     i = Image();
 }
+// A film's picture is sent twice, once for each of the game's frames: the texture of the last one.
+static struct { Image image; unsigned number = 0; } g_film;
 static void forget_copy()
 {
     drop(g_copy.image);
     g_copy.of = -1;
+    drop(g_film.image);
 }
 
 void gl_scale(int n)
@@ -913,6 +916,41 @@ void gl_free(int image)
     drop(g_images[(size_t)image]);
 }
 
+// A texture over a part of a target. Drawn, not written: then nobody waits for what the chip still has to do with it.
+static void load_from(const Image &small, int target, int x, int y)
+{
+    Image &to = g_images[(size_t)target];
+    end_scene(GL_END_LOAD);
+    if (small.data && begin_scene(to.data, to.stride, to.w * g_scale, to.h * g_scale, -1)) {
+        const float across = 2 / (float)to.w, down = 2 / (float)to.h;
+        paste(small, false, {(float)x * across - 1, (float)y * down - 1, 0, 0}, {(float)(x + small.w) * across - 1, (float)(y + small.h) * down - 1, 1, 1}, nullptr);
+        to.drawn = g_scene + 1;
+        end_scene(GL_END_LOAD);
+    }
+    if (g_copy.of == target)
+        g_copy.of = -1;
+}
+
+void gl_load_film(int target, int across, int h, const uint32_t *columns, unsigned number, int x, int y)
+{
+    settle();
+    const Took time(g_counts.loading);
+    g_counts.loads++;
+    if (!g_images[(size_t)target].data)
+        return;
+    Image &film = g_film.image;
+    if (!film.data || g_film.number != number || film.w != across * 16 || film.h != h) {
+        drop(film);                             // the chip may still read it: the next lies elsewhere
+        film.w = film.stride = across * 16;
+        film.h = h;
+        film.data = take((unsigned)(film.stride * h * 4));
+        g_film.number = number;
+        if (film.data)
+            film_rows((uint32_t *)film.data, (size_t)film.stride, columns, across, h);
+    }
+    load_from(film, target, x, y);
+}
+
 void gl_load(int target, int w, int h, const void *pixels, int x, int y)
 {
     settle();
@@ -923,19 +961,9 @@ void gl_load(int target, int w, int h, const void *pixels, int x, int y)
     if (!t.data)
         return;
     if (!t.depth) {
-        // Drawn, not written: then nobody waits for what the chip still has to do with it.
         const int kept = new_texture(w, h, from);
-        Image &small = g_images[(size_t)kept], &to = g_images[(size_t)target];
-        end_scene(GL_END_LOAD);
-        if (small.data && begin_scene(to.data, to.stride, to.w * g_scale, to.h * g_scale, -1)) {
-            const float across = 2 / (float)to.w, down = 2 / (float)to.h;
-            paste(small, false, {(float)x * across - 1, (float)y * down - 1, 0, 0}, {(float)(x + w) * across - 1, (float)(y + h) * down - 1, 1, 1}, nullptr);
-            to.drawn = g_scene + 1;
-            end_scene(GL_END_LOAD);
-        }
-        drop(small);
-        if (g_copy.of == target)
-            g_copy.of = -1;
+        load_from(g_images[(size_t)kept], target, x, y);
+        drop(g_images[(size_t)kept]);
         return;
     }
     wait_all(GL_END_LOAD);

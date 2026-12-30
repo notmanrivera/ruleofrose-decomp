@@ -40,6 +40,7 @@ struct Image { int w, h; bool target; std::vector<uint32_t> pixels; uint64_t sum
 static std::vector<Image> g_images;
 static std::vector<uint64_t> g_drawn_list;      // a number for each triangle
 static unsigned g_textures;                     // made
+static unsigned g_film_loads;                   // of a film's picture as it is
 
 static uint64_t sum_of(uint64_t h, const void *data, size_t bytes)
 {
@@ -77,6 +78,13 @@ void gl_load(int target, int w, int h, const void *pixels, int x, int y)
     Image &t = g_images[(size_t)target];
     for (int r = 0; r < h; r++)
         memcpy(&t.pixels[(size_t)(y + r) * t.w + x], (const uint32_t *)pixels + (size_t)r * w, (size_t)w * 4);
+}
+void gl_load_film(int target, int across, int h, const uint32_t *columns, unsigned, int x, int y)
+{
+    std::vector<uint32_t> rows((size_t)across * 16 * h);
+    film_rows(rows.data(), (size_t)across * 16, columns, across, h);
+    g_film_loads++;
+    gl_load(target, across * 16, h, rows.data(), x, y);
 }
 void gl_store(int target, int w, int h, void *pixels)
 {
@@ -320,6 +328,202 @@ static Seen play(bool ref, int frames, uint32_t seed, bool smooth)
     return seen;
 }
 
+// A film as the game shows one: each picture is put in one of two places of the game's memory and sent twice, once into
+// each of two frames, in columns (movieDraw in snd/rxmpeg.cpp). `ref`: the port knows it for what it is; else it is
+// copied. Then all sorts of things that want it, or a part of it, in the GS's memory, or write there; the game does few.
+static Seen show_film(bool ref, int frames, uint32_t seed, bool smooth)
+{
+    enum { ACROSS = 32, MOST = 448, SECOND = 0xE00 };
+    alignas(64) static uint32_t places[2][ACROSS * 16 * MOST];
+    alignas(16) static uint64_t chains[2][1 << 13];
+    alignas(16) static uint32_t small[32 * 32];
+    Seen seen;
+    Random r(seed);
+    g_vsyncs = 0;
+    g_enhance = RorEnhance();
+    g_enhance.card = 1;
+    gfx_reset();
+    g_films_there.forget();
+    uint32_t base = 0;
+    const auto show = [&] {
+        GsPicture p;
+        p.dispfb = base / 32 | 8 << 9;
+        p.display = (uint64_t)511 << 32 | (uint64_t)447 << 44;
+        gfx_picture(p);
+        for (uint32_t k = 0; k < p.pixels.size(); k += 7)
+            seen.pictures.push_back(p.pixels[k]);
+    };
+    gfx_swap(0, 0);
+    show();
+    show();
+    wait_all();
+    g_enhance.smooth = smooth;
+    static std::vector<uint64_t> none(1 << 19);
+    for (const auto &w : {std::pair<int, uint64_t>{0x50, 16ull << 48}, {0x51, 0}, {0x52, 1024 | 1024ull << 32}, {0x53, 0}})
+        gs_write(w.first, w.second);
+    gs_image(none.data(), 1 << 19);
+    seen.pictures.clear();
+    g_drawn_list.clear();
+    g_textures = 0;
+    for (uint32_t &v : small)
+        v = r.bits();
+    std::shared_ptr<FilmPicture> all[6];
+    uint32_t high = 336, number = 0;
+    int place = 0;
+    for (int frame = 0; frame < frames; frame++) {
+        if (frame % 2 == 0) {
+            place ^= 1;
+            if (r.below(12) == 0)
+                high = r.below(2) ? (uint32_t)MOST : 16 * (1 + r.below(MOST / 16));      // all of the frame, or any
+            // Any that nobody has; in the game's memory in any case.
+            std::shared_ptr<FilmPicture> film;
+            for (auto &p : all)
+                if (!film && (!p || p.use_count() == 1))
+                    film = p ? p : p = std::make_shared<FilmPicture>();
+            if (!film) {
+                printf("no film's picture comes back\n");
+                exit(2);
+            }
+            film->shape(ACROSS, high, ++number);
+            const uint32_t tint = r.bits();
+            for (size_t k = 0; k < film->pixels.size(); k++)
+                film->pixels[k] = 0x80000000 | ((uint32_t)k * 2654435761u ^ tint) >> 8;
+            memcpy(places[place], film->pixels.data(), film->pixels.size() * 4);
+            g_films_there.put(places[place], ref ? film : nullptr, film->pixels.size() * 4);
+            if (r.below(10) == 0)                               // the game does not do that
+                places[place][r.below(ACROSS * 16 * high)] ^= 1u << r.below(32);
+        }
+        base = frame & 1 ? SECOND : 0;
+        const uint64_t buffer = 8ull << 16 | base >> 5;
+        Chain c;
+        c.registers({{0x4C, buffer}, {0x4E, 0x1C00 >> 5 | 10ull << 24 | 1ull << 32}, {0x40, 511ull << 16 | 447ull << 48}, {0x18, 1024 * 16 | (uint64_t)(1024 * 16) << 32},
+                     {0x46, 1}, {0x47, 1 << 16 | 1 << 17}, {0x1A, 1}, {0x49, 0}, {0x3B, 0x80 | 0x80ull << 32}, {0x14, 0x60}, {0x08, 5}});
+        const auto draw = [&](uint64_t tex0, uint32_t x, uint32_t y, uint32_t w, uint32_t h) {
+            c.registers({{0x06, tex0}, {0x00, 6 | (tex0 ? 1 << 4 | 1 << 8 : 0)}, {0x01, 0x3F800000ull << 32 | 0x80000000 | (r.bits() & 0xFFFFFF)}, {0x03, 8 | 8 << 16},
+                         {0x05, (1024 + x) * 16 | (1024 + y) * 16 << 16}, {0x03, (w * 16 + 8) | (h * 16 + 8) << 16}, {0x05, (1024 + x + w) * 16 | (1024 + y + h) * 16 << 16}});
+        };
+        const uint64_t itself = base | 8ull << 14 | 9ull << 26 | 9ull << 30 | 1ull << 34 | 1ull << 35;
+        if (r.below(3))
+            draw(0, 0, 0, 512, 448);                            // the frame cleared
+        // The film: over all of the frame's width, further down by its place in memory, or by the transfer's as well.
+        const uint32_t down = high > 384 || !r.below(4) ? 0 : 64, more = r.below(4) || down + high > 440 ? 0 : 8;
+        const int gone = r.below(15) ? -1 : (int)r.below(ACROSS);   // a column that does not come
+        const uint32_t other = r.below(15) ? 0 : r.below(ACROSS);   // two that change places
+        c.registers({{0x50, (uint64_t)(base + down * 8) << 32 | 8ull << 48}, {0x52, (uint64_t)high << 32 | 16}});
+        for (uint32_t k = 0; k < ACROSS; k++) {
+            if ((int)k == gone)
+                continue;
+            const uint32_t qwc = high * 4;
+            c.put(0x10000000 | 4, 0x11000000 | (uint64_t)(0x50000000 | 4) << 32);
+            c.put(1ull << 60 | 0x8000 | 2, 0xE);
+            c.put((uint64_t)((k == 0 ? other : k == other ? 0 : k) * 16) << 32 | (uint64_t)more << 48, 0x51);
+            c.put(0, 0x53);
+            c.put(qwc | 0x8000 | 1ull << 59, r.bits());
+            c.put((uint64_t)(uint32_t)(uintptr_t)(places[place] + k * 16 * high) << 32 | 0x30000000 | qwc, (uint64_t)(0x50000000 | qwc) << 32);
+            if (r.below(200) == 0)
+                draw(0, r.below(500), r.below(400), 8, 8);      // between two columns
+        }
+        const bool first = r.below(3);
+        if (first)
+            draw(itself, 0, 0, 512, 448);
+        for (uint32_t n = r.below(2) ? 0 : 1 + r.below(4); n; n--) {
+            const uint32_t at = base + down * 8 + 32 * r.below(r.below(2) ? 60 : 3);
+            switch (r.below(9)) {
+            case 0:                                             // a part of it as a texture, not from where the frame begins
+                draw(at | 1ull << 14 | 6ull << 26 | 5ull << 30 | 1ull << 34 | 1ull << 35, r.below(400), r.below(300), 64, 32);
+                break;
+            case 1:                                             // over some of its pixels, not whole blocks
+                c.registers({{0x50, (uint64_t)(base + down * 8) << 32 | 8ull << 48}, {0x51, (uint64_t)r.below(400) << 32 | (uint64_t)r.below(high) << 48}, {0x52, 32 | 32ull << 32}, {0x53, 0}});
+                c.put(0x10000001, 0x5000000100000000);
+                c.put(256 | 0x8000 | 1ull << 59, 0);
+                c.put((uint64_t)(uint32_t)(uintptr_t)small << 32 | 256 | 0x30000000, (uint64_t)(0x50000000 | 256) << 32);
+                break;
+            case 2:                                             // a texture of 8 bits over whole blocks of it
+                c.image(at, 2, T8, 64, 64, small, 256, r.below(2));
+                break;
+            case 3:                                             // some of it elsewhere, and used there
+                c.move(at, TEXTURES, 2);
+                draw(TEXTURES | 1ull << 14 | 6ull << 26 | 6ull << 30 | 1ull << 34 | 1ull << 35, r.below(400), r.below(300), 64, 64);
+                break;
+            case 4:                                             // a palette from it: often from a place where another picture was
+            case 7:
+            case 8:
+                c.registers({{0x06, at | 2ull << 14 | (uint64_t)T8 << 20 | 5ull << 26 | 5ull << 30 | 1ull << 34 | (uint64_t)(at & 0x3FFF) << 37 | 1ull << 61}});
+                draw(TEXTURES | 2ull << 14 | (uint64_t)T8 << 20 | 5ull << 26 | 5ull << 30 | 1ull << 34 | (uint64_t)(at & 0x3FFF) << 37 | 1ull << 61, r.below(400), r.below(300), 32, 32);
+                break;
+            case 5:
+                draw(0, r.below(400), r.below(300), 64, 32);
+                break;
+            case 6:                                             // its first column, drawn in another place
+                c.registers({{0x4C, 8ull << 16 | SMALL >> 5}});
+                draw((base + down * 8) | 8ull << 14 | 4ull << 26 | 5ull << 30 | 1ull << 34 | 1ull << 35, r.below(400), 0, 16, 16);
+                c.registers({{0x4C, buffer}});
+                break;
+            }
+        }
+        if (!first && r.below(3))
+            draw(itself, 0, 0, 512, 448);
+        c.put(0x70000000, 0);
+        uint64_t *const at = chains[frame & 1];
+        if (c.words.size() > sizeof chains[0] / 8) {
+            printf("too long a chain\n");
+            exit(2);
+        }
+        memcpy(at, c.words.data(), c.words.size() * 8);
+        dma_chain(1, (uint32_t)(uintptr_t)at, true);
+        memset(at, 0xFF, c.words.size() * 8);
+        g_vsyncs += 2;
+        gfx_swap(base / 32 | 8 << 9, (uint64_t)511 << 32 | (uint64_t)447 << 44);
+        if (r.below(3) == 0) {
+            const uint32_t from = 32 * r.below(200);
+            alignas(16) static uint64_t regs[10];
+            const uint64_t words[10] = {1ull << 60 | 0x8000 | 4, 0xE, from | 8ull << 16, 0x50, r.below(300) | (uint64_t)r.below(100) << 16, 0x51, 128 | 64ull << 32, 0x52, 1, 0x53};
+            memcpy(regs, words, sizeof regs);
+            gif_send(regs, 5);
+            std::vector<uint32_t> out(128 * 64);
+            gfx_read_image(out.data(), 128 * 64 * 4);
+            seen.memory.insert(seen.memory.end(), out.begin(), out.end());
+        }
+        if (r.below(5))
+            show();
+    }
+    wait_all();
+    g_films_there.forget();
+    // All of memory, at the end.
+    alignas(16) static uint64_t regs[10];
+    const uint64_t words[10] = {1ull << 60 | 0x8000 | 4, 0xE, 16ull << 16, 0x50, 0, 0x51, 1024 | 1024ull << 32, 0x52, 1, 0x53};
+    memcpy(regs, words, sizeof regs);
+    gif_send(regs, 5);
+    std::vector<uint32_t> out(1 << 20);
+    gfx_read_image(out.data(), 4 << 20);
+    seen.memory.insert(seen.memory.end(), out.begin(), out.end());
+    seen.drawn = g_drawn_list;
+    seen.textures = g_textures;
+    return seen;
+}
+static void films(uint32_t seed, int frames)
+{
+    for (const bool smooth : {false, true})
+        for (uint32_t s = seed; s < seed + 4; s++) {
+            const unsigned before = g_film_loads;
+            const uint32_t copied = g_sent[SENT_COPIED];
+            const Seen a = show_film(false, frames, s, smooth);
+            const uint32_t half = g_sent[SENT_COPIED];
+            const Seen b = show_film(true, frames, s, smooth);
+            const bool good = a.drawn == b.drawn && a.memory == b.memory && a.pictures == b.pictures;
+            printf("%s  a film%s, seed %u: %zu triangles, %zu words read back; KB copied %u, and %u by reference; %u of %d pictures straight to the card", good ? "ok   " : "WRONG",
+                   smooth ? ", drawn twice" : "", s, a.drawn.size(), a.memory.size(), (half - copied) / 64, (g_sent[SENT_COPIED] - half) / 64, g_film_loads - before, frames);
+            if (!good) {
+                size_t at = 0;
+                while (at < std::min(a.drawn.size(), b.drawn.size()) && a.drawn[at] == b.drawn[at])
+                    at++;
+                printf("; first difference at triangle %zu of %zu, memory %s, pictures %s", at, b.drawn.size(), a.memory == b.memory ? "same" : "OTHER", a.pictures == b.pictures ? "same" : "OTHER");
+            }
+            printf("\n");
+            g_wrong += !good;
+        }
+}
+
 static void sums()
 {
     // Each bit counts, and so does the length.
@@ -531,6 +735,7 @@ int main(int argc, char **argv)
     sums();
     walks(seed, 1000);
     rectangles(seed, 100);
+    films(seed, frames);
     for (const bool smooth : {false, true})
         for (uint32_t s = seed; s < seed + 4; s++) {
             const Seen a = play(false, frames, s * 100, smooth), b = play(true, frames, s * 100, smooth);

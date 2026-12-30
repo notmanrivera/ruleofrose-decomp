@@ -1616,7 +1616,8 @@ struct Later {
     int bits;                               // 32, 8 or 4
     uint32_t bp, bw, w, h;
     uint32_t left, all;                     // blocks still its own; that it has
-    bool is(const Later &o) const { return from == o.from && bits == o.bits && bp == o.bp && bw == o.bw && w == o.w && h == o.h; }
+    uint32_t x = 0, y = 0;                  // where it begins: a film's column (film_put)
+    bool is(const Later &o) const { return from == o.from && bits == o.bits && bp == o.bp && bw == o.bw && w == o.w && h == o.h && x == o.x && y == o.y; }
 };
 static std::vector<Later> g_later(1);       // 0: nobody
 static std::vector<uint16_t> g_later_free;
@@ -1657,7 +1658,7 @@ static void later_write(uint32_t block, const Later &l)
 {
     const uint32_t in = (block - l.bp) & 31, page = (block - l.bp) >> 5, across = l.bits == 32 ? l.bw : l.bw >> 1;
     const uint32_t px = across ? page % across : 0, py = across ? page / across : 0;
-    const uint8_t *from = (const uint8_t *)l.from->words.data();
+    const uint8_t *from = (const uint8_t *)l.from->data();
     static uint8_t where32[32], where16[32];        // of each block of a page: its row and column
     if (!where32[31]) {
         for (uint32_t k = 0; k < 32; k++) {
@@ -1666,7 +1667,7 @@ static void later_write(uint32_t block, const Later &l)
         }
     }
     if (l.bits == 32) {
-        const uint32_t x = px * 64 + (where32[in] & 7) * 8, y = py * 32 + (where32[in] >> 3) * 8;
+        const uint32_t x = px * 64 + (where32[in] & 7) * 8 - l.x, y = py * 32 + (where32[in] >> 3) * 8 - l.y;
         for (uint32_t r = 0; r < 8; r++)
             for (uint32_t c = 0; c < 8; c++)
                 memcpy(&g_mem[block * 64 + g_col32[r][c]], from + 4 * ((y + r) * l.w + x + c), 4);
@@ -1765,8 +1766,11 @@ static void hw_store(Hw &t)
     }
     hw_changed(t.r);
 }
+static bool film_load(Hw &t);
 static void hw_load(Hw &t)
 {
+    if (film_load(t))
+        return;
     settle(t.r);
     hw_flush();
     const Spend time(SPENT_COPIES);
@@ -1865,7 +1869,7 @@ static bool later_put(const PictureRef &from)
 static const Later *later_texture(const Texture &t)
 {
     const uint16_t who = g_owner[t.bp[0]];
-    if (!who || (t.psm != PSMCT32 && t.psm != PSMT8 && t.psm != PSMT4))
+    if (!who || g_later[who].from->film || (t.psm != PSMCT32 && t.psm != PSMT8 && t.psm != PSMT4))
         return nullptr;
     const Later &l = g_later[who];
     const uint32_t w = 1u << t.tw, h = 1u << t.th;
@@ -1968,8 +1972,65 @@ static void hw_write_picture(Range r, uint32_t bp, uint32_t bw, Part at, Range t
         }
 }
 
+// ---- a film's picture
+// It comes in columns, each a transfer, over a part of a frame (movieDraw in snd/rxmpeg.cpp). With the card they
+// wait as the textures do, and when the next draw wants the frame the picture goes to the card as the decoder made
+// it. Whoever wants it in memory finds it there, by the ways of all that waits.
+static bool film_put(const PictureRef &from)
+{
+    const uint32_t bp = field(g.bitbltbuf, 32, 14), bw = field(g.bitbltbuf, 48, 6), x = field(g.trxpos, 32, 11), y = field(g.trxpos, 48, 11);
+    const uint32_t w = field(g.trxreg, 0, 12), h = field(g.trxreg, 32, 12);
+    if (field(g.bitbltbuf, 56, 6) != PSMCT32 || w != FilmPicture::WIDE || h != from->film->high || !whole_blocks(bw, x, y, w, h)
+        || bp + blocks_to_end(32, bw, x + w, y + h) > 16384)
+        return false;
+    const Range to = block_range(PSMCT32, bp, bw, x, y, w, h);
+    flush_clut(to);
+    sync_for_write(to);
+    hw_write_picture(to, bp, bw, Part{(int)x, (int)y, (int)(x + w), (int)(y + h)}, Range{0, 0});     // whole blocks: nothing there is wanted
+    const uint16_t who = later_new(Later{from, 32, bp, bw, w, h, 0, w / 8 * (h / 8), x, y});
+    for (uint32_t r = 0; r < h; r += 8)
+        for (uint32_t c = 0; c < w; c += 8)
+            own(bp + block_of(32, bw, x + c, y + r), who);
+    return true;
+}
+// Is what `t` has to load from memory one film's picture, all of it? Then it need not go there first.
+static bool film_load(Hw &t)
+{
+    const Part part = t.newer.x1 ? t.newer : Part{0, 0, (int)t.bw * 64, t.rows};
+    if (!g_owned || t.depth || ((part.x0 | part.x1) & 15) || (part.y0 & 7))
+        return false;
+    const FilmPicture *film = nullptr;
+    const uint32_t across = (uint32_t)(part.x1 - part.x0) / FilmPicture::WIDE;
+    for (uint32_t k = 0; k < across; k++) {
+        const uint32_t x = (uint32_t)part.x0 + k * FilmPicture::WIDE, b = t.bp + block_of(32, t.bw, x, (uint32_t)part.y0);
+        const uint16_t who = b < 16384 ? g_owner[b] : 0;
+        if (!who || !g_later[who].from->film)
+            return false;
+        const Later &l = g_later[who];
+        if (!k) {
+            film = l.from->film;
+            if (film->columns.size() != across || film->high != (uint32_t)(part.y1 - part.y0))
+                return false;
+        }
+        if (l.from->film != film || l.from->column != k || l.left != l.all || l.bw != t.bw || l.bp < t.bp || (l.bp - t.bp) % (t.bw * 32) || l.x != x
+            || l.y + (l.bp - t.bp) / (t.bw * 32) * 32 != (uint32_t)part.y0)
+            return false;
+    }
+    if (!film)
+        return false;
+    hw_flush();
+    t.stale = false;
+    t.newer = Part();
+    gl_load_film(t.image, (int)across, (int)film->high, film->pixels.data(), film->number, part.x0, part.y0);
+    return true;
+}
+
 void gs_try(bool on)
 {
+    // gs_untry puts back what waits now, over what the card may have stored there since: a film has a frame drawn over it.
+    for (uint32_t b = 0; on && g_owned && b < 16384; b++)
+        if (g_owner[b] && g_later[g_owner[b]].from->film)
+            settle(Range{b, b + 1});
     g_try.on = on;
     g_try.old.clear();
     g_try.later.clear();
@@ -3089,7 +3150,7 @@ void gs_image(const uint64_t *data, uint32_t count, const PictureRef *whole)
         return;
     if (whole && g_hw_scale && !g.tx && !g.ty && !g.pending_bits) {
         const Spend time(SPENT_IMAGES);
-        if (later_put(*whole)) {
+        if ((*whole)->film ? film_put(*whole) : later_put(*whole)) {
             g.ty = field(g.trxreg, 32, 12);
             return;
         }
