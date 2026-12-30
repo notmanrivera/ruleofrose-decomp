@@ -2255,6 +2255,19 @@ static bool palette_known(const Texture &t)
     return false;
 }
 
+// Before the card draws over `r`. Where it has drawn already, memory's colours are old and the wait goes on: to take the
+// palette now would bring the whole target back, for each frame, and a PS Vita needs some 10 ms for that. Whoever does
+// want this palette still finds it by flush_clut().
+static void flush_clut_undrawn(Range r)
+{
+    if (!g_clut_load.waits || !overlap(g_clut_load.from, r))
+        return;
+    for (const Hw &o : g_hw)
+        if (o.dirty && overlap(o.r, g_clut_load.from))
+            return;
+    flush_clut();
+}
+
 static const HwTexture &hw_texture(Texture &t)
 {
     const int w = 1 << t.tw, h = 1 << t.th;
@@ -2395,9 +2408,9 @@ static void hw_begin()
         return;
     // What the card draws over is a palette only as it was before.
     const Range frame = picture_range(d.fpsm, d.fbp, d.fbw, (uint32_t)rows), depth = picture_range(d.zpsm, d.zbp, d.fbw, (uint32_t)rows);
-    flush_clut(frame);
+    flush_clut_undrawn(frame);
     if (uses_z)
-        flush_clut(depth);
+        flush_clut_undrawn(depth);
     if (indexed && !palette_known(d.tex))
         flush_clut();
     // 16-bit pictures, masks of parts of a colour and wrapping colours: rare.

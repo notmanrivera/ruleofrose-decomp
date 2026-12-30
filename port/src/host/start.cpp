@@ -473,12 +473,16 @@ void start_step(int step, const char *fmt, ...)
 }
 
 // What the graphics card did since the last time, for each picture of the game's shown.
-static void card_report()
+static void card_report(long vsyncs)
 {
     static GlCounts was;
     const GlCounts now = gl_counts();
     const unsigned pictures = now.pictures - was.pictures;
     if (!pictures) {
+        // Without a window nothing is shown, but what is brought back from the card must be seen on a PC too.
+        if (vsyncs > 0 && now.draws != was.draws)
+            log("card: each vsync %.1f draws, %.2f loads, %.2f stores, %.2f reads", (double)(now.draws - was.draws) / (double)vsyncs, (double)(now.loads - was.loads) / (double)vsyncs,
+                (double)(now.stores - was.stores) / (double)vsyncs, (double)(now.reads - was.reads) / (double)vsyncs);
         was = now;
         return;
     }
@@ -705,7 +709,7 @@ void start_pulse()
             sampler_report(vsyncs);
             waits_report();
             room_report();
-            card_report();
+            card_report(vsyncs);
 #ifndef _WIN32
             fsync(fileno(stderr));
 #endif
