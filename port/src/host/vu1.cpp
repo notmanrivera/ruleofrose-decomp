@@ -582,6 +582,63 @@ inline void reads_corners(List &l, uint32_t indices, uint32_t n, bool light, boo
 // quadwords after the strip's corners, for it marks a corner with what it found
 // two before: what it makes of them marks nobody. They hold anything (in a full
 // strip, its first texture places), so they are left alone here.
+// Whether each three corners go round one way, 0x80, or the other, 0: `n` triangles.
+inline void turns(uint8_t *turned, const VuReg **corner, uint32_t n)
+{
+#ifdef ROR_VFP
+    // Four at a time, for the reason that turn_pairs() has two; of the last four some may be for nobody.
+    for (uint32_t k = n; k & 3; k++)
+        corner[k + 2] = corner[0];
+    if (!n)
+        return;
+    const VuReg *a, *b, *c, *d;
+    __asm__ volatile(
+        ".syntax unified\n"
+        "ldmia %[corner]!, {%[a], %[b]}\n"
+        "vldr d4, [%[a]]\nvldr s16, [%[a], #12]\n"
+        "vldr d5, [%[b]]\nvldr s17, [%[b], #12]\n"
+        "1:\n"                                     // six corners: x and y in d0 to d5, w in s12 to s17
+        "ldr %[a], [%[corner]], #4\nldr %[b], [%[corner]], #4\n"
+        "vmov d0, d4\nvmov d1, d5\nvmov d6, d8\n"
+        "ldr %[c], [%[corner]], #4\nldr %[d], [%[corner]], #4\n"
+        "vldr d2, [%[a]]\nvldr s14, [%[a], #12]\n"
+        "vldr d3, [%[b]]\nvldr s15, [%[b], #12]\n"
+        "vldr d4, [%[c]]\nvldr s16, [%[c], #12]\n"
+        "vldr d5, [%[d]]\nvldr s17, [%[d], #12]\n"
+        // the first two corners' cross product
+        "vmul.f32 s18, s1, s13\nvmul.f32 s22, s12, s2\nvmul.f32 s26, s0, s3\n"
+        "vmul.f32 s19, s3, s14\nvmul.f32 s23, s13, s4\nvmul.f32 s27, s2, s5\n"
+        "vmul.f32 s20, s5, s15\nvmul.f32 s24, s14, s6\nvmul.f32 s28, s4, s7\n"
+        "vmul.f32 s21, s7, s16\nvmul.f32 s25, s15, s8\nvmul.f32 s29, s6, s9\n"
+        "vmls.f32 s18, s3, s12\nvmls.f32 s22, s13, s0\nvmls.f32 s26, s2, s1\n"
+        "vmls.f32 s19, s5, s13\nvmls.f32 s23, s14, s2\nvmls.f32 s27, s4, s3\n"
+        "vmls.f32 s20, s7, s14\nvmls.f32 s24, s15, s4\nvmls.f32 s28, s6, s5\n"
+        "vmls.f32 s21, s9, s15\nvmls.f32 s25, s16, s6\nvmls.f32 s29, s8, s7\n"
+        // by the third
+        "vmul.f32 s18, s18, s4\nvmul.f32 s19, s19, s6\nvmul.f32 s20, s20, s8\nvmul.f32 s21, s21, s10\n"
+        "vmla.f32 s18, s22, s5\nvmla.f32 s19, s23, s7\nvmla.f32 s20, s24, s9\nvmla.f32 s21, s25, s11\n"
+        "vmla.f32 s18, s26, s14\nvmla.f32 s19, s27, s15\nvmla.f32 s20, s28, s16\nvmla.f32 s21, s29, s17\n"
+        "subs %[n], %[n], #4\n"
+        "vmov d22, d9\nvmov d23, d10\n"
+        "vshr.u32 q11, q11, #31\n"
+        "vshl.i32 q11, q11, #7\n"
+        "vmovn.i32 d22, q11\n"
+        "vmovn.i16 d22, q11\n"
+        "vst1.32 {d22[0]}, [%[turned]]!\n"
+        "bgt 1b\n"
+        : [corner] "+r"(corner), [turned] "+r"(turned), [n] "+r"(n), [a] "=&r"(a), [b] "=&r"(b), [c] "=&r"(c), [d] "=&r"(d)
+        :
+        : "cc", "memory", "d0", "d1", "d2", "d3", "d4", "d5", "d6", "d7", "d8", "d9", "d10", "d11", "d12", "d13", "d14", "q11");
+#else
+    for (uint32_t k = 0; k < n; k++) {
+        const float *const a = corner[k]->f, *const b = corner[k + 1]->f, *const c = corner[k + 2]->f;
+        VuReg s;
+        s.f[0] = (a[1] * b[3] - b[1] * a[3]) * c[0] + (a[3] * b[0] - b[3] * a[0]) * c[1] + (a[0] * b[1] - b[0] * a[1]) * c[3];
+        turned[k] = s.u[0] >> 31 << 7;
+    }
+#endif
+}
+
 bool turned_away(List &l)
 {
     const uint32_t n = l.whole(STRIP, 3), strip = l.whole(STRIP, 2) + l.v.top;
@@ -592,31 +649,33 @@ bool turned_away(List &l)
     l.writes(strip, n);
     l.v.shown.written(strip & 1023, n);
     const float side = ps2_float(l.mem(l.at - 1).f[1]);
-    if (ONE_BY_ONE && n >= 2 && strip + n <= 1024 && l.v.mem_mask == 1023 && (strip >= PLACED + 80 || strip + n <= PLACED)) {
+    enum { MOST = 64 };
+    if (ONE_BY_ONE && n >= 2 && n <= MOST && strip + n <= 1024 && l.v.mem_mask == 1023 && (strip >= PLACED + 80 || strip + n <= PLACED)) {
         VuReg *const index = &l.mem(strip);
         const VuReg *const placed = &l.mem(PLACED);
+        const VuReg *corner[MOST + 4];
         uint32_t last = 0;
-        for (uint32_t j = 0; j < n; j++)
-            last = std::max(last, index[j].u[0] & 1023);
-        if (last < 80 && numbers(top_of(no_top(), placed, last + 1))) {
-            const VuReg *a = placed + (index[0].u[0] & 1023), *b = placed + (index[1].u[0] & 1023);
-            float ax = a->f[0], ay = a->f[1], aw = a->f[3], bx = b->f[0], by = b->f[1], bw = b->f[3];
-            uint32_t away = 0, after = 0;           // as below
+        for (uint32_t j = 0; j < n; j++) {
+            const uint32_t i = index[j].u[0] & 1023;
+            last = std::max(last, i);
+            corner[j] = placed + i;
+        }
+        VuShown &shown = l.v.shown;
+        shown.begin();
+        if (last < 80 && last >= shown.placed) {        // of all there are, for the strips to come
+            uint32_t end = std::max(last + 1, std::min(l.count(), 80u));
+            if (!numbers(top_of(no_top(), placed, end)))
+                end = numbers(top_of(no_top(), placed, last + 1)) ? last + 1 : 0;
+            shown.placed = end;
+        }
+        if (last < shown.placed) {
+            const uint32_t other = signbit(side) ? 0x80 : 0;
+            uint8_t turned[MOST + 8];               // the triangle that ends at each corner
+            turned[0] = turned[1] = (uint8_t)other;
+            turns(turned + 2, corner, n - 2);
             for (uint32_t j = 0; j < n; j++) {
-                const uint32_t mark = (0x7FFF + away + (index[j].u[1] & 0xFFFF)) & 0x8000;
-                away = after;
-                if (j + 2 >= n) {
-                    index[j].u[0] = (index[j].u[0] & 0xFFFF) | mark;
-                    continue;
-                }
-                const VuReg &c = placed[index[j + 2].u[0] & 1023];
-                const float cx = c.f[0], cy = c.f[1], cw = c.f[3];
-                VuReg s;
-                s.f[0] = ((ay * bw - by * aw) * cx + (aw * bx - bw * ax) * cy + (ax * by - bx * ay) * cw) * side;
-                after = s.u[0] >> 31 << 7;
+                const uint32_t mark = (0x7FFF + (turned[j] ^ other) + (index[j].u[1] & 0xFFFF)) & 0x8000;
                 index[j].u[0] = (index[j].u[0] & 0xFFFF) | mark;
-                ax = bx, ay = by, aw = bw;
-                bx = cx, by = cy, bw = cw;
             }
             return true;
         }

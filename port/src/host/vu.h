@@ -66,6 +66,7 @@ struct VuShown {
     bool stale;                         // nothing of this is good
     bool cuts;                          // for strips that may need cutting
     bool numbers;                       // the next vertex is all numbers, or not yet looked at
+    uint32_t placed;                    // the first so many places are all numbers
     bool lit;                           // `rgba` is there, of all vertices with this one colour
     uint32_t known;                     // so many vertices, from the first on
     uint32_t colour[4], wanted[4];      // the last one, where it was another
@@ -76,7 +77,7 @@ struct VuShown {
             return;
         stale = lit = false;
         numbers = true;
-        known = 0;
+        known = placed = 0;
     }
     void written(uint32_t q, uint32_t n)
     {
