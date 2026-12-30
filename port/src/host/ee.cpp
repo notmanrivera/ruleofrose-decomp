@@ -24,6 +24,7 @@
 #include "vu.h"
 #include "i3d/i3dvu.h"
 
+#include <atomic>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -397,6 +398,9 @@ struct OutputCopies : I3dWrites {
     }
 };
 static thread_local OutputCopies *copies;
+// Whether any thread compares outputs now. On a PS Vita to ask for a thread's own takes a call or two,
+// and each address of i3d's asked.
+static std::atomic<int> comparing;
 
 // What an interpreted call wrote and what was there before (I3dWideKernel::AnyMemory).
 struct Journal {
@@ -446,7 +450,7 @@ static inline uint8_t *mem(uint32_t a)
     } else {
         p = (uint8_t *)(uintptr_t)(uncached(a) ? a & 0x0FFFFFFF : a);
     }
-    return copies ? copies->redirect(p) : p;
+    return __builtin_expect(comparing.load(std::memory_order_relaxed), 0) && copies ? copies->redirect(p) : p;
 }
 
 // GUEST_MOVED: an address of the PS2 that `lui` and `addiu` just made. (A number
@@ -1317,6 +1321,7 @@ unsigned I3dWideKernel::verify(const unsigned *args) const
         outputs(args, writes);
     Vu saved = g_vu0;
     OutputCopies *const outer = copies;
+    comparing++;
     copies = &writes;
     Cpu reference = interpret(address, args, 8, floatIndex);
     unsigned expected = flags & FloatReturn ? reference.fw[0] : reference.r[2].w[0];
@@ -1324,6 +1329,7 @@ unsigned I3dWideKernel::verify(const unsigned *args) const
     copies->original = false;
     unsigned actual = compute(args);
     copies = outer;
+    comparing--;
     uint64_t &count = checked[(address - kStart) / 4];
     // The random cases' data are the program's, not in the PS2's RAM: there the
     // bridge leaves the bits of the uncached view, 0x30000000, in a pointer.
