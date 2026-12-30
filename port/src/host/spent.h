@@ -116,7 +116,7 @@ enum SentPart {
     SENT_CORNERS, SENT_CORNERS_NEAR,    // of strips; of those, in strips that may need cutting
     SENT_CORNERS_SLOW,      // and those that the quicker loops did not take
     SENT_CUT,               // triangles that were cut
-    SENT_CORNERS_UNSEEN,    // of strips that draw nothing at all (gif.cpp: send_corners)
+    SENT_CORNERS_UNSEEN,    // of no triangle that shows, not made (vu1.cpp: strip_sent)
     SENT_AHEAD,             // programs that another processor did before their turn (gif.cpp: Ahead)
     SENT_AHEAD_GIVEN, SENT_AHEAD_TAKEN,     // how often it was asked, and its work was good; if not, because
     SENT_AHEAD_CHANGED, SENT_AHEAD_LATE, SENT_AHEAD_UNKNOWN,    // VU1's memory was another, it came too late, or found what it does not know

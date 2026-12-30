@@ -305,7 +305,7 @@ struct Made {
 static bool at_once(uint32_t seed)
 {
     const bool was = g_strips_at_once, drew = g_card_draws;
-    size_t corners = 0;
+    size_t corners = 0, shown = 0;
     int other = 0;
     for (uint32_t n = 0; n < 24; n++) {
         Made m(seed * 77 + n);
@@ -333,19 +333,33 @@ static bool at_once(uint32_t seed)
             g_batch = Job();
         }
         g_keep_batch = false;
-        const auto same = [](const Packet &a, const Packet &b) { return a.path == b.path && a.at == b.at && a.qwords == b.qwords && a.corners == b.corners; };
-        bool good = made[0].data.size() == made[1].data.size() && !memcmp(made[0].data.data(), made[1].data.data(), 4 * made[0].data.size());
-        good &= made[0].packets.size() == made[1].packets.size();
+        // A corner of no triangle that shows, and not among the last two, only has to say so.
+        const auto same = [&](const Packet &a, const Packet &b) {
+            if (a.path != b.path || a.at != b.at || a.qwords != b.qwords || a.corners != b.corners)
+                return false;
+            const uint32_t *const x = made[0].data.data() + a.at, *const y = made[1].data.data() + a.at;
+            if (memcmp(x, y, a.corners ? 16 : 16 * (size_t)a.qwords))
+                return false;
+            const SentCorner *const c = (const SentCorner *)(x + 4), *const d = (const SentCorner *)(y + 4);
+            for (uint32_t k = 0; k < a.corners; k++) {
+                bool shows = k + 2 >= a.corners;
+                for (uint32_t j = std::max(k, 2u); j < std::min(k + 3, a.corners); j++)
+                    shows |= !(c[j].flags & 0x8000);
+                if (shows ? memcmp(c + k, d + k, sizeof *c) != 0 : (c[k].flags & d[k].flags & 0x8000) == 0)
+                    return false;
+                (shows ? shown : corners)++;
+            }
+            return true;
+        };
+        bool good = made[0].data.size() == made[1].data.size() && made[0].packets.size() == made[1].packets.size();
         for (size_t k = 0; good && k < made[0].packets.size(); k++)
             good = same(made[0].packets[k], made[1].packets[k]);
-        for (const Packet &one : made[1].packets)
-            corners += one.corners;
         other += !good;
     }
     g_strips_at_once = was;
     g_card_draws = drew;
-    tell("%s  strips at once and by way of VU1's memory: %u corners%s\n", other || !corners ? "WRONG" : "ok   ", (unsigned)corners, other ? "; OTHER words" : "");
-    return !other && corners;
+    tell("%s  strips at once and by way of VU1's memory: %u corners that show and %u that do not%s\n", other || !corners || !shown ? "WRONG" : "ok   ", (unsigned)shown, (unsigned)corners, other ? "; OTHER words" : "");
+    return !other && corners && shown;
 }
 
 struct Seen { double ms; uint64_t sum; size_t corners; uint8_t mem[kVuMem]; Vif vif; uint32_t sent[SENT_PARTS]; };
@@ -606,6 +620,12 @@ int main(int argc, char **argv)
     for (uint32_t s = seed; s < seed + 4; s++) {
         play(0, chains, s, alone);
         tell("       seed %u, alone: %.2f ms a chain of VU1's thread, %u programs\n", s, alone.ms, alone.sent[SENT_PROGRAMS] / (uint32_t)chains);
+        g_strips_at_once = false;
+        play(0, chains, s, other);
+        g_strips_at_once = true;
+        const bool as_packets = alone.sum == other.sum && alone.corners == other.corners && !memcmp(&alone.vif, &other.vif, sizeof alone.vif);
+        tell("%s  seed %u, alone, all strips by way of VU1's memory: %.2f ms; %u corners\n", as_packets ? "ok   " : "WRONG", s, other.ms, (unsigned)other.corners);
+        wrong += !as_packets;
         for (const int ahead : {0, 1, 2}) {
             g_told = 0;
             play(ahead, chains, s, other);

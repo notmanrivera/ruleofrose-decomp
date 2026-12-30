@@ -927,10 +927,11 @@ bool strip_cut_one_by_one(List &l, Cutter &cutter, const Corners &corner, uint32
 #endif
 
 // A strip that goes to the GS's thread at once, its packet not made in memory: strip_one_by_one() and strip_cut_one_by_one(),
-// and what gif.cpp takes of the packet. CUTS: with corners outside the view, but no triangle to cut. False: not this one.
+// and what gif.cpp takes of the packet. Only the corners of triangles that show are made; the others of a model's back, or
+// beside the view, are marked and no more. CUTS: with corners outside the view, but no triangle to cut. False: not this one.
 template <bool MADE, bool CUTS> bool strip_sent(List &l, uint32_t n, uint32_t to, uint32_t places, uint32_t colours, uint32_t indices)
 {
-    enum { MOST = 128 };
+    enum { MOST = 32 };                             // i3d has 20 at most
     const uint32_t end = to + 1 + 4 * n;            // of the packet, which the program makes while it reads
     const auto apart = [&](uint32_t from, uint32_t many) { return from + many <= to || from >= end; };
     if (!l.v.strip || n < 3 || n > MOST || l.v.mem_mask != 1023 || end > (CUTS ? (uint32_t)Cutter::PACKET : 1024u) || places + n > 1024
@@ -940,7 +941,7 @@ template <bool MADE, bool CUTS> bool strip_sent(List &l, uint32_t n, uint32_t to
     const VuReg *const index = &l.mem(indices), *const placed = &l.mem(PLACED), *const light = &l.mem(LIGHT), *const colour = &l.mem(colours),
                 *const texture = &l.mem(MADE ? (uint32_t)TEXTURE : places);
     uint8_t out[MOST];
-    uint32_t most = 0, seen = 0;
+    uint32_t most = 0, shows = 0;                   // the triangles that do, each by its last corner
     for (uint32_t j = 0; j < n; j++)
         most = std::max(most, index[j].u[0] & 1023);    // the flag above is another's
     if (most >= 80)
@@ -949,22 +950,26 @@ template <bool MADE, bool CUTS> bool strip_sent(List &l, uint32_t n, uint32_t to
         for (uint32_t j = 0; j < n; j++)
             out[j] = (uint8_t)outside_bits(placed[index[j].u[0] & 1023]);
     for (uint32_t j = 2; j < n; j++) {
-        if (index[j].u[0] & 0x8000)
-            continue;
-        if (CUTS && (out[j] | out[j - 1] | out[j - 2])) {
+        uint32_t back = index[j].u[0] >> 15 & 1;
+        if (CUTS && !back && (out[j] | out[j - 1] | out[j - 2])) {
             if (!(out[j] & out[j - 1] & out[j - 2]))
                 return false;                       // to be cut
-            continue;
+            back = 1;
         }
-        seen++;
+        shows |= (back ^ 1) << j;
     }
     uint32_t tag[4];
     memcpy(tag, l.mem(TAG).u, 16);
     tag[0] = (uint32_t)(int32_t)(int16_t)(n + 0x8000);
     tag[1] = l.mem(l.at).u[1];
-    // Where no triangle shows, the last three corners are what the strip leaves behind.
-    const uint32_t from = seen || (tag[1] >> 14 & 15) != 9 ? 0 : n - 3;
-    SentCorner *const sent = l.v.strip(l.v, tag, n - from, from);
+    // The corners that are made: those of a triangle that shows, and the last two, which are what the strip leaves behind. Where
+    // none shows only the last three are sent, for three are a strip.
+    const uint32_t all = ~0u >> (32 - n);
+    uint32_t need = shows | shows >> 1 | shows >> 2 | 3u << (n - 2);
+    if ((tag[1] >> 14 & 15) != 9)
+        need = all;                                 // it goes on with one before
+    const uint32_t from = shows || need == all ? 0 : n - 3;
+    SentCorner *const sent = l.v.strip(l.v, tag, n - from, n - (uint32_t)__builtin_popcount(need));
     if (!sent)
         return false;
     alignas(16) float by[4], added[4], scale[4] = {}, offset[4] = {}, made[MOST][8];
@@ -981,17 +986,24 @@ template <bool MADE, bool CUTS> bool strip_sent(List &l, uint32_t n, uint32_t to
         const float w = placed[index[j].u[0] & 1023].f[3];
         return CUTS ? scale[3] * w + offset[3] * w : w;
     };
-    float w_next = w_of(from), next = one_by(w_next);
-    for (uint32_t j = from; j < n; j++) {
+    for (uint32_t left = all & ~need & ~0u << from; left; left &= left - 1)     // of no triangle that shows
+        sent[(uint32_t)__builtin_ctz(left) - from] = SentCorner{{0, 0, 0}, 0, 0, 0, 0, 0x8000, 0, 0};
+    uint32_t next = (uint32_t)__builtin_ctz(need);
+    float w_next = w_of(next), q_next = one_by(w_next);
+    for (uint32_t left = need; left;) {
+        const uint32_t j = next;
+        left &= left - 1;
         const uint32_t i = index[j].u[0] & 1023;
-        const VuReg *const at = placed + i, *const s = light + i, *const c = colour + j, *const t = texture + (MADE ? i : j);
+        const VuReg *const at = placed + i, *const s = light + i, *const c = colour + j, *const map = texture + (MADE ? i : j);
         SentCorner &o = sent[j - from];
         float *const m = made[j];
-        const float q = next, divided = w_next;
-        if (j + 1 < n)
-            next = one_by(w_next = w_of(j + 1));
+        const float q = q_next, divided = w_next;
+        if (left) {
+            next = (uint32_t)__builtin_ctz(left);
+            q_next = one_by(w_next = w_of(next));
+        }
         const float s0 = s->f[0], s1 = s->f[1], s2 = s->f[2], s3 = s->f[3], c0 = c->f[0], c1 = c->f[1], c2 = c->f[2], c3 = c->f[3];
-        const float t0 = t->f[0], t1 = t->f[1], t2 = t->f[2], x = at->f[0], y = at->f[1], z = at->f[2];
+        const float t0 = map->f[0], t1 = map->f[1], t2 = map->f[2], x = at->f[0], y = at->f[1], z = at->f[2];
         float r, g, b, a, x1, y1, z1;
         if (CUTS) {
             const float w = at->f[3], o0 = c0 * by0, o1 = c1 * by1, o2 = c2 * by2, o3 = c3 * by3;
@@ -1015,7 +1027,8 @@ template <bool MADE, bool CUTS> bool strip_sent(List &l, uint32_t n, uint32_t to
     const uint32x4_t flag = vsetq_lane_u32(0x8000, vdupq_n_u32(0), 3);
     const uint32x2_t first = vset_lane_u32(~0u, vdup_n_u32(0), 0);
 #endif
-    for (uint32_t j = from; j < n; j++) {
+    for (uint32_t left = need; left; left &= left - 1) {
+        const uint32_t j = (uint32_t)__builtin_ctz(left);
         SentCorner &o = sent[j - from];
         fetch_to_write(&o + 20);                    // the next strip goes there
         const __m128 lit = _mm_load_ps(made[j]), at = _mm_load_ps(made[j] + 4);

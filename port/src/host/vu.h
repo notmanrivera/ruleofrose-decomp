@@ -70,8 +70,8 @@ struct Vu {
     uint16_t top, itop;     // XTOP, XITOP
     void (*xgkick)(Vu &, uint32_t quadword);
     // Where the corners of a strip go at once, for who takes them as SentCorners (gs.h) and nothing else of its packet, which
-    // then is not made in memory: `n` of them, after another `unseen` that are left out. Null: nowhere, make the packet.
-    // With `n` 0 the last one was nothing.
+    // then is not made in memory: `n` of them; `unseen` is for the log. Null: nowhere, make the packet. With `n` 0 the last one
+    // was nothing.
     SentCorner *(*strip)(Vu &, const uint32_t *tag, uint32_t n, uint32_t unseen);
     VuTrack *track;         // null: nobody wants to know
 

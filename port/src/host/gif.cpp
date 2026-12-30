@@ -708,8 +708,7 @@ static SentCorner *strip_begun(Vu &v, const uint32_t *tag, uint32_t n, uint32_t 
         return nullptr;
     u.kicks++;
     make_room(u);
-    if (unseen)
-        ror::sent(u, SENT_CORNERS_UNSEEN, n + unseen);
+    ror::sent(u, SENT_CORNERS_UNSEEN, unseen);
     const size_t at = u.batch.data.size();
     Packet sent = {1, (uint32_t)at, 1 + 2 * n};
     sent.corners = n;
