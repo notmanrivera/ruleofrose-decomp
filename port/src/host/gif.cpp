@@ -969,14 +969,16 @@ enum { NEW_VERTICES = 476 };        // where the first quadword of a model's nex
 
 static void mark_unpack(Unit &u, uint32_t code)
 {
-    const uint32_t imm = code & 0xFFFF, num = code >> 16 & 0xFF ? code >> 16 & 0xFF : 256, wl = u.vif.wl ? u.vif.wl : 256;
+    const uint32_t imm = code & 0xFFFF, num = code >> 16 & 0xFF ? code >> 16 & 0xFF : 256;
     const uint32_t keeps = u.vif.mask & u.vif.mask >> 1 & 0x55555555;
-    uint32_t to = (imm & 0x3FF) + (imm >> 15 ? u.vif.tops : 0);
-    for (uint32_t n = 0; n < num; n += wl, to += std::max(u.vif.cl, wl)) {
-        const uint32_t row = std::min(num - n, wl);
+    uint32_t to = (imm & 0x3FF) + (imm >> 15 ? u.vif.tops : 0), row = u.vif.wl ? u.vif.wl : 256;
+    if (u.vif.cl <= row)                            // one after the other, as nearly all: one row
+        row = num;
+    for (uint32_t n = 0; n < num; n += row, to += u.vif.cl) {
+        const uint32_t some = std::min(num - n, row);
         if (code >> 28 & 1 && keeps)
-            u.track->reads(to, row);
-        u.track->writes(to, row);
+            u.track->reads(to, some);
+        u.track->writes(to, some);
     }
 }
 
