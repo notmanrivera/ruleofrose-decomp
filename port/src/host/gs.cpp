@@ -269,6 +269,7 @@ static struct {
     bool waits;
     uint64_t tex0, texclut;
     Range from;
+    uint64_t source;        // of the last one that was done: clut_source
 } g_clut_load;
 
 void gs_reset()
@@ -276,6 +277,7 @@ void gs_reset()
     sync();
     g_hw_reset = true;
     g_clut_load.waits = false;
+    g_clut_load.source = 0;
     build_tables();
     memset(&g, 0, sizeof g);
     g.prmodecont = 1;
@@ -376,13 +378,17 @@ static void load_clut(uint64_t tex0)
     const uint64_t where = 0x1F78000000000000ull;           // CPSM and CSA
     if (g_clut_load.waits && ((tex0 ^ g_clut_load.tex0) & where || bits_of(psm) != bits_of(field(g_clut_load.tex0, 20, 6))))
         flush_clut();
-    g_clut_load = {true, tex0, g.texclut, field(tex0, 55, 1) ? Range{0, 16384} : range(cbp, bits_of(psm) == 8 ? 4 : 1)};
+    g_clut_load = {true, tex0, g.texclut, field(tex0, 55, 1) ? Range{0, 16384} : range(cbp, bits_of(psm) == 8 ? 4 : 1), 0};
 }
 
+static uint64_t clut_source();
+static void hw_read_targets(Range r);
 static void flush_clut()
 {
     if (!g_clut_load.waits)
         return;
+    hw_read_targets(g_clut_load.from);
+    g_clut_load.source = clut_source();
     g_clut_load.waits = false;
     const uint64_t tex0 = g_clut_load.tex0, texclut = g_clut_load.texclut;
     const uint32_t cbp = field(tex0, 37, 14);
@@ -465,18 +471,18 @@ static uint32_t texel(const Texture &t, int level, int u, int v)
     return expand16(t, c);
 }
 
-// The palette `t` uses, from the palette memory as it is now.
-static void expand_palette(const Texture &t, uint32_t *out)
+// The palette `t` uses, its first `n` colours, from the palette memory as it is now.
+static void expand_palette(const Texture &t, uint32_t *out, uint32_t n = 256)
 {
     if (!t.cpsm) {
-        const uint32_t first = t.csa & 255;
-        for (uint32_t c = 0; c < 256 - first; c++)
+        const uint32_t first = t.csa & 255, before = std::min(n, 256 - first);
+        for (uint32_t c = 0; c < before; c++)
             out[c] = g_clut[first + c] | (uint32_t)g_clut[256 + first + c] << 16;
-        for (uint32_t c = 256 - first; c < 256; c++)
+        for (uint32_t c = before; c < n; c++)
             out[c] = g_clut[first + c - 256] | (uint32_t)g_clut[first + c] << 16;
         return;
     }
-    for (uint32_t c = 0; c < 256; c++) {
+    for (uint32_t c = 0; c < n; c++) {
         if (t.cpsm < 2) {
             const uint32_t i = (t.csa + c) & 255;
             const uint32_t p = g_clut[i] | (uint32_t)g_clut[256 + i] << 16;
@@ -2129,6 +2135,61 @@ static void hw_restored(HwTexture &x, int w, int h)
     }
     x.coming = 0;
 }
+// The game loads a palette, mostly one that it has sent again, for each texture: seen from its name alone that it is an old
+// one, nobody needs its colours. What a load that waits takes, or the last one took, as a number; 0: none that is easy to say.
+static uint64_t clut_source()
+{
+    const auto &l = g_clut_load;
+    if (!l.waits)
+        return l.source;
+    if (!g_hw_scale || field(l.tex0, 55, 1) || field(l.tex0, 51, 4) > 1 || l.from.hi > 16384)
+        return 0;
+    uint32_t what[8] = {field(l.tex0, 51, 4) | (uint32_t)(l.from.hi - l.from.lo) << 8, field(l.tex0, 56, 5)};
+    if (const uint16_t who = g_owner[l.from.lo]) {
+        const Later &p = g_later[who];
+        for (uint32_t b = l.from.lo; b < l.from.hi; b++)
+            if (g_owner[b] != who)
+                return 0;
+        memcpy(what + 2, p.from->sum.v, 16);
+        what[6] = (uint32_t)p.bits | p.bw << 8 | p.w << 16;
+        what[7] = l.from.lo - p.bp;
+    } else {
+        for (uint32_t b = l.from.lo; b < l.from.hi; b++) {
+            if (g_owner[b])
+                return 0;
+            what[2] = std::max(what[2], g_hw_stamp[b]);
+        }
+        what[3] = l.from.lo;
+        what[4] = ~0u;
+    }
+    return hash(0x50616C65747465ull, what, sizeof what) | 1;
+}
+// Its colours' name, as hw_texture gives it, by where they come from.
+struct HwPalette { uint64_t from, name; };
+static HwPalette g_hw_palettes[1024];
+static HwPalette *g_hw_named;               // the one of the draw that begins; null: its place is not easy to say
+static bool palette_known(const Texture &t)
+{
+    g_hw_named = nullptr;
+    const int bits = bits_of(t.psm) == 4 ? 4 : 8;
+    if (field(g_clut_load.tex0, 56, 5) * 16 != t.csa || field(g_clut_load.tex0, 51, 4) != (uint32_t)t.cpsm || bits_of(field(g_clut_load.tex0, 20, 6)) != bits)
+        return false;
+    if (g_clut_load.waits)
+        for (const Hw &o : g_hw)
+            if (o.dirty && overlap(o.r, g_clut_load.from))
+                return false;               // the card has a newer one
+    const uint64_t source = clut_source();
+    if (!source)
+        return false;
+    const uint32_t clear[] = {t.cpsm ? t.ta0 : 0, t.cpsm ? (uint32_t)t.aem : 0};
+    const uint64_t from = hash(source, clear, sizeof clear);
+    g_hw_named = &g_hw_palettes[(from ^ from >> 32) & 1023];
+    if (g_hw_named->from == from && g_hw_named->name)
+        return true;
+    *g_hw_named = HwPalette{from, 0};
+    return false;
+}
+
 static const HwTexture &hw_texture(Texture &t)
 {
     const int w = 1 << t.tw, h = 1 << t.th;
@@ -2144,9 +2205,16 @@ static const HwTexture &hw_texture(Texture &t)
                              waits ? 0 : t.bp[0] - r.lo};
     key = hash(key, what, sizeof what);
     if (indexed) {
-        expand_palette(t, g_hw_palette);
-        t.palette = g_hw_palette;
-        key = hash(key, g_hw_palette, bits_of(t.psm) == 4 ? 64 : 1024);
+        uint64_t name = g_hw_named ? g_hw_named->name : 0;
+        if (!name) {
+            const uint32_t n = bits_of(t.psm) == 4 ? 16 : 256;
+            expand_palette(t, g_hw_palette, n);
+            name = hash(0x4E616D65ull, g_hw_palette, 4 * n) | 1;
+            if (g_hw_named)
+                g_hw_named->name = name;
+        }
+        const uint32_t both[2] = {(uint32_t)name, (uint32_t)(name >> 32)};
+        key = hash(key, both, sizeof both);
     }
     const float letters[2] = {g_enhance.letters, g_enhance.shade};
     if (letters[0] != 0.0f && g_hw_scale > 1)
@@ -2163,6 +2231,11 @@ static const HwTexture &hw_texture(Texture &t)
     }
     if (waits)
         settle(r, true);
+    if (indexed) {
+        flush_clut();
+        expand_palette(t, g_hw_palette);
+        t.palette = g_hw_palette;
+    }
     if (indexed && !(letters[0] != 0.0f && g_hw_scale > 1) && !new_wanted()) {
         // Nobody needs the colours of each texel here.
         static std::vector<uint8_t> indices;
@@ -2255,7 +2328,12 @@ static void hw_begin()
     const bool uses_z = d.zwrite || d.ztst >= 2, indexed = d.tme && (d.tex.psm & 7) >= 3;
     if (!d.fbw)
         return;
-    if (indexed)
+    // What the card draws over is a palette only as it was before.
+    const Range frame = picture_range(d.fpsm, d.fbp, d.fbw, (uint32_t)rows), depth = picture_range(d.zpsm, d.zbp, d.fbw, (uint32_t)rows);
+    flush_clut(frame);
+    if (uses_z)
+        flush_clut(depth);
+    if (indexed && !palette_known(d.tex))
         flush_clut();
     // 16-bit pictures, masks of parts of a colour and wrapping colours: rare.
     bool parts = false;
@@ -2264,7 +2342,7 @@ static void hw_begin()
         parts |= m != 0 && m != 255;
     }
     g_hw_soft = is16(d.fpsm) || parts || (d.abe && !d.clamp) || (d.tme && d.tex.levels)
-        || (uses_z && overlap(picture_range(d.fpsm, d.fbp, d.fbw, (uint32_t)rows), picture_range(d.zpsm, d.zbp, d.fbw, (uint32_t)rows)));
+        || (uses_z && overlap(frame, depth));
     if (!g_hw_soft) {
         g_hw_frame = hw_target(false, d.fpsm, d.fbp, d.fbw, rows);
         g_hw_depth = uses_z ? hw_target(true, d.zpsm, d.zbp, d.fbw, rows) : nullptr;
@@ -2276,6 +2354,7 @@ static void hw_begin()
             log("drawing: some of the picture is left to the processor (psm %X mask %X mips %d)", d.fpsm, d.fbmsk, d.tme ? d.tex.levels : 0);
         told = true;
         if (indexed) {
+            flush_clut();
             expand_palette(d.tex, g_hw_palette);
             d.tex.palette = g_hw_palette;
         }
@@ -2347,7 +2426,6 @@ static void hw_begin()
         g_state_changed = false;        // hw_texture may bring a target back
     }
     g_hw_state = s;
-    const Range frame = picture_range(d.fpsm, d.fbp, d.fbw, (uint32_t)rows), depth = picture_range(d.zpsm, d.zbp, d.fbw, (uint32_t)rows);
     const Range texture = d.tme ? picture_range(d.tex.psm, d.tex.bp[0], d.tex.bw[0], 1u << d.tex.th) : Range{0, 0};
     const Range palette = indexed ? g_clut_load.from : Range{0, 0};
     const auto drawn = [&](Range r) { return overlap(r, frame) || (d.zwrite && overlap(r, depth)); };
