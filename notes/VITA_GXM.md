@@ -168,6 +168,9 @@ textures do (`Later`, `film_put`): its blocks are its own, and whoever wants the
 picture (`film_load`), it goes from the decoder's object into the chip's texture, its columns turned into rows on the way (`gl_load_film`). That texture stays until another picture comes, so the
 second time only the chip has something to do. If anything is not as `movieDraw` does it, all goes the old way.
 
+How the processor best writes that texture is not known: `film_rows` goes column by column, each write two whole lines of 32 bytes. `rorcard.vpk` measures it and four other ways first of all (`card ways`): row by
+row, eight rows at a time through a small buffer, and rows made elsewhere that `sceDmacMemcpy` then brings, into both kinds of memory that the chip reads.
+
 In the line `time: sent each vsync` a film now has some 32 pictures of 672 KB by reference and next to nothing copied. If "put into the GS's memory" is not 0 there, somebody still wants the film in memory.
 
 ## 6. Who owns the chip

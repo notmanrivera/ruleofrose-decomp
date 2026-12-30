@@ -3,6 +3,7 @@
 // chip on a PS Vita), and compared. The lists are made up here from fixed seeds;
 // nothing is the game's.
 //   card [NAME ...] [--pictures DIR]     a line per list, and "all: right" or how many are not
+//   card ways                            only how long some ways to put a film's picture into a texture take
 //   card ... --without N                 without these rules of host/gsgl_alpha.h: the lists alpha-* must fail on a Vita
 // A line has: the pixels of the frame that differ at all, by more than 2 and by
 // more than 8 of 255, the largest difference, and the depths that are off by more
@@ -32,7 +33,9 @@
 
 #ifdef __vita__
 #include <psp2/ctrl.h>
+#include <psp2/kernel/dmac.h>
 #include <psp2/kernel/processmgr.h>
+#include <psp2/kernel/sysmem.h>
 #include <psp2/power.h>
 #endif
 
@@ -1223,6 +1226,111 @@ static void run(const List &l, Result &out)
             out.depth[k] = three[3 * k] | (uint32_t)three[3 * k + 1] << 8 | (uint32_t)three[3 * k + 2] << 16;
     }
 }
+// How long it takes to put a film's picture, 32 columns of 16 x 336, into a texture, in some ways. The processor reads that
+// memory very slowly and writes it as it can, which only a console tells. Each must leave the same there; false: one has not.
+enum { ACROSS = W / 16, HIGH = 336 };
+static void sixteen(uint32_t *to, const uint32_t *from)
+{
+#ifdef __ARM_NEON
+    __builtin_prefetch(from + 64);
+    __builtin_prefetch(from + 72);
+    const uint32x4_t p0 = vld1q_u32(from), p1 = vld1q_u32(from + 4), p2 = vld1q_u32(from + 8), p3 = vld1q_u32(from + 12);
+    vst1q_u32(to, p0);
+    vst1q_u32(to + 4, p1);
+    vst1q_u32(to + 8, p2);
+    vst1q_u32(to + 12, p3);
+#else
+    memcpy(to, from, 64);
+#endif
+}
+static void by_rows(uint32_t *to, const uint32_t *columns, int first, int last)
+{
+    for (int y = first; y < last; y++)
+        for (int c = 0; c < ACROSS; c++, to += 16)
+            sixteen(to, columns + 16 * (c * HIGH + y));
+}
+static void in_order(uint32_t *to, const uint32_t *from, size_t words)
+{
+    for (size_t k = 0; k < words; k += 16)
+        sixteen(to + k, from + k);
+}
+static bool ways_to_texture(const char *name, uint32_t *to)
+{
+    enum { PICTURES = 4, TIMES = 12, SIZE = W * HIGH };         // more than the caches hold, as in a film
+    static std::vector<uint32_t> pictures(PICTURES * SIZE), rows(SIZE + 16), want(SIZE);
+    uint32_t *const ready = (uint32_t *)(((uintptr_t)rows.data() + 63) & ~(uintptr_t)63);
+    alignas(64) static uint32_t strip[8 * W];
+    Random r(7);
+    for (uint32_t &p : pictures)
+        p = r.bits();
+    const auto now = [] { return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now().time_since_epoch()).count(); };
+    static const char *const kWays[] = {"columns", "rows", "8 rows at a time", "rows elsewhere", "and the DMA"};
+    std::string line;
+    bool right = true;
+    for (int way = 0; way < 5; way++) {
+#ifndef __vita__
+        if (way == 4)
+            break;
+#endif
+        double least = 1e9, all = 0;
+        for (int n = 0; n < TIMES; n++) {
+            const uint32_t *const from = &pictures[(size_t)(n % PICTURES) * SIZE];
+            if (way == 4)
+                by_rows(ready, from, 0, HIGH);
+            const double start = now();
+            if (way == 0)
+                film_rows(to, W, from, ACROSS, HIGH);
+            else if (way == 1)
+                by_rows(to, from, 0, HIGH);
+            else if (way == 2)
+                for (int y = 0; y < HIGH; y += 8) {
+                    by_rows(strip, from, y, y + 8);
+                    in_order(to + y * W, strip, 8 * W);
+                }
+            else if (way == 3)
+                by_rows(ready, from, 0, HIGH);
+#ifdef __vita__
+            else
+                right &= sceDmacMemcpy(to, ready, SIZE * 4) >= 0;
+#endif
+            const double ms = now() - start;
+            least = std::min(least, ms);
+            all += ms;
+        }
+        by_rows(want.data(), &pictures[(size_t)((TIMES - 1) % PICTURES) * SIZE], 0, HIGH);
+        const bool same = !memcmp(way == 3 ? ready : to, want.data(), SIZE * 4);
+        right &= same;
+        char part[96];
+        snprintf(part, sizeof part, "%s%s %.2f (least %.2f)%s", way ? ", " : "", kWays[way], all / TIMES, least, same ? "" : " WRONG");
+        line += part;
+        memset(to, 0, SIZE * 4);
+    }
+    tell("ms to put a film's picture into %s: %s", name, line.c_str());
+    return right;
+}
+static bool ways_to_texture()
+{
+#ifdef __vita__
+    static const struct { const char *name; SceKernelMemBlockType type; } kinds[] = {
+        {"the chip's memory", SCE_KERNEL_MEMBLOCK_TYPE_USER_CDRAM_RW}, {"the console's, uncached", SCE_KERNEL_MEMBLOCK_TYPE_USER_RW_UNCACHE}};
+    bool right = true;
+    for (const auto &k : kinds) {
+        const SceUID id = sceKernelAllocMemBlock("ways", k.type, 1 << 20, nullptr);
+        void *at = nullptr;
+        if (id < 0 || sceKernelGetMemBlockBase(id, &at) < 0) {
+            tell("no room for %s: %08X", k.name, (unsigned)id);
+            continue;
+        }
+        right &= ways_to_texture(k.name, (uint32_t *)at);
+        sceKernelFreeMemBlock(id);
+    }
+    return right;
+#else
+    static std::vector<uint32_t> at(W * HIGH);
+    return ways_to_texture("ordinary memory", at.data());
+#endif
+}
+
 static void write_bmp(const std::string &path, const std::vector<uint32_t> &p, bool alpha)
 {
     FILE *f = fopen(path.c_str(), "wb");
@@ -1280,9 +1388,11 @@ int main(int argc, char **argv)
         mkdir(pictures.c_str(), 0777);
 #endif
     g_enhance.bright = 1;
-    gl_prepare();
     int wrong = 0;
     tell("made %s %s", __DATE__, __TIME__);
+    if ((only.empty() || std::find(only.begin(), only.end(), "ways") != only.end()) && !ways_to_texture())     // before the chip has its memory
+        wrong++;
+    gl_prepare();
     for (int exact = 0; exact < 2; exact++) {
 #ifndef __vita__
         if (!exact)             // OpenGL has only that one

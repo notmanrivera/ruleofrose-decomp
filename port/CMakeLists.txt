@@ -561,7 +561,7 @@ if(WIN32)
 endif()
 if(VITA)
     target_link_options(card PRIVATE -Wl,--defsym=__sce_headroom=0x10000)    # as rorpc
-    target_link_libraries(card PRIVATE -Wl,--whole-archive pthread -Wl,--no-whole-archive)
+    target_link_libraries(card PRIVATE -Wl,--whole-archive pthread -Wl,--no-whole-archive SceKernelDmacMgr_stub)
     vita_create_self(card.bin card)
     vita_create_vpk(rorcard.vpk RORP00002 card.bin VERSION 01.00 NAME "Rule of Rose (port): drawing test"
         FILE ${ROR_GEN}/icon0.png sce_sys/icon0.png)
