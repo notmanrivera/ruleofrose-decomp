@@ -1301,7 +1301,7 @@ public:
     }
 
 private:
-    enum { LEAD = 6000, LEAST = 4 * LEAD };     // words: so far ahead, and so many left at least
+    enum { LEAD = 12000, LEAST = 2 * LEAD };    // words: so far ahead, and so many left at least
     enum { IDLE, GIVEN, DONE };
     Lock m_lock;
     Word m_work{m_lock, WAIT_AHEAD_WORK}, m_done{m_lock, WAIT_AHEAD_DONE};
