@@ -917,13 +917,13 @@ static inline bool unpack_plain(Unit &u, uint32_t code, uint32_t num, const uint
         read_mask(u.vif, 0, m);
     if (!cl) {
         __m128i all = m.given[0];                   // what is the data's is 0
-        for (uint32_t n = 0; n < num; n++) {
-            if (!same && n && n < 4) {
-                read_mask(u.vif, n, m);
-                all = m.given[n];
-            }
-            _mm_store_si128(out + n, all);
+        uint32_t n = 0;
+        for (; !same && n < num && n < 4; n++) {
+            read_mask(u.vif, n, m);
+            _mm_store_si128(out + n, all = m.given[n]);
         }
+        for (; n < num; n++)
+            _mm_store_si128(out + n, all);
         words = 0;
         return true;
     }
@@ -1061,8 +1061,7 @@ static void mark_unpack(Unit &u, uint32_t code)
     }
 }
 
-// The codes that only set something. False: another one.
-static bool set_vif(Vif &vif, uint32_t op, uint32_t imm, const uint32_t *&w, uint32_t left)
+static __attribute__((noinline)) bool set_vif_rarely(Vif &vif, uint32_t op, uint32_t imm, const uint32_t *&w, uint32_t left)
 {
     switch (op) {
     case 0x01: vif.cl = imm & 0xFF; vif.wl = imm >> 8; break;
@@ -1080,6 +1079,26 @@ static bool set_vif(Vif &vif, uint32_t op, uint32_t imm, const uint32_t *&w, uin
     default: return false;
     }
     return true;
+}
+// The codes that only set something. False: another one.
+static inline bool set_vif(Vif &vif, uint32_t op, uint32_t imm, const uint32_t *&w, uint32_t left)
+{
+    // What comes with each strip, first and one by one: a Cortex-A9 guesses these well, and a table's jump badly.
+    if (op == 0x20 && left) {
+        vif.mask = *w++;
+        return true;
+    }
+    if (op == 0x30 && left >= 4) {
+        _mm_storeu_si128((__m128i *)vif.row, _mm_loadu_si128((const __m128i *)w));
+        w += 4;
+        return true;
+    }
+    if (op == 0x01) {
+        vif.cl = imm & 0xFF;
+        vif.wl = imm >> 8;
+        return true;
+    }
+    return set_vif_rarely(vif, op, imm, w, left);
 }
 
 // Asks for a chain's line some way ahead: the long rows do it themselves (unpack_vectors), but a fifth of a chain is short
