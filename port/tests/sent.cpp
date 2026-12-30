@@ -702,12 +702,13 @@ static void rectangles(uint32_t seed, int times)
 // A word that is given, one that comes too late and one that is never given: none may keep the wait from ending.
 static void words()
 {
-    g_look_again = 10;
+    g_look_again = 20;
     Lock lock;
     for (const int when : {0, 1, 2}) {
         Word word(lock);
         bool there = false;
-        g_not_told.chance = g_not_told.lost = 0;
+        WaitCount &c = g_waits[WAIT_TEST];
+        c.crossed = c.lost = 0;
         std::thread other([&] {
             {
                 std::this_thread::sleep_for(std::chrono::milliseconds(3));
@@ -728,9 +729,9 @@ static void words()
             wait_until(word, hold, [&] { return there; });
         }
         other.join();
-        const unsigned chance = g_not_told.chance, lost = g_not_told.lost;
-        const bool good = when == 0 ? !lost : chance + lost == 1;
-        printf("%s  a wait, its word %s: %u by chance, %u lost\n", good ? "ok   " : "WRONG", when == 0 ? "given" : when == 1 ? "lost" : "never given", chance, lost);
+        const unsigned crossed = c.crossed, lost = c.lost;
+        const bool good = lost == (when != 0) && (!crossed || when == 0);
+        printf("%s  a wait, its word %s: %u crossed, %u lost\n", good ? "ok   " : "WRONG", when == 0 ? "given" : when == 1 ? "lost" : "never given", crossed, lost);
         g_wrong += !good;
     }
     g_look_again = 0;

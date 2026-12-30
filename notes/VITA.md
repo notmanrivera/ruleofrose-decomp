@@ -209,9 +209,11 @@ thread that has work count. Their functions are long and full of others, so ther
 GS's never came back from its wait for them. Why is not known. A stage's thread was stopped wherever it was, and it waits most of the time; its waits had no time limit (`pthread_cond_wait` asks the system for
 the semaphore without one), so a word that got lost would have been lost for good. So now the sampler asks first what a thread is doing: not at work, or `SCE_THREAD_WAITING`, and it is left alone (at work and
 waiting counts as `(waits, for the system or a lock)`). On a console all these
-waits now look by themselves too, every 100 ms, and every 20 with `--sample` (`wait_until`, `stage.h`): a lost word costs a pause and not the game. The log counts those that found what they
-waited for without having been told: `waits: N ended by themselves with the word still on its way, M whose word was lost`. The first is chance, for a wait may end just while the other speaks:
-the pictures' threads wait 20 ms and more in a film (845 in a minute of it on the owner's console, before the two were told apart). The second was there for 5 ms and more, and nobody had come. And if there is no vsync for six seconds
+waits now look by themselves too, every 100 ms, and every 20 with `--sample` (`wait_until`, `stage.h`): a lost word costs a pause and not the game. The log says how each kind of
+wait went, by name (`waits: ...`): `slow` was told, and went on 5 ms after the word or later, for want of a processor or of the lock; `crossed` found the word there when its time was
+over, but the word came at the end of its sleep or after it (the pictures' threads wait 20 ms and more in a film: 845 in a minute of it with `--sample` on the owner's console); `LOST`
+slept on for 5 ms and more with the word given, until its time was over, and `for one that had slept` is how long it had when the word came. `rorahead.vpk` tries the same without the
+game: with processors to spare, all busy, one thread too many, a shorter limit, and told without the lock. And if there is no vsync for six seconds
 the sampler lets go whoever is stopped, looks at nobody until the next one, and writes what each thread is at, twice, a second apart (`sampler: then: thread 3 ...`): its `SpentPart`, the system's status and what it
 waits for, how often it was stopped, and the jobs that its stage has to do.
 

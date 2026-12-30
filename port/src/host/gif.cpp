@@ -248,7 +248,7 @@ typedef std::shared_ptr<Drawing> DrawingRef;
 static struct {
     enum { MOST = 4 };          // one is the last frame, for the next to be compared with
     Lock lock;
-    Word change{lock};
+    Word change{lock, WAIT_DRAWING};
     std::vector<Drawing *> spare;
     int made = 0;
     // Waits while all are in use: the GS is that far behind.
@@ -564,7 +564,7 @@ void gfx_picture(GsPicture &out)
 }
 
 static Lock g_picture_lock;
-static Word g_picture_done{g_picture_lock};
+static Word g_picture_done{g_picture_lock, WAIT_PICTURE};
 
 void gfx_picture_later(GsPicture &out, bool between)
 {
@@ -1134,8 +1134,8 @@ public:
     void restart()                      // after a fork, settled
     {
         new (&m_lock) Lock;
-        new (&m_work) Word(m_lock);
-        new (&m_done) Word(m_lock);
+        new (&m_work) Word(m_lock, WAIT_AHEAD_WORK);
+        new (&m_done) Word(m_lock, WAIT_AHEAD_DONE);
         m_started = false;
     }
 
@@ -1143,7 +1143,7 @@ private:
     enum { LEAD = 6000, LEAST = 4 * LEAD };     // words: so far ahead, and so many left at least
     enum { IDLE, GIVEN, DONE };
     Lock m_lock;
-    Word m_work{m_lock}, m_done{m_lock};
+    Word m_work{m_lock, WAIT_AHEAD_WORK}, m_done{m_lock, WAIT_AHEAD_DONE};
     std::atomic<int> m_state{IDLE};
     std::atomic<const uint32_t *> m_cut{nullptr};       // where it begins, once it knows
     std::atomic<bool> m_enough{false};                  // VU1's thread is there, or past it

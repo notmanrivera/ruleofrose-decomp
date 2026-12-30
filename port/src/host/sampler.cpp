@@ -278,7 +278,10 @@ bool goes_on()
     if (!told) {
         told = 1;
         if (++standstills <= 5) {
-            log("sampler: no vsync for %d s, at vsync %ld; it looks at nobody until there is one; %u waits whose word was lost in this minute", LONG / 1000000, now, (unsigned)g_not_told.lost);
+            unsigned lost = 0;
+            for (const WaitCount &c : g_waits)
+                lost += c.lost;
+            log("sampler: no vsync for %d s, at vsync %ld; it looks at nobody until there is one; %u waits whose word was lost in this minute", LONG / 1000000, now, lost);
             tell_states("then");
         }
         for (const auto &one : kThreads)        // it looks at none now: nobody should be stopped

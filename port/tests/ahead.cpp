@@ -415,6 +415,68 @@ static bool held()
     tell("%s  the lock after a wait whose time was over: %d of %d\n", good ? "ok   " : "WRONG", count, 3 * TIMES);
     return good;
 }
+// Whether words get lost, or are only heard late (stage.h: WaitCount). One thread gives a word 1 to 30 ms after the last was heard, or
+// now and then after more than the 100 ms that a wait may last; another waits for it. With the lock held by who tells, as the
+// port does, and without; with nobody else, and with as many busy threads as there are processors, or one more; and with a
+// shorter limit: what is lost would then be found sooner, what is late would not.
+static void words(const char *name, int busy, bool held, int often, int times)
+{
+    static Lock lock;                           // one at a time
+    static Word word(lock);
+    static int given, heard;
+    static std::atomic<bool> stop;
+    given = heard = 0;
+    stop = false;
+    WaitCount &c = g_waits[WAIT_TEST];
+    for (std::atomic<uint32_t> *n : {&c.sleeps, &c.slow, &c.slowest, &c.crossed, &c.longest, &c.lost, &c.worst, &c.slept})
+        *n = 0;
+    const int usual = g_look_again.exchange(often);
+    std::vector<std::thread> others;
+    for (int k = 0; k < busy; k++)              // as the port's threads: work of some ms, and then a short sleep
+        others.emplace_back([k] {
+            Random r(50 + k);
+            while (!stop) {
+                const uint32_t since = spent_now(), work = 3000 + r.below(12000);
+                while (spent_now() - since < work) {}
+                std::this_thread::sleep_for(std::chrono::microseconds(500));
+            }
+        });
+    std::thread hears([&] {
+        std::unique_lock<Lock> hold(lock);
+        while (heard < times) {
+            wait_until(word, hold, [] { return given != heard; });
+            heard = given;
+        }
+    });
+    Random r(9);
+    for (int n = 0; n < times; n++) {
+        std::this_thread::sleep_for(std::chrono::microseconds(n % 16 == 15 ? 90000 + r.below(20000) : 1000 + r.below(29000)));
+        for (bool ready = false; !ready;) {
+            {
+                std::lock_guard<Lock> hold(lock);
+                ready = heard == given;
+            }
+            if (!ready)
+                std::this_thread::sleep_for(std::chrono::microseconds(200));
+        }
+        {
+            std::lock_guard<Lock> hold(lock);
+            given++;
+            word.since = spent_now();
+            if (held)
+                word.at.tell_all();
+        }
+        if (!held)
+            word.at.tell_all();
+    }
+    hears.join();
+    stop = true;
+    for (std::thread &t : others)
+        t.join();
+    g_look_again = usual;
+    tell("       %s: %u words; %u heard after 5 ms or more, at most %.1f ms; %u crossed with the end of the wait, at most %.1f; %u lost, at most %.1f\n", name, (unsigned)c.sleeps, (unsigned)c.slow,
+         c.slowest / 1000.0, (unsigned)c.crossed, c.longest / 1000.0, (unsigned)c.lost, c.worst / 1000.0);
+}
 static bool waits()
 {
 #ifdef __vita__
@@ -425,6 +487,17 @@ static bool waits()
     turns<Theirs>("the C++ library's wait", times);
     turns<Ours>("ours", times);
     bool good = held();
+#ifdef __vita__
+    const int some = 150, most = 3;
+#else
+    const int some = 40, most = std::max(1, (int)std::thread::hardware_concurrency());
+#endif
+    words("nobody else", 0, true, 100, some);
+    words("nobody else, told without the lock", 0, false, 100, some);
+    words("all processors busy", most, true, 100, some);
+    words("one thread too many", most + 1, true, 100, some);
+    words("one thread too many, a limit of 20 ms", most + 1, true, 20, some);
+    words("one thread too many, told without the lock", most + 1, false, 100, some);
 #ifdef __vita__
     static Ours k;                              // a thread that is not pthread's
     static int step;

@@ -1301,7 +1301,7 @@ static const uint32_t kNoPalette = ~0u;
 
 struct Workers {
     Lock lock;
-    Word start{lock}, done{lock};
+    Word start{lock, WAIT_PIXELS_START}, done{lock, WAIT_PIXELS_DONE};
     std::vector<std::thread> threads;
     Queue *work = nullptr;
     unsigned round = 0;
