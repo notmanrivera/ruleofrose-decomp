@@ -92,6 +92,8 @@ inline float divide(float a, float b)
         return signbit(a) != signbit(b) ? -ps2_float(INFINITY) : ps2_float(INFINITY);
     return ps2_float(a / b);
 }
+// One by v, where most v are not zero.
+inline float one_by(float v) { return __builtin_expect(v == 0.0f, 0) ? divide(1.0f, v) : 1.0f / v; }
 inline float one_by_root(float v) { return divide(1.0f, sqrtf(fabsf(ps2_float(v)))); }
 
 struct Columns {
@@ -334,6 +336,38 @@ template <bool SHINES> bool directional(List &l)        // 039, 066: four at onc
     return true;
 }
 
+// Two vertices side by side: a Cortex-A9 waits five cycles for a sum that the next one needs, and has the other vertex's to
+// do meanwhile. Of an odd number the last is done with whatever comes after it.
+struct Two {
+    float a, b;
+    explicit Two(float v) : a(v), b(v) {}
+    Two(float one, float other) : a(one), b(other) {}
+    Two(const VuReg *v, int k) : a(v[0].f[k]), b(v[1].f[k]) {}
+    void to(VuReg *v, int k) const { v[0].f[k] = a, v[1].f[k] = b; }
+};
+inline Two operator+(Two x, Two y) { return {x.a + y.a, x.b + y.b}; }
+inline Two operator-(Two x, Two y) { return {x.a - y.a, x.b - y.b}; }
+inline Two operator*(Two x, Two y) { return {x.a * y.a, x.b * y.b}; }
+inline Two one_by_root(Two v)               // of sums of squares
+{
+    const float a = sqrtf(v.a), b = sqrtf(v.b);
+    return {one_by(a), one_by(b)};
+}
+// Each number within two others, by the bits: `least` 0, or the least whole number for no limit; `most` a float that is not
+// negative.
+inline void no_less_no_more(VuReg *v, uint32_t n, __m128i least, __m128i most)
+{
+    for (uint32_t i = 0; i < n; i++)
+        _mm_store_si128((__m128i *)v[i].u, _mm_min_epi32(_mm_max_epi32(_mm_load_si128((__m128i *)v[i].u), least), most));
+}
+template <class By> inline void shine(VuReg *light, uint32_t n, const float *c, const By &by)
+{
+    for (uint32_t i = 0; i < n; i++) {
+        const float v = by(i);
+        light[i].f[0] += c[0] * v, light[i].f[1] += c[1] * v, light[i].f[2] += c[2] * v, light[i].f[3] += c[3] * v;
+    }
+}
+
 bool point(List &l)                     // 0C8
 {
     const uint32_t n = l.count(), i0 = l.first();
@@ -346,19 +380,17 @@ bool point(List &l)                     // 0C8
         alignas(16) float f[4], c[4];
         _mm_store_ps(f, from);
         _mm_store_ps(c, colour);
-        const float x0 = f[0], y0 = f[1], z0 = f[2], c0 = c[0], c1 = c[1], c2 = c[2], c3 = c[3];
         const VuReg *const at = &l.mem(POSITION + i0), *const normal = &l.mem(NORMAL + i0);
-        VuReg *const light = &l.mem(LIGHT + i0);
-        for (uint32_t i = 0; i < n; i++) {
-            const float x = x0 - at[i].f[0], y = y0 - at[i].f[1], z = z0 - at[i].f[2];
-            const float s = x * normal[i].f[0] + y * normal[i].f[1] + z * normal[i].f[2];
-            if (!(s > 0.0f)) {                  // q * q * 0, and a light that is there stays
-                light[i].f[0] += c0 * 0.0f, light[i].f[1] += c1 * 0.0f, light[i].f[2] += c2 * 0.0f, light[i].f[3] += c3 * 0.0f;
-                continue;
-            }
-            const float q = one_by_root(x * x + y * y + z * z), by = q * q * s;
-            light[i].f[0] += c0 * by, light[i].f[1] += c1 * by, light[i].f[2] += c2 * by, light[i].f[3] += c3 * by;
+        alignas(16) VuReg s[80];
+        for (uint32_t i = 0; i < n; i += 2) {
+            const VuReg *const a = at + i, *const b = normal + i;
+            const Two x = Two(f[0]) - Two(a, 0), y = Two(f[1]) - Two(a, 1), z = Two(f[2]) - Two(a, 2);
+            const Two q = one_by_root(x * x + y * y + z * z);
+            (x * Two(b, 0) + y * Two(b, 1) + z * Two(b, 2)).to(s + i, 0);
+            (q * q).to(s + i, 1);
         }
+        no_less_no_more(s, n, _mm_setr_epi32(0, INT32_MIN, 0, 0), _mm_set1_epi32(INT32_MAX));
+        shine(&l.mem(LIGHT + i0), n, c, [&](uint32_t i) { return s[i].f[1] * s[i].f[0]; });
         l.at += 2;
         return true;
     }
@@ -398,15 +430,17 @@ bool spot(List &l)                      // 19A
         _mm_store_ps(c, colour);
         _mm_store_ps(a, axis);
         const VuReg *const at = &l.mem(POSITION + i0), *const normal = &l.mem(NORMAL + i0);
-        VuReg *const light = &l.mem(LIGHT + i0);
-        for (uint32_t i = 0; i < n; i++) {
-            const float x = f[0] - at[i].f[0], y = f[1] - at[i].f[1], z = f[2] - at[i].f[2];
-            const float q = one_by_root(x * x + y * y + z * z), x1 = x * q, y1 = y * q, z1 = z * q;
-            const float inside = under(over((x1 * a[0] + y1 * a[1] + z1 * a[2] - cone[0]) * cone[1], 0.0f), 1.0f),
-                        s = under(over(x1 * normal[i].f[0] + y1 * normal[i].f[1] + z1 * normal[i].f[2], 0.0f), 1.0f),
-                        by = q * (inside * s);
-            light[i].f[0] += c[0] * by, light[i].f[1] += c[1] * by, light[i].f[2] += c[2] * by, light[i].f[3] += c[3] * by;
+        alignas(16) VuReg s[80];
+        for (uint32_t i = 0; i < n; i += 2) {
+            const VuReg *const p = at + i, *const b = normal + i;
+            const Two x = Two(f[0]) - Two(p, 0), y = Two(f[1]) - Two(p, 1), z = Two(f[2]) - Two(p, 2);
+            const Two q = one_by_root(x * x + y * y + z * z), x1 = x * q, y1 = y * q, z1 = z * q;
+            ((x1 * Two(a[0]) + y1 * Two(a[1]) + z1 * Two(a[2]) - Two(cone[0])) * Two(cone[1])).to(s + i, 0);
+            (x1 * Two(b, 0) + y1 * Two(b, 1) + z1 * Two(b, 2)).to(s + i, 1);
+            q.to(s + i, 2);
         }
+        no_less_no_more(s, n, _mm_setr_epi32(0, 0, INT32_MIN, 0), _mm_setr_epi32(0x3F800000, 0x3F800000, INT32_MAX, 0));    // 0 to 1
+        shine(&l.mem(LIGHT + i0), n, c, [&](uint32_t i) { return s[i].f[2] * (s[i].f[0] * s[i].f[1]); });
         return true;
     }
     for (uint32_t i = 0; i < n; i++) {
@@ -570,8 +604,6 @@ inline __m128i ror_whole_within(__m128 v, __m128 low, __m128 high, int bits)    
     return _mm_castps_si128(_mm_xor_ps(_mm_castsi128_ps(_mm_cvttps_epi32(x)), _mm_cmpge_ps(x, all(2147483648.0f))));
 }
 #endif
-// One by v, where most v are not zero.
-inline float one_by(float v) { return __builtin_expect(v == 0.0f, 0) ? divide(1.0f, v) : 1.0f / v; }
 // What the whole numbers are kept within: none and full a colour, low and high a
 // place with the fog beside it, least and most anything.
 struct Limits {
