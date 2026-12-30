@@ -11,6 +11,7 @@
 #include "gsgl_chip.h"
 #include "runtime.h"
 #include "spent.h"
+#include "stage.h"
 
 #include <SDL3/SDL.h>
 
@@ -702,6 +703,7 @@ void start_pulse()
             before = at;
             spent_report(vsyncs);
             sampler_report(vsyncs);
+            waits_report();
             room_report();
             card_report();
 #ifndef _WIN32

@@ -6,6 +6,7 @@
 
 #include "picture.h"
 #include "raw.h"
+#include "spent.h"
 
 #include <stdint.h>
 #include <stdlib.h>
@@ -44,20 +45,46 @@ struct Job {
 // Starts the thread of a stage that is sampled (sampler.cpp); false: as usual.
 inline bool (*g_stage_thread)(int thread, void (*run)(void *), void *arg);
 
-// Waits for `there`, which somebody makes true and then notifies `at`. While the sampler looks at threads (sampler.cpp) it
-// also looks by itself now and then: a console may lose the word for a thread that was stopped just then. Such a wait
-// ends late and is counted, in place of never.
-inline std::atomic<int> g_look_again{0};                    // milliseconds; 0: only when told
-inline std::atomic<uint32_t> g_not_told{0};
-template <class There> void wait_until(std::condition_variable &at, std::unique_lock<std::mutex> &hold, There there)
+// Says to who waits that something is there. It keeps when, for wait_until.
+struct Word {
+    std::condition_variable at;
+    std::atomic<uint32_t> since{0};
+    void notify_one() { since.store(spent_now(), std::memory_order_relaxed); at.notify_one(); }
+    void notify_all() { since.store(spent_now(), std::memory_order_relaxed); at.notify_all(); }
+};
+// Waits for `there`, which somebody makes true and then notifies `at`. On a PS Vita it also looks by itself now and then:
+// should a word get lost on the way, the wait ends late, in place of never. One that finds it there and has not been told is
+// counted: as lost when the word was given long before, or else it was only on its way.
+#ifdef __vita__
+inline std::atomic<int> g_look_again{100};                  // milliseconds; 0: only when told
+#else
+inline std::atomic<int> g_look_again{0};
+#endif
+struct NotTold { std::atomic<uint32_t> chance{0}, lost{0}, worst{0}; };     // the longest that one lay there, in microseconds
+inline NotTold g_not_told;
+template <class There> void wait_until(Word &word, std::unique_lock<std::mutex> &hold, There there)
 {
+    enum { ON_ITS_WAY = 5000 };                             // microseconds: a thread of a higher priority may be in between
     const int often = g_look_again.load(std::memory_order_relaxed);
     if (!often)
-        return at.wait(hold, there);
+        return word.at.wait(hold, there);
     while (!there())
-        if (at.wait_for(hold, std::chrono::milliseconds(often)) == std::cv_status::timeout && there())
-            g_not_told++;
+        if (word.at.wait_for(hold, std::chrono::milliseconds(often)) == std::cv_status::timeout && there()) {
+            const uint32_t lay = spent_now() - word.since.load(std::memory_order_relaxed);
+            (lay > ON_ITS_WAY ? g_not_told.lost : g_not_told.chance)++;
+            if (lay > g_not_told.worst)
+                g_not_told.worst = lay;
+        }
 }
+template <class There> void wait_until(std::condition_variable &at, std::unique_lock<std::mutex> &hold, There there)
+{
+    while (!there())
+        if (const int often = g_look_again.load(std::memory_order_relaxed))
+            at.wait_for(hold, std::chrono::milliseconds(often));
+        else
+            at.wait(hold);
+}
+void waits_report();        // to the log, when some ended so
 
 class Stage {
 public:
@@ -93,7 +120,7 @@ private:
     void done(Job &&job);
     int m_thread, m_part;
     std::mutex m_lock;
-    std::condition_variable m_work, m_done;
+    Word m_work, m_done;
     std::deque<Job> m_queue;
     std::vector<Job> m_free;
     size_t m_bytes = 0, m_held = 0;

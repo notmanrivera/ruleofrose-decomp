@@ -101,6 +101,14 @@ void Stage::loop()
     }
 }
 
+void waits_report()
+{
+    const uint32_t chance = g_not_told.chance.exchange(0), lost = g_not_told.lost.exchange(0), worst = g_not_told.worst.exchange(0);
+    if (chance || lost)
+        log("waits: %u ended by themselves with the word still on its way, %u whose word was lost; the longest had been there for %.1f ms", (unsigned)chance, (unsigned)lost,
+            worst / 1000.0);
+}
+
 void gfx_queue(size_t bytes)
 {
     Stage::limit = bytes;

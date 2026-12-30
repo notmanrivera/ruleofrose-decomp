@@ -203,8 +203,10 @@ thread that has work count. Their functions are long and full of others, so ther
 **Who waits is not stopped.** On the owner's console `--sample=vu1,gs` stood still after six vsyncs, before the first picture (2026-12-29): the pixels' threads had drawn, and the
 GS's never came back from its wait for them. Why is not known. A stage's thread was stopped wherever it was, and it waits most of the time; its waits had no time limit (`pthread_cond_wait` asks the system for
 the semaphore without one), so a word that got lost would have been lost for good. So now the sampler asks first what a thread is doing: not at work, or `SCE_THREAD_WAITING`, and it is left alone (at work and
-waiting counts as `(waits, for the system or a lock)`). With `--sample` the stages' waits also look by themselves after 20 ms at most (`wait_until`, `stage.h`), and `N waits ended by themselves`
-counts those that found what they waited for without being told. Some do by chance, 14 to 19 in ten seconds in Vita3K with nobody stopped. And if there is no vsync for six seconds
+waiting counts as `(waits, for the system or a lock)`). On a console all these
+waits now look by themselves too, every 100 ms, and every 20 with `--sample` (`wait_until`, `stage.h`): a lost word costs a pause and not the game. The log counts those that found what they
+waited for without having been told: `waits: N ended by themselves with the word still on its way, M whose word was lost`. The first is chance, for a wait may end just while the other speaks:
+the pictures' threads wait 20 ms and more in a film (845 in a minute of it on the owner's console, before the two were told apart). The second was there for 5 ms and more, and nobody had come. And if there is no vsync for six seconds
 the sampler lets go whoever is stopped, looks at nobody until the next one, and writes what each thread is at, twice, a second apart (`sampler: then: thread 3 ...`): its `SpentPart`, the system's status and what it
 waits for, how often it was stopped, and the jobs that its stage has to do.
 

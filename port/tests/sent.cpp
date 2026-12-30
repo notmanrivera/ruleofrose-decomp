@@ -16,6 +16,8 @@
 #include <sys/mman.h>
 #include <unistd.h>
 
+#include <thread>
+
 RorEnhance g_enhance;
 extern "C" int ror_wide(void) { return 0; }
 
@@ -480,6 +482,43 @@ static void rectangles(uint32_t seed, int times)
     g_wrong += wrong != 0;
 }
 
+// A word that is given, one that comes too late and one that is never given: none may keep the wait from ending.
+static void words()
+{
+    g_look_again = 10;
+    std::mutex lock;
+    for (const int when : {0, 1, 2}) {
+        Word word;
+        bool there = false;
+        g_not_told.chance = g_not_told.lost = 0;
+        std::thread other([&] {
+            {
+                std::this_thread::sleep_for(std::chrono::milliseconds(3));
+                std::lock_guard<std::mutex> hold(lock);
+                there = true;
+                if (when == 0)
+                    word.notify_all();
+                else if (when == 1)
+                    word.since = spent_now();       // it believes that it has
+            }
+            if (when == 2) {
+                word.since = spent_now() - 1000000;
+                std::this_thread::sleep_for(std::chrono::milliseconds(100));
+            }
+        });
+        {
+            std::unique_lock<std::mutex> hold(lock);
+            wait_until(word, hold, [&] { return there; });
+        }
+        other.join();
+        const unsigned chance = g_not_told.chance, lost = g_not_told.lost;
+        const bool good = when == 0 ? !lost : chance + lost == 1;
+        printf("%s  a wait, its word %s: %u by chance, %u lost\n", good ? "ok   " : "WRONG", when == 0 ? "given" : when == 1 ? "lost" : "never given", chance, lost);
+        g_wrong += !good;
+    }
+    g_look_again = 0;
+}
+
 int main(int argc, char **argv)
 {
     setvbuf(stdout, nullptr, _IONBF, 0);
@@ -488,6 +527,7 @@ int main(int argc, char **argv)
     // Where gfx_swap reads the display's mode.
     if (mmap((void *)(uintptr_t)PS2_GS_REGISTERS, PS2_GS_REGISTERS_SIZE, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0) == MAP_FAILED)
         return 2;
+    words();
     sums();
     walks(seed, 1000);
     rectangles(seed, 100);

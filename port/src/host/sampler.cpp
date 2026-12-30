@@ -278,7 +278,7 @@ bool goes_on()
     if (!told) {
         told = 1;
         if (++standstills <= 5) {
-            log("sampler: no vsync for %d s, at vsync %ld; it looks at nobody until there is one; %u waits ended by themselves in this minute", LONG / 1000000, now, (unsigned)g_not_told);
+            log("sampler: no vsync for %d s, at vsync %ld; it looks at nobody until there is one; %u waits whose word was lost in this minute", LONG / 1000000, now, (unsigned)g_not_told.lost);
             tell_states("then");
         }
         for (const auto &one : kThreads)        // it looks at none now: nobody should be stopped
@@ -452,8 +452,6 @@ void sampler_report(long vsyncs)
         report_thread(k, g_tables[full][k], ms);
         g_tables[full][k] = Table();
     }
-    if (const uint32_t late = g_not_told.exchange(0))
-        log("sampler: %u waits ended by themselves: what they waited for was there, and nobody had told them", (unsigned)late);
 }
 
 #ifdef __vita__

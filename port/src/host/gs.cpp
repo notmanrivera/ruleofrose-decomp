@@ -1291,7 +1291,7 @@ static const uint32_t kNoPalette = ~0u;
 
 struct Workers {
     std::mutex lock;
-    std::condition_variable start, done;
+    Word start, done;
     std::vector<std::thread> threads;
     Queue *work = nullptr;
     unsigned round = 0;
@@ -1335,7 +1335,7 @@ static void worker(int index, int count)
     unsigned seen = 0;
     std::unique_lock<std::mutex> hold(w.lock);
     for (;;) {
-        w.start.wait(hold, [&] { return w.round != seen; });
+        wait_until(w.start, hold, [&] { return w.round != seen; });
         seen = w.round;
         const Queue &q = *w.work;
         hold.unlock();

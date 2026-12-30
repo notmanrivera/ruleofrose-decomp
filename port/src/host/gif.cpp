@@ -562,7 +562,7 @@ void gfx_picture(GsPicture &out)
 }
 
 static std::mutex g_picture_lock;
-static std::condition_variable g_picture_done;
+static Word g_picture_done;
 
 void gfx_picture_later(GsPicture &out, bool between)
 {
@@ -1130,8 +1130,8 @@ public:
     void restart()                      // after a fork, settled
     {
         new (&m_lock) std::mutex;
-        new (&m_work) std::condition_variable;
-        new (&m_done) std::condition_variable;
+        new (&m_work) Word;
+        new (&m_done) Word;
         m_started = false;
     }
 
@@ -1139,7 +1139,7 @@ private:
     enum { LEAD = 6000, LEAST = 4 * LEAD };     // words: so far ahead, and so many left at least
     enum { IDLE, GIVEN, DONE };
     std::mutex m_lock;
-    std::condition_variable m_work, m_done;
+    Word m_work, m_done;
     std::atomic<int> m_state{IDLE};
     std::atomic<const uint32_t *> m_cut{nullptr};       // where it begins, once it knows
     std::atomic<bool> m_enough{false};                  // VU1's thread is there, or past it
