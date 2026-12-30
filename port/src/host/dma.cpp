@@ -11,6 +11,7 @@
 #include <string.h>
 
 #include <algorithm>
+#include <unordered_map>
 #include <vector>
 
 namespace ror {
@@ -359,6 +360,19 @@ static struct {
                 }
         }
     }
+    // A picture that is another than the last one from the same place: who writes there, and when? Only who knows all of them could
+    // tell without a look that a picture is the same.
+    std::unordered_map<uint64_t, PictureSum> last;
+    uint32_t others;
+    void picture(const uint32_t *p, uint32_t from, uint32_t qwords, const PictureSum &sum)
+    {
+        const auto was = last.emplace((uint64_t)(uint32_t)(uintptr_t)p << 32 | qwords, sum);
+        if (was.second || was.first->second == sum)
+            return;
+        was.first->second = sum;
+        if (others++ < 40)
+            log("DMA check: chain %u: the picture at %08X, %u quadwords, is not what was sent from there before", chains, from, qwords);
+    }
     void next()                             // the game sends another
     {
         look(1);
@@ -367,6 +381,7 @@ static struct {
         waited = false;
         if (++chains % 600)
             return;
+        log("DMA check: pictures from %zu places, and %u times another from the same place", last.size(), others);
         log("DMA check: %u chains; quadwords of tags, of data in the chain, by reference, of pictures: sent %llu, %llu, %llu, %llu; written again before any wait %u, %u, %u, %u; "
             "before the next chain %u, %u, %u, %u", chains, (unsigned long long)all[0], (unsigned long long)all[1], (unsigned long long)all[2], (unsigned long long)all[3],
             touched[0][0], touched[0][1], touched[0][2], touched[0][3], touched[1][0], touched[1][1], touched[1][2], touched[1][3]);
@@ -462,6 +477,8 @@ template <class Kind> static void read_chain(Job &job, int channel, uint32_t tag
                 } else {
                     job.pictures.push_back(g_pictures.of(p, qwc, 4 * Stage::limit, made));
                 }
+                if (check)
+                    g_check.picture(p, from, qwc, job.pictures.back()->sum);
                 job.more += made ? 16 * qwc : 0;
                 sent(SENT_PICTURES, 1);
                 sent(SENT_TEXELS, qwc);

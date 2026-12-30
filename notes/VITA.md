@@ -262,7 +262,12 @@ tags that need no look, and no list of where each piece comes from unless `--imp
 or 24 lines ahead, and 1.17 to 1.32 when it asked for the place written to as well. Only 0 and 3 (16 lines) are left. `rorchain.vpk` says the same, 8.09 ms against 5.57 for that chain, and has the parts
 of the work apart: with everything near it takes 1.74 ms, so **the memory is the larger part**, not the instructions; and with two other threads that copy all the time everything takes nearly twice as long.
 
-**Whether the game writes over a chain.** `ROR_DMA_CHECK=1` in the environment (a PC; slow) says whether the game writes over what it has sent, and when: whether VIF1 could read a chain where it lies.
+**Whether the game writes over a chain.** `ROR_DMA_CHECK=1` in the environment (a PC; slow) says whether the game writes over what it has sent, and when: whether VIF1 could read a chain where it lies. It also names each picture that is another than the last one sent from the same place.
+
+**Looking at the pictures.** A chain sends textures by reference, and all of each is read to know whether it was sent before (`picture_sum`, `picture.h`): the game may write there whenever no chain is on its way. In a room with the
+children that is 1382 KB a vsync, 5.1 ms, some 115 ns for a line of 32 bytes: as long as the console's memory takes in `chain`'s other tests, so what helps is to read less. What one chain sends twice is read once (`SentNow`, `dma.cpp`;
+the log's line `time: looked at each vsync`), for the game stands still meanwhile. From one chain to the next nothing is known for certain. A PS2 game that writes new texels must tell its own cache of textures
+(`i3dTextureResourceEvictResource`), or the old ones stay in the GS's memory; whether this one always does, the check above could show (G). `chain` measures the look, too.
 
 ## 4. Order of the work
 
