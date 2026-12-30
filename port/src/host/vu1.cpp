@@ -1186,7 +1186,7 @@ bool replay(Vu &v, uint32_t pc)
         case 0: return true;
         case 0x00E: l.at = l.entry_y; break;
         case 0x011: l.at += l.entry_y; break;
-        case 0x015: case 0x15E: case 0x168: case 0x321: break;
+        case 0x00A: case 0x015: case 0x15E: case 0x168: case 0x321: break;
         case 0x039: case 0x066: l.at += 7; break;
         case 0x0C8: l.at += 2; break;
         case 0x19A: case 0x389: l.at += 4; break;
