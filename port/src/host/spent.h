@@ -116,6 +116,7 @@ enum SentPart {
     SENT_CORNERS, SENT_CORNERS_NEAR,    // of strips; of those, in strips that may need cutting
     SENT_CORNERS_SLOW,      // and those that the quicker loops did not take
     SENT_CUT,               // triangles that were cut
+    SENT_CORNERS_UNSEEN,    // of strips that draw nothing at all (gif.cpp: send_corners)
     SENT_PARTS
 };
 inline std::atomic<uint32_t> g_sent[SENT_PARTS];

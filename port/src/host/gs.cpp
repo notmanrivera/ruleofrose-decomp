@@ -2499,8 +2499,26 @@ template <class From> static bool hw_corners(const From &from, uint32_t loops)
     uint32_t begin = 2;
     while (begin < loops && from.skips(begin))
         begin++;
-    if (begin == loops)
-        return false;
+    // A strip goes on from its last two corners, a fan from its first and its last.
+    const auto leave = [&] {
+        for (const uint32_t k : {type == 5 ? 0 : loops - 2, loops - 1}) {
+            uint32_t xyz[3], stq[3];
+            from.at(k, xyz);
+            float f[3];
+            from.texture(k, f);
+            memcpy(stq, f, 12);
+            g.st = stq[0] | (uint64_t)stq[1] << 32;
+            g.rgbaq = from.colour(k) | (uint64_t)stq[2] << 32;
+            g.q = f[2];
+            if (from.fog_first)
+                g.fog = (uint64_t)from.first_fog(k) << 56;
+            vertex((xyz[0] & 0xFFFF) | xyz[1] << 16, from.xyzf ? xyz[2] >> 4 & 0xFFFFFF : xyz[2], from.xyzf ? from.fog(k) : field(g.fog, 56, 8), false);
+        }
+    };
+    if (begin == loops) {                       // beside the picture, or its back to the eye: nothing of it draws
+        leave();
+        return true;
+    }
     if (g_state_changed)
         hw_begin();
     const Draw &d = g_hw_draw;
@@ -2588,20 +2606,7 @@ template <class From> static bool hw_corners(const From &from, uint32_t loops)
     g_hw_batch.index.resize((size_t)(to - g_hw_batch.index.data()));
     if (g_hw_batch.size() > 60000)
         hw_flush();
-    // A strip goes on from its last two corners, a fan from its first and its last.
-    for (const uint32_t k : {type == 5 ? 0 : loops - 2, loops - 1}) {
-        uint32_t xyz[3], stq[3];
-        from.at(k, xyz);
-        float f[3];
-        from.texture(k, f);
-        memcpy(stq, f, 12);
-        g.st = stq[0] | (uint64_t)stq[1] << 32;
-        g.rgbaq = from.colour(k) | (uint64_t)stq[2] << 32;
-        g.q = f[2];
-        if (from.fog_first)
-            g.fog = (uint64_t)from.first_fog(k) << 56;
-        vertex((xyz[0] & 0xFFFF) | xyz[1] << 16, from.xyzf ? xyz[2] >> 4 & 0xFFFFFF : xyz[2], from.xyzf ? from.fog(k) : field(g.fog, 56, 8), false);
-    }
+    leave();
     return true;
 }
 bool gs_corners(const uint32_t *p, uint32_t loops, uint32_t each, bool fog_first, bool xyzf)

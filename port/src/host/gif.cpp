@@ -605,10 +605,23 @@ static bool send_corners(const uint8_t *p, uint32_t qwords)
 {
     uint32_t tag[4];
     memcpy(tag, p, 16);
-    const uint32_t loops = tag[0] & 0x7FFF, each = tag[1] >> 28, regs = tag[2] & 0xFFFF;
+    uint32_t loops = tag[0] & 0x7FFF;
+    const uint32_t each = tag[1] >> 28, regs = tag[2] & 0xFFFF;
     if (loops < 3 || !(tag[0] >> 15 & 1) || (tag[1] >> 26 & 3) || (each != 3 && each != 4) || qwords != 1 + loops * each
         || !of_corners(each == 4 ? regs : regs & 0xFFF, each) || g_smooth.whole || !g_card_draws.load(std::memory_order_relaxed))
         return false;
+    const uint32_t *in = (const uint32_t *)p + 4;
+    if ((tag[1] >> 14 & 15) == 9) {                 // its tag begins a strip: the first two corners draw nothing
+        uint32_t k = 2;
+        while (k < loops && in[4 * (each * k + each - 1) + 3] & 0x8000)
+            k++;
+        if (k == loops) {                           // nor does any other: only what it leaves behind counts
+            ror::sent(SENT_CORNERS_UNSEEN, loops);
+            in += 4 * (size_t)each * (loops - 3);
+            loops = 3;
+            tag[0] = (tag[0] & ~0x7FFFu) | loops;
+        }
+    }
     make_room();
     Words &to = g_batch.data;
     const size_t at = to.size();
@@ -618,7 +631,6 @@ static bool send_corners(const uint8_t *p, uint32_t qwords)
     to.resize(at + 4 + 8 * (size_t)loops);
     memcpy(to.data() + at, tag, 16);
     uint32_t *out = to.data() + at + 4;
-    const uint32_t *in = (const uint32_t *)p + 4;
     for (uint32_t k = 0; k < loops; k++, in += 4 * each, out += 8) {
         const uint32_t *const st = in + 4 * (each - 3);
 #ifdef __ARM_NEON

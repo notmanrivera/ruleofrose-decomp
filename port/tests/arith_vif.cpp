@@ -137,10 +137,14 @@ void test_gif()
         }
     }
     // Each again from VU1's memory, and then a strip that goes on from its last corners: nothing is written here unless
-    // it differs from what the GIF makes of the packet as it is.
+    // it differs from what the GIF makes of the packet as it is. Some have no corner that draws.
     Random r(61);
-    for (const std::vector<uint32_t> &all : later) {
+    for (std::vector<uint32_t> &all : later) {
         enum { TAG = 7 };                       // before it the registers
+        const uint32_t each = all[4 * TAG + 1] >> 28;
+        const bool none = !r.below(4);
+        for (size_t w = 4 * (TAG + each) + 3; none && w < all.size(); w += 4 * each)
+            all[w] |= 0x8000;
         const uint32_t *const from = all.data() + 4 * TAG, many = (uint32_t)all.size() - 4 * TAG;
         uint32_t sums[2];
         for (int way = 0; way < 2; way++) {
