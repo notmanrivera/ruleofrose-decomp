@@ -614,5 +614,13 @@ package that compares by itself, `rorarith.vpk` (`notes/VITA_TEST.md`).
 commands twice, by the processor and by the graphics card, and counts the pixels that
 differ. For a PS Vita it is a package, `rorcard.vpk` (`notes/VITA_TEST.md`).
 
+`batch` and `orders`, made the same way, are for changes of `gs.cpp` and `gsgxm.cpp`. `batch` sends a
+made-up room through the GS's thread, says what each part took and whether each triangle came right;
+for a PS Vita it is `rorbatch.vpk`. Where vitasdk's headers are (`ROR_GXM_HEADERS`, or `VITASDK` in
+the environment), `gsgxm.cpp` is compiled for the PC too, over a stand-in for the chip's library
+(`tests/chip_apart.cpp`), and `orders` prints a number for each of `card`'s lists: the chip got the
+same draws, with the same settings and the same corners, if the numbers before and after a change are
+the same. Settings that a draw gives again unchanged don't alter the number.
+
 For a wrong picture, `--gs-trace N:FILE` lists what the GS and VIF1 received
 in the two vsyncs before vsync N.

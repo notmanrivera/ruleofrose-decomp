@@ -208,3 +208,14 @@ A fourth package, **`rorchain.vpk`** (`cmake --build build/port-vita --target ro
 the walk from one piece to the next, the reading or the writing. It needs no disc, holds nothing of the game and draws nothing: the screen stays black for some
 ten seconds **(G)**, and it closes by itself. Send `ux0:data/ruleofrose/chain.txt`. Each line of it is one way over the same made-up chain, first with nobody else and then with two other
 threads that copy all the time. The last line should say `chain: OK`.
+
+## The batch test
+
+A fifth package, **`rorbatch.vpk`** (`cmake --build build/port-vita --target rorbatch.vpk`), asks what a picture costs the GS's own thread: a made-up room with the proportions of the game's
+slowest one (840 draws, 63316 corners) goes through the port's own code, from the packets to the console's chip. It needs no disc and holds nothing of the game. The screen stays black for
+one or two minutes **(G)**, and it closes by itself. Send `ux0:data/ruleofrose/batch.txt`. The last line should say `batch: OK`; if it closed before that, send the file as it is.
+
+**For who reads `batch.txt`.** Four numbers a line, in ms for a picture: `GIF and GS`, `orders to the card`, the pictures into the GS's memory, and the wait for the chip. Each shape has two lines: as it
+is, and with the system's own functions for a draw left out, so that what is left is the port's; the difference between the two is the system's. The shapes after the first take the room apart: its corners in
+one draw, the same from one place that is near (the difference is the memory), strips of 3, and draws of one triangle. All of it again with two other threads that copy all the time, as the game's and
+VU1's do. On a console it doesn't say whether the triangles are right: on a PC it does.

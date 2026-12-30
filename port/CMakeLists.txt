@@ -611,6 +611,57 @@ if(NOT WIN32)
     endif()
 endif()
 
+# `cmake --build DIR --target batch && DIR/batch`: what the GS's thread takes for a picture, and for what (tests/batch.cpp). On a Vita the
+# target is rorbatch.vpk, a package to install: it needs no disc, and draws with the console's chip. Elsewhere there is a stand-in for the
+# chip's library, if vitasdk's headers are there to compile gsgxm.cpp with; then `orders` also says whether a change of gs.cpp or gsgxm.cpp
+# gives the chip the same as before (tests/orders.cpp).
+if(NOT WIN32)
+    set(ROR_GXM_HEADERS "$ENV{VITASDK}/arm-vita-eabi/include" CACHE PATH "vitasdk's headers, for a PC's tests of gsgxm.cpp")
+    set(ROR_BATCH_CARD)
+    if(VITA)
+        set(ROR_BATCH_CARD tests/chip_apart.cpp src/host/gsgxm.cpp)
+    elseif(EXISTS ${ROR_GXM_HEADERS}/psp2/gxm.h)
+        set(ROR_BATCH_CARD tests/chip_apart.cpp src/host/gsgxm.cpp)
+        # These alone, not the C library's beside them.
+        file(MAKE_DIRECTORY ${ROR_GEN}/gxm_headers)
+        foreach(ROR_NAME psp2 psp2common vitasdk)
+            file(CREATE_LINK ${ROR_GXM_HEADERS}/${ROR_NAME} ${ROR_GEN}/gxm_headers/${ROR_NAME} SYMBOLIC)
+        endforeach()
+    endif()
+    add_executable(batch EXCLUDE_FROM_ALL tests/batch.cpp tests/no_gl.cpp src/host/dma.cpp src/host/vu.cpp src/host/vu1.cpp src/host/gs.cpp src/host/stage.cpp
+        ${ROR_BATCH_CARD})
+    set(ROR_BATCHES batch)
+    if(ROR_BATCH_CARD AND NOT VITA)
+        add_executable(orders EXCLUDE_FROM_ALL tests/orders.cpp tests/no_gl.cpp src/host/gs.cpp src/host/stage.cpp ${ROR_BATCH_CARD})
+        list(APPEND ROR_BATCHES orders)
+    endif()
+    foreach(ROR_TEST ${ROR_BATCHES})
+        target_compile_features(${ROR_TEST} PRIVATE cxx_std_17)
+        target_include_directories(${ROR_TEST} PRIVATE ${ROR_ROOT}/include src src/host tests)
+        target_compile_definitions(${ROR_TEST} PRIVATE TARGET_PC)
+        if(ROR_BATCH_CARD)
+            target_compile_definitions(${ROR_TEST} PRIVATE ROR_BATCH_CHIP ROR_TEST_CARD)
+        endif()
+        if(ROR_BATCH_CARD AND NOT VITA)
+            target_include_directories(${ROR_TEST} SYSTEM PRIVATE ${ROR_GEN}/gxm_headers)
+        endif()
+        target_compile_options(${ROR_TEST} PRIVATE -Wall -Wextra -Wno-unused-parameter ${ROR_ARM_OPTIONS} ${ROR_FLOAT_OPTIONS} -O2 -fno-math-errno -fno-trapping-math)
+        target_link_libraries(${ROR_TEST} PRIVATE Threads::Threads m)
+    endforeach()
+    if(VITA)
+        # The chip's functions for a draw, by way of the test.
+        file(READ tests/chip_apart.cpp ROR_WRAPS)
+        string(REGEX MATCHALL "(__real_|X\\()sceGxm[A-Za-z]+" ROR_WRAPS "${ROR_WRAPS}")
+        list(TRANSFORM ROR_WRAPS REPLACE ".*(sceGxm[A-Za-z]+)" "-Wl,--wrap=\\1")
+        list(REMOVE_DUPLICATES ROR_WRAPS)
+        target_link_options(batch PRIVATE -Wl,--defsym=__sce_headroom=0x10000 ${ROR_WRAPS})    # as rorpc
+        target_link_libraries(batch PRIVATE -Wl,--whole-archive pthread -Wl,--no-whole-archive SceGxm_stub SceDisplay_stub ScePower_stub)
+        vita_create_self(batch.bin batch)
+        vita_create_vpk(rorbatch.vpk RORP00006 batch.bin VERSION 01.00 NAME "Rule of Rose (port): GS thread test"
+            FILE ${ROR_GEN}/icon0.png sce_sys/icon0.png)
+    endif()
+endif()
+
 # `cmake --build DIR --target sent && DIR/sent`: the pictures that the game sends by
 # reference, drawn as if each had been copied (tests/sent.cpp).
 if(NOT WIN32 AND NOT VITA AND NOT ROR_MOVED)
