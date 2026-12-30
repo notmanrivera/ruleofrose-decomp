@@ -521,7 +521,7 @@ static int run()
 #ifdef ROR_BATCH_CHIP
                 const GlCounts now = gl_counts();
                 const unsigned told = now.told - card.told, known = now.known - card.known;
-                tell("      the chip was told %u settings, and had %u already\n", told, known);
+                tell("      the chip was told %u settings, and had %u already; %u draws as the one before but for their triangles\n", told, known, now.alike - card.alike);
                 taken &= known > told || !shape.registers;
 #endif
                 if (!taken)

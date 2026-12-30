@@ -813,6 +813,16 @@ struct Order {
     AlphaDraw alpha;
 };
 Raw<uint32_t> g_ready;                      // the passes of those that wait
+// Is `b`, whose passes are the last there, `a` with other triangles? Then the two could be one draw: the triangles stay in their order. Only
+// counted, to know whether that is worth anything.
+bool alike(const Order &a, const Order &b)
+{
+    if (a.target != b.target || a.depth != b.depth || a.texture != b.texture || a.read || b.read || a.own || b.own || a.inside != b.inside || a.passes != 1 || b.passes != 1
+        || !a.alpha.whole.none() || !b.alpha.whole.none() || memcmp(a.clip, b.clip, sizeof a.clip) || memcmp(&a.look, &b.look, sizeof a.look))
+        return false;
+    const size_t many = g_ready.size() - b.ready;
+    return b.ready >= a.ready + many && !memcmp(g_ready.data() + a.ready, g_ready.data() + b.ready, 4 * many);
+}
 std::vector<Order> g_orders;
 unsigned g_waiting;                         // bytes of vertices they have
 
@@ -1478,6 +1488,7 @@ template <class V> static void draw(const GlState &s, const V &all, const GlBoun
             break;
         const size_t at = g_ready.size();
         g_ready.resize(at + sizeof(Ready) / 4 + (size_t)(corners.words + shader.words));
+        memset(g_ready.data() + at, 0, sizeof(Ready));      // what lies between its members too: alike()
         Ready &r = *new (g_ready.data() + at) Ready;
         r.corners = &corners;
         r.shader = &shader;
@@ -1523,6 +1534,7 @@ template <class V> static void draw(const GlState &s, const V &all, const GlBoun
         o.passes++;
     }
     o.alpha = gl_alpha_draw(s, all, w, h, bounds);
+    g_counts.alike += !g_orders.empty() && alike(g_orders.back(), o);
     const GlVertices &corners = cuts ? some : gl_each(all);
     const uint16_t *const index = cuts ? nullptr : indices(all);
     const size_t many = cuts ? some.size() : all.size();

@@ -583,7 +583,8 @@ static void card_report(long vsyncs)
         log("card: ms in each: orders %.1f, textures and loads %.1f, stores and reads %.1f, of these %.1f waiting; the window waited %.1f; the chip ended %.1f after "
             "its last order; memory %u of %u MB", ms(&GlCounts::drawing), ms(&GlCounts::loading), ms(&GlCounts::storing), ms(&GlCounts::waited), ms(&GlCounts::shown),
             lates ? (double)(now.late - was.late) / lates / 1000 : 0.0, now.memory >> 10, now.memory_most >> 10);
-        log("card: %.0f settings in each for the chip, and %.0f that it had already", each(&GlCounts::told), each(&GlCounts::known));
+        log("card: %.0f settings in each for the chip, and %.0f that it had already; %.0f draws were as the one before but for their triangles", each(&GlCounts::told),
+            each(&GlCounts::known), each(&GlCounts::alike));
     }
     was = now;
 }

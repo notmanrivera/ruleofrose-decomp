@@ -188,6 +188,7 @@ struct GlCounts {
     unsigned drawing = 0, loading = 0, storing = 0;     // the processor's own, in gl_draw; gl_texture and gl_load; gl_store and gl_read
     unsigned waited = 0;                        // by the thread that draws, of those
     unsigned shown = 0;                         // by the window, for a picture to be finished
+    unsigned alike = 0;                         // draws that differ from the one before in their triangles alone
     unsigned told = 0, known = 0;               // settings of the chip that were given, and that it had already
     unsigned late = 0, lates = 0;               // from the last order of a picture to its end, now and then
     unsigned memory = 0, memory_most = 0;       // KB taken, and all there is

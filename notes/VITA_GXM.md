@@ -216,7 +216,8 @@ Where each number lies is its resource index, in words; `place_of` asks `sceGxmS
 **The chip is told only what is new** (`news`). GXM keeps a setting until another comes or the scene ends, and a program's numbers as long as no other program is set: SDL's renderer
 for this console, which has run on many, goes by that for the programs, the texture, the viewport, the clip and the vertices' numbers. That the depth's test, the sides and a fragment program's
 numbers stay too is how the library is made, but it has not been seen on a console **(G)**. `rorcard.vpk` asks: it draws each list a second time with everything told again (`g_chip_all_again`), and any pixel that is another is
-wrong. In `batch`'s room a draw takes 4 calls of the library, where it took 23. A line of each minute says it for the game: `card: 900 settings in each for the chip, and 5000 that it had already` (made-up numbers).
+wrong. In `batch`'s room a draw takes 4 calls of the library, where it took 23. A line of each minute says it for the game: `card: 900 settings in each for the chip, and 5000 that it had already; 20 draws were as the one before but for their triangles` (made-up numbers).
+The last could be one draw with those before them, for the triangles would stay in their order. They are only counted: joined, their corners and indices would have to lie together in the ring.
 
 ## 7. What I trust least
 
