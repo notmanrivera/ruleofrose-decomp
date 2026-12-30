@@ -285,6 +285,8 @@ void turn_messages()
                 std::rethrow_exception(std::current_exception());
         } catch (const std::bad_alloc &) {
             what = "there was no memory left (std::bad_alloc)";
+            if (const size_t asked = room_refused())
+                what += ", for " + std::to_string(asked) + " bytes";
         } catch (const std::exception &e) {
             what += std::string(": ") + e.what();
         } catch (...) {

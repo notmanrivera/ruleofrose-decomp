@@ -411,6 +411,7 @@ void gfx_restart_threads();
 void room_thread(const char *name, void *base = nullptr, size_t size = 0);     // first thing in a thread: its stack will be in the report
 void room_look();                              // keeps how large the heap gets
 void room_report();
+size_t room_refused();                         // how much was asked for when there was no memory
 int drawing_threads();
 
 void ee_report();                              // where the bridge was, for crash reports

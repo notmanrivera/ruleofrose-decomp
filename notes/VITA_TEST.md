@@ -142,7 +142,8 @@ The steps in `messages.txt`, each on the card before the next begins (`kSteps`, 
 | 13 | nothing: it works. What follows is the game |
 
 After step 8 a line `pulse:` comes at 10, 20 and 30 seconds and then each minute, with the speed; when no vsync came it names the last stubs called
-instead, up to three times. `room:` gives the memory in use and the depth of each stack against its size.
+instead, up to three times. `room:` gives the memory in use and the depth of each stack against its size. The most that
+the heap and the large blocks ever took should stand still after some minutes.
 
 **An address in the messages:**
 

@@ -6,15 +6,18 @@
 #include "runtime.h"
 
 #include <stdlib.h>
+#include <string.h>
 
 #include <algorithm>
 #include <mutex>
 #include <thread>
 
 #ifdef __vita__
+#include <errno.h>
 #include <malloc.h>
 #include <psp2/kernel/sysmem.h>
 #include <psp2/kernel/threadmgr.h>
+#include <reent.h>
 
 // The names are vitasdk's: the system's loader, newlib and pthread look for them.
 extern "C" {
@@ -24,6 +27,184 @@ extern const unsigned int sceUserMainThreadStackSize = 1 << 20;
 unsigned int _pthread_stack_default_user = 256 << 10;
 // Taken whole at the start.
 unsigned int _newlib_heap_size_user = 128 << 20;
+}
+
+// ---- the C library's malloc() on a PS Vita, with the large blocks apart
+//
+// The jobs of the drawing threads and the pictures take and give back blocks of a hundred KB to some MB in every vsync, and
+// of another size each time. In newlib's heap they left holes; a small thing that stays, put into one of them, makes it too
+// small for the next block, which goes to the end. With 6 MB in use the heap had grown to all of its 128 in minutes, in a
+// thousand free pieces, and there was no room for one block more (std::bad_alloc). So what is large comes from the system,
+// each block by itself: whole pages, which leave no holes that count. The system takes long to give one, and clears it; so
+// they are of a few sizes only, and some that were given back are kept for the next who asks.
+//
+// newlib's malloc() and free() are an object of their own that only calls _malloc_r and _free_r: these here take its place
+// for all of the program, the C++ library's `new` as well.
+namespace {
+struct Blocks {
+    enum { MOST = 192, KEEP = 24 };                     // so many at once; so many kept
+    enum : size_t { LARGE = 64 << 10, KEEP_BYTES = 16 << 20 };
+    struct Block { uint8_t *at; size_t size; SceUID id; uint32_t given_back; bool used; };
+    Block block[MOST];                                  // the first `count`, in no order
+    uint32_t count, time;
+    size_t bytes, used, most;                           // all of them, those in use, and the most that all ever were
+    uint32_t taken;                                     // how often from the system
+    size_t refused;                                     // what nobody had
+    bool ready;
+    SceKernelLwMutexWork lock;
+
+    // A quarter of a power of two: at most a fifth is for nothing.
+    static size_t whole(size_t n)
+    {
+        size_t step = LARGE / 4;
+        while (n > 8 * step)
+            step *= 2;
+        return (n + step - 1) & ~(step - 1);
+    }
+    void drop(uint32_t k)
+    {
+        sceKernelFreeMemBlock(block[k].id);
+        bytes -= block[k].size;
+        block[k] = block[--count];
+    }
+    // The one that lay there the longest; all: every one.
+    bool drop_kept(bool all, size_t room)
+    {
+        for (;;) {
+            uint32_t kept = 0, oldest = MOST;
+            for (uint32_t k = 0; k < count; k++)
+                if (!block[k].used) {
+                    kept++;
+                    if (oldest == MOST || (int32_t)(block[k].given_back - block[oldest].given_back) < 0)
+                        oldest = k;
+                }
+            if (!kept || (!all && kept <= KEEP && bytes - used <= room))
+                return kept == 0;
+            drop(oldest);
+        }
+    }
+    void *take(size_t n)
+    {
+        const size_t size = whole(n);
+        uint32_t best = MOST;
+        for (uint32_t k = 0; k < count; k++)
+            if (!block[k].used && block[k].size >= size && block[k].size <= size + size / 2 && (best == MOST || block[k].size < block[best].size))
+                best = k;
+        if (best == MOST) {
+            if (count == MOST && (drop_kept(true, 0), count == MOST))
+                return nullptr;
+            SceUID id = sceKernelAllocMemBlock("ror", SCE_KERNEL_MEMBLOCK_TYPE_USER_RW, size, nullptr);
+            if (id < 0) {                               // what is kept may be what it lacks
+                drop_kept(true, 0);
+                id = sceKernelAllocMemBlock("ror", SCE_KERNEL_MEMBLOCK_TYPE_USER_RW, size, nullptr);
+            }
+            void *at;
+            if (id < 0)
+                return nullptr;
+            if (sceKernelGetMemBlockBase(id, &at) < 0) {
+                sceKernelFreeMemBlock(id);
+                return nullptr;
+            }
+            taken++;
+            best = count++;
+            block[best] = Block{(uint8_t *)at, size, id, 0, false};
+            bytes += size;
+            most = std::max(most, bytes);
+        }
+        block[best].used = true;
+        used += block[best].size;
+        return block[best].at;
+    }
+    Block *find(const void *at)
+    {
+        if ((uintptr_t)at & 4095)                       // theirs are whole pages
+            return nullptr;
+        for (uint32_t k = 0; k < count; k++)
+            if (block[k].at == at && block[k].used)
+                return &block[k];
+        return nullptr;
+    }
+    void give(Block *b)
+    {
+        b->used = false;
+        b->given_back = time++;
+        used -= b->size;
+        drop_kept(false, KEEP_BYTES);
+    }
+};
+Blocks g_blocks;                                        // all zeros before anything runs
+struct Hold {
+    Hold() { sceKernelLockLwMutex(&g_blocks.lock, 1, nullptr); }
+    ~Hold() { sceKernelUnlockLwMutex(&g_blocks.lock, 1); }
+};
+__attribute__((constructor(101))) void blocks_ready()
+{
+    g_blocks.ready = sceKernelCreateLwMutex(&g_blocks.lock, "ror blocks", 0, 0, nullptr) >= 0;
+}
+size_t size_if_ours(const void *at)                     // 0: newlib's
+{
+    if (!g_blocks.ready || !at || (uintptr_t)at & 4095)
+        return 0;
+    Hold hold;
+    const Blocks::Block *const b = g_blocks.find(at);
+    return b ? b->size : 0;
+}
+}  // namespace
+
+extern "C" {
+void *malloc(size_t n)
+{
+    if (g_blocks.ready && n >= Blocks::LARGE && n < (size_t)1 << 30) {
+        Hold hold;
+        if (void *const at = g_blocks.take(n))
+            return at;
+    }
+    void *const at = _malloc_r(_REENT, n);
+    if (!at)
+        g_blocks.refused = n;
+    return at;
+}
+void free(void *at)
+{
+    if (g_blocks.ready && at && !((uintptr_t)at & 4095)) {
+        Hold hold;
+        if (Blocks::Block *const b = g_blocks.find(at))
+            return g_blocks.give(b);
+    }
+    _free_r(_REENT, at);
+}
+void *calloc(size_t many, size_t each)
+{
+    size_t n;
+    if (__builtin_mul_overflow(many, each, &n)) {
+        errno = ENOMEM;
+        return nullptr;
+    }
+    void *const at = malloc(n);
+    if (at)
+        memset(at, 0, n);
+    return at;
+}
+void *realloc(void *at, size_t n)
+{
+    if (!at)
+        return malloc(n);
+    const size_t had = size_if_ours(at);
+    if (!had && n < Blocks::LARGE)
+        return _realloc_r(_REENT, at, n);
+    if (had && n <= had && n >= had / 2)
+        return at;
+    if (!n) {
+        free(at);
+        return nullptr;
+    }
+    void *const more = malloc(n);
+    if (more) {
+        memcpy(more, at, std::min(n, had ? had : malloc_usable_size(at)));
+        free(at);
+    }
+    return more;
+}
 }
 #elif defined(__linux__)
 #include <malloc.h>
@@ -73,9 +254,10 @@ bool own_stack(uint32_t *&low, uint32_t *&high)
 #endif
 }
 
-// In use, and taken from the system.
-void heap_now(size_t &used, size_t &taken)
+// In use, and taken from the system; and the free pieces in it.
+void heap_now(size_t &used, size_t &taken, unsigned &pieces)
 {
+    pieces = 0;
 #ifdef __vita__
     const struct mallinfo m = mallinfo();
 #elif defined(__GLIBC__)
@@ -84,6 +266,7 @@ void heap_now(size_t &used, size_t &taken)
 #if defined(__vita__) || defined(__GLIBC__)
     used = (size_t)m.uordblks + (size_t)m.hblkhd;
     taken = (size_t)m.arena + (size_t)m.hblkhd;
+    pieces = (unsigned)m.ordblks;
 #else
     used = taken = 0;
 #endif
@@ -109,7 +292,8 @@ __attribute__((noinline)) void room_thread(const char *name, void *base, size_t 
 void room_look()
 {
     size_t used, taken;
-    heap_now(used, taken);
+    unsigned pieces;
+    heap_now(used, taken, pieces);
     g_heap_most = std::max(g_heap_most, taken);
 }
 
@@ -130,13 +314,27 @@ void room_report()
         }
     }
     size_t used, taken;
-    heap_now(used, taken);
-    log("room: heap %.1f MB in use, at most %.1f taken; stacks in KB: %s", (double)used / 1048576, (double)g_heap_most / 1048576, all.c_str());
+    unsigned pieces;
+    heap_now(used, taken, pieces);
+    log("room: heap %.1f MB in use, %.1f taken, at most %.1f taken; %u free pieces; stacks in KB: %s", (double)used / 1048576, (double)taken / 1048576,
+        (double)g_heap_most / 1048576, pieces, all.c_str());
 #ifdef __vita__
+    log("room: large blocks: %.1f MB in use, %.1f with those kept (%u), at most %.1f; asked the system for %u", g_blocks.used / 1048576.0, g_blocks.bytes / 1048576.0,
+        (unsigned)g_blocks.count, g_blocks.most / 1048576.0, (unsigned)g_blocks.taken);
     SceKernelFreeMemorySizeInfo left = {};
     left.size = sizeof left;
     if (sceKernelGetFreeMemorySize(&left) >= 0)
         log("room: the system has %.1f MB left for programs and %.1f for pictures", left.size_user / 1048576.0, left.size_cdram / 1048576.0);
+#endif
+}
+
+// What was asked for when there was no memory, for the last line of the log.
+size_t room_refused()
+{
+#ifdef __vita__
+    return g_blocks.refused;
+#else
+    return 0;
 #endif
 }
 

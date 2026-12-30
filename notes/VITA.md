@@ -45,6 +45,12 @@ Half of the heap was the packets of jobs already done, kept for the next ones: u
 large as the largest it ever held. `--queue MB` limits what may wait for a thread and what is kept; a Vita has 4. The
 pictures are the same, and on a PC the speed too. Without the option a PC does as before.
 
+**Large blocks are not in the heap on a Vita** (`room.cpp`: `malloc` and `free` of the program's own, from 64 KB on). On the
+console 21 to 29 MB were in use and the heap still grew, to 44 MB in seven minutes of play and to all of its 128 in five with
+`--sample`: the jobs' blocks, another size in each vsync, left holes, and small things that stay fell into them. The same comes in the
+emulator with made-up jobs, and stops when the small things are left out. Now each large block is of the system's, whole pages
+in a few sizes, and some that were given back are kept. The log has them in a `room:` line of their own.
+
 **Threads.** `std::thread` gives 4 KB of stack on a Vita unless the program says otherwise, and works only with all of
 pthread linked in (`port/CMakeLists.txt`). The C library does not tell how many processors there are, so the number of threads that draw is
 set: 3, as many as a program may use (G). `--draw-threads N` in `options.txt` tries others.
