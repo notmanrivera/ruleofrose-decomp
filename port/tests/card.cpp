@@ -15,6 +15,7 @@
 #include "host/gs.h"
 #include "host/gsgl.h"
 #include "host/gsgl_alpha.h"
+#include "host/picture.h"
 #include "host/runtime.h"
 
 #include <math.h>
@@ -794,9 +795,10 @@ static void list_room()
 
 // A film as the game shows one: the frame and its depth cleared, the film's picture put in by a
 // transfer, darkened by a black one with an alpha, then the frame laid on itself a little brighter.
-static void list_film()
+static void film(bool sent)
 {
     static std::vector<uint32_t> words(16 * 336);
+    std::shared_ptr<FilmPicture> known;         // `sent`: the port knows whose the columns are (picture.h), and each picture comes twice
     for (int again = 0; again < 7; again++) {
         const uint32_t frame = again & 1 ? SMALL : FRAME;
         Kind k;
@@ -805,7 +807,24 @@ static void list_film()
         k.frame = frame;
         k.gouraud = false;
         rectangle(k, 0, 0, W, H, 0);
-        for (uint32_t x = 0; x < W; x += 16) {      // in columns, as the film's decoder gives it
+        if (sent && again % 2 == 0) {
+            static uint32_t number = 0;
+            known = std::make_shared<FilmPicture>();    // the last one still waits in memory, and goes with that
+            known->shape(W / 16, 336, ++number);
+            for (uint32_t c = 0; c < W * 336; c++) {
+                const uint32_t x = c / (16 * 336) * 16 + c % 16, y = c / 16 % 336;
+                known->pixels[c] = 0x80000000 | (x + (uint32_t)again * 40) / 4 % 128 | (y / 2) << 8 | ((x + y) / 8 & 127) << 16;
+            }
+        }
+        for (uint32_t x = 0; x < W && sent; x += 16) {
+            const PictureRef column(known, &known->columns[x / 16]);
+            gs_write(0x50, (uint64_t)(frame + 512) << 32 | (uint64_t)8 << 48 | (uint64_t)CT32 << 56);       // 64 rows down
+            gs_write(0x51, (uint64_t)x << 32);
+            gs_write(0x52, two(16, 336));
+            gs_write(0x53, 0);
+            gs_image((const uint64_t *)column->data(), 16 * 336 * 4 / 8, &column);
+        }
+        for (uint32_t x = 0; x < W && !sent; x += 16) {     // in columns, as the film's decoder gives it
             for (uint32_t y = 0; y < 336; y++)
                 for (uint32_t c = 0; c < 16; c++)
                     words[y * 16 + c] = 0x80000000 | (x + c) / 4 | (y / 2) << 8 | ((x + c + y) / 8 & 127) << 16;
@@ -827,6 +846,9 @@ static void list_film()
         shown(again % 4, frame);
     }
 }
+
+static void list_film() { film(false); }
+static void list_film_sent() { film(true); }
 
 // Parts of a picture that come from memory while the card has the rest: whether each is
 // where it belongs, and whether what is around it is still the card's.
@@ -1169,7 +1191,7 @@ static const List kLists[] = {
     {"alpha-test", list_alpha_test, Z24, 32, 36}, {"tests", list_tests, Z24, 20, 33}, {"glass", list_glass, Z24, 16, 16}, {"glow", list_glow, Z24, 5, 5},
     {"dark", list_dark, Z24, 24, 54}, {"over-one", list_over_one, Z24, 60, 160}, {"picture-alpha", list_picture_alpha, Z24, 6, 6},
     {"picture-tests", list_tests_of_the_picture, Z24, 5, 5}, {"targets", list_targets, Z24, 90, 200}, {"itself", list_itself, Z24, 20, 20},
-    {"grain", list_grain, Z24, 140, 460}, {"film", list_film, Z16S, 24, 24}, {"film-parts", list_film_parts, Z24, 6, 6}, {"beyond", list_beyond, Z16S, 130, 175}, {"seen-again", list_seen_again, Z24, 5, 5},
+    {"grain", list_grain, Z24, 140, 460}, {"film", list_film, Z16S, 24, 24}, {"film-sent", list_film_sent, Z16S, 24, 24}, {"film-parts", list_film_parts, Z24, 6, 6}, {"beyond", list_beyond, Z16S, 130, 175}, {"seen-again", list_seen_again, Z24, 5, 5},
     {"alpha-factor", list_alpha_factor, Z24, 3, 3}, {"alpha-date", list_alpha_date, Z24, 3, 3}, {"alpha-texture", list_alpha_texture, Z24, 6, 6},
     {"alpha-itself", list_alpha_itself, Z24, 7, 7}, {"alpha-memory", list_alpha_memory, Z24, 3, 3}, {"alpha-part", list_alpha_part, Z24, 3, 3},
     {"alpha-behind", list_alpha_behind, Z24, 3, 3}, {"alpha-tested", list_alpha_tested, Z24, 3, 3}, {"alpha-nobody", list_alpha_nobody, Z16S, 3, 3},
@@ -1282,7 +1304,7 @@ int main(int argc, char **argv)
                 wrong++;
             }
             // What a film's picture covers is not brought back first: only what is compared here is.
-            if (!strcmp(l.name, "film") && after.stores - before.stores > 2) {
+            if ((!strcmp(l.name, "film") || !strcmp(l.name, "film-sent")) && after.stores - before.stores > 2) {
                 tell("film: %u stores", after.stores - before.stores);
                 wrong++;
             }
