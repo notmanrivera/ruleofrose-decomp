@@ -577,6 +577,7 @@ if(NOT WIN32)
     target_compile_options(ahead PRIVATE -Wall -Wextra -Wno-unused-parameter ${ROR_ARM_OPTIONS} ${ROR_FLOAT_OPTIONS} -O2 -fno-math-errno -fno-trapping-math)
     target_link_libraries(ahead PRIVATE Threads::Threads m)
     if(VITA)
+        target_link_options(ahead PRIVATE -Wl,--defsym=__sce_headroom=0x10000)    # as rorpc
         target_link_libraries(ahead PRIVATE -Wl,--whole-archive pthread -Wl,--no-whole-archive ScePower_stub)
         vita_create_self(ahead.bin ahead)
         vita_create_vpk(rorahead.vpk RORP00004 ahead.bin VERSION 01.00 NAME "Rule of Rose (port): VU1 test"
