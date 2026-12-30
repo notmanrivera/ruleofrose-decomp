@@ -732,6 +732,26 @@ static void unpack_vectors(const uint8_t *p, uint32_t num, uint32_t to, uint32_t
 {
     enum { STEP = BYTES * COUNT };
     __m128i *const mem = (__m128i *)g_vu1_mem;
+    if (!mask && (cl == wl || num <= wl) && (to & 0x3FF) + num <= 1024) {   // one after the other: most of them
+        __m128i *out = mem + (to & 0x3FF);
+        uint32_t n = num;
+        for (; n >= 4; n -= 4, p += 4 * STEP, out += 4) {
+#ifdef __arm__
+            __builtin_prefetch(p + 192);        // the game's data comes from far away, a Cortex-A9 fetches nothing ahead by itself
+            if (STEP > 8)
+                __builtin_prefetch(p + 224);
+#endif
+            const __m128i v0 = unpacked<BYTES, SIGNED, COUNT>(p), v1 = unpacked<BYTES, SIGNED, COUNT>(p + STEP),
+                          v2 = unpacked<BYTES, SIGNED, COUNT>(p + 2 * STEP), v3 = unpacked<BYTES, SIGNED, COUNT>(p + 3 * STEP);
+            _mm_store_si128(out, v0);
+            _mm_store_si128(out + 1, v1);
+            _mm_store_si128(out + 2, v2);
+            _mm_store_si128(out + 3, v3);
+        }
+        for (; n; n--, p += STEP)
+            _mm_store_si128(out++, unpacked<BYTES, SIGNED, COUNT>(p));
+        return;
+    }
     for (uint32_t n = 0; n < num; to += cl) {
         const uint32_t row = std::min(num - n, wl);
         n += row;
@@ -855,13 +875,24 @@ static void vif1(const Words &data, const std::vector<Packet> &refs, const std::
 {
     size_t ref = 0;
     const uint32_t *w = data.data(), *end = w + data.size();
+    uint32_t next = refs.empty() ? ~0u : refs[0].at;
+    const auto reach = [&](uint32_t at) {           // the packets that begin up to there
+        while (ref < refs.size() && refs[ref].at <= at)
+            g_smooth.from = refs[ref++].from;
+        next = ref < refs.size() ? refs[ref].at : ~0u;
+    };
     static bool reported;
     while (w < end) {
-        while (ref < refs.size() && refs[ref].at <= (uint32_t)(w - data.data()))
-            g_smooth.from = refs[ref++].from;
         const uint32_t code = *w++, op = code >> 24 & 0x7F, imm = code & 0xFFFF, num = code >> 16 & 0xFF;
+        if (!op) {                                  // a NOP: a good part of the codes only fill up a quadword
+            if (w == end)
+                reach((uint32_t)(data.size() - 1));
+            continue;
+        }
+        if ((uint32_t)(w - 1 - data.data()) >= next)
+            reach((uint32_t)(w - 1 - data.data()));
         const uint32_t left = (uint32_t)(end - w);
-        if (g_trace && op) {
+        if (g_trace) {
             send_batch();
             fprintf(g_trace, "vif %02X num %02X imm %04X  cl%u wl%u mode%u mask%X tops %X  next %08X %08X %08X %08X\n", op, num, imm,
                     g_vif.cl, g_vif.wl, g_vif.mode, g_vif.mask, g_vif.tops, left > 0 ? w[0] : 0, left > 1 ? w[1] : 0,
@@ -883,7 +914,6 @@ static void vif1(const Words &data, const std::vector<Packet> &refs, const std::
             continue;
         }
         switch (op) {
-        case 0x00: break;
         case 0x01: g_vif.cl = imm & 0xFF; g_vif.wl = imm >> 8; break;
         case 0x02: g_vif.offset = imm & 0x3FF; g_vif.dbf = false; g_vif.tops = g_vif.base; break;
         case 0x03: g_vif.base = imm & 0x3FF; break;
