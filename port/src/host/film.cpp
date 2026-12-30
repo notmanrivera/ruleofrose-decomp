@@ -1,5 +1,7 @@
 #include "film.h"
 
+#include "gs.h"
+#include "picture.h"
 #include "runtime.h"
 #include "spent.h"
 #include "stage.h"
@@ -43,7 +45,8 @@ void Film::reset()
     m_queue.clear();
     m_fed_of_it = m_given_of_it = 0;
     m_ready.clear();
-    m_spare.clear();
+    m_pictures.clear();
+    g_films_there.forget();
     m_ahead = m_thread;
 }
 
@@ -53,6 +56,25 @@ void Film::go_on()
     job.arg = this;
     job.run = [](Job &j) { static_cast<Film *>(j.arg)->work(); };
     m_stage.post(std::move(job));
+}
+
+// A picture that nobody has any more, or a new one. With m_lock, if there is a thread.
+std::shared_ptr<FilmPicture> Film::room()
+{
+    for (const auto &p : m_pictures)
+        if (p.use_count() == 1) {
+            std::atomic_thread_fence(std::memory_order_acquire);    // whoever let it go has read it
+            return p;
+        }
+    m_pictures.push_back(std::make_shared<FilmPicture>());
+    return m_pictures.back();
+}
+
+void Film::colour(const Mpeg2::Frame &f, int width, int height, FilmPicture &to)
+{
+    const Spend time(SPENT_RGB);
+    to.shape((uint32_t)(width + 15) / 16, (uint32_t)(height + 15) / 16 * 16, ++m_number ? m_number : ++m_number);
+    m_decoder.rgb(f, to.pixels.data());
 }
 
 // The first `size` bytes of the queue that the decoder does not have. With m_lock.
@@ -126,10 +148,7 @@ void Film::work()
                 return;
             more.clear();
             more.swap(m_given);
-            if (!m_spare.empty()) {
-                r.pixels = std::move(m_spare.back());
-                m_spare.pop_back();
-            }
+            r.pixels = room();
         }
         if (!more.empty())
             m_decoder.feed(more.data(), more.size());
@@ -139,19 +158,14 @@ void Film::work()
         r.need = m_decoder.needed();
         r.width = m_decoder.width();
         r.height = m_decoder.height();
-        if (f) {
-            const Spend time(SPENT_RGB);
-            r.pixels.resize((size_t)((r.width + 15) / 16) * (size_t)((r.height + 15) / 16) * 256);
-            m_decoder.rgb(*f, r.pixels.data());
-        }
+        if (f)
+            colour(*f, r.width, r.height, *r.pixels);
         std::lock_guard<std::mutex> hold(m_lock);
         const bool dry = !f && !m_decoder.error();
-        if (dry) {
-            m_spare.push_back(std::move(r.pixels));
+        if (dry)
             m_seen = m_read;
-        } else {
+        else
             m_ready.push_back(std::move(r));
-        }
         m_news.notify_all();
         if (dry && m_given.empty())
             return;
@@ -168,6 +182,14 @@ Film::Answer Film::next(uint32_t *out, int most)
         m_height = m_decoder.height();
         if (((m_width + 15) / 16) * ((m_height + 15) / 16) > most)
             return TOO_LARGE;
+        if (g_card_draws) {
+            const std::shared_ptr<FilmPicture> to = room();
+            colour(*f, m_width, m_height, *to);
+            memcpy(out, to->pixels.data(), to->pixels.size() * 4);
+            g_films_there.put(out, to);
+            return PICTURE;
+        }
+        g_films_there.put(out, nullptr, (size_t)((m_width + 15) / 16) * (size_t)((m_height + 15) / 16) * 1024);
         const Spend time(SPENT_RGB);
         m_decoder.rgb(*f, out);
         return PICTURE;
@@ -189,12 +211,11 @@ Film::Answer Film::next(uint32_t *out, int most)
     m_width = r.width;
     m_height = r.height;
     const bool fits = ((r.width + 15) / 16) * ((r.height + 15) / 16) <= most;
-    if (fits)
-        memcpy(out, r.pixels.data(), r.pixels.size() * 4);
-    {
-        std::lock_guard<std::mutex> hold(m_lock);
-        m_spare.push_back(std::move(r.pixels));
+    if (fits) {
+        memcpy(out, r.pixels->pixels.data(), r.pixels->pixels.size() * 4);
+        g_films_there.put(out, g_card_draws ? r.pixels : nullptr, r.pixels->pixels.size() * 4);
     }
+    r.pixels.reset();
     go_on();
     return fits ? PICTURE : TOO_LARGE;
 }

@@ -20,11 +20,101 @@ struct PictureSum {
     uint32_t v[4];
     bool operator==(const PictureSum &o) const { return !memcmp(v, o.v, sizeof v); }
 };
+struct FilmPicture;
 struct SentPicture {                // never changes once it is made
-    PictureSum sum;
+    PictureSum sum = {};
     std::vector<uint32_t> words;
+    const FilmPicture *film = nullptr;          // or a column of this one: then no words, and `sum` is only its name
+    uint32_t column = 0;
+    inline const uint32_t *data() const;
 };
 typedef std::shared_ptr<const SentPicture> PictureRef;
+
+// A film's picture as the PS2's IPU leaves it: columns of 16 pixels, one after the other. The game sends it so,
+// each column a transfer of its own (movieDraw), and each picture twice, once into each of its two frames.
+struct FilmPicture {
+    enum { WIDE = 16 };
+    std::vector<uint32_t> pixels;
+    std::vector<SentPicture> columns;
+    uint32_t high = 0;                          // pixels
+    uint32_t number = 0;                        // no other picture has it
+    void shape(uint32_t across, uint32_t rows, uint32_t its_number)
+    {
+        pixels.resize((size_t)across * WIDE * rows);
+        high = rows;
+        number = its_number;
+        if (columns.size() != across)
+            columns = std::vector<SentPicture>(across);
+        for (uint32_t k = 0; k < across; k++) {
+            columns[k].film = this;
+            columns[k].column = k;
+            columns[k].sum = PictureSum{{number, k, 0x4D4C4946, rows}};     // no other column has it
+        }
+    }
+    FilmPicture() = default;
+    FilmPicture(const FilmPicture &) = delete;
+    FilmPicture &operator=(const FilmPicture &) = delete;
+};
+typedef std::shared_ptr<const FilmPicture> FilmRef;
+inline const uint32_t *SentPicture::data() const
+{
+    return film ? film->pixels.data() + (size_t)column * FilmPicture::WIDE * film->high : words.data();
+}
+
+// The film's pictures that lie in the game's memory: it has two places for them. What it sends from there is then
+// known for what it is, and neither copied nor summed. Of the game's thread alone.
+class FilmsThere {
+public:
+    // `film` was written at `at`; null: something else was, of so many bytes.
+    void put(const void *at, const FilmRef &film, size_t bytes = 0)
+    {
+        const uintptr_t from = (uintptr_t)at;
+        bytes = film ? film->pixels.size() * 4 : bytes;
+        for (Place &p : m_place)
+            if (p.film && from < p.at + p.film->pixels.size() * 4 && p.at < from + bytes)
+                p.film.reset();
+        if (!film)
+            return;
+        Place &to = m_place[m_place[0].film ? m_place[1].film ? m_next ^= 1 : 1 : 0];
+        to.at = from;
+        to.film = film;
+    }
+    void forget()
+    {
+        for (Place &p : m_place)
+            p.film.reset();
+    }
+    // The column that these words are, or null; `changed`: they were one, and something else has written there.
+    PictureRef of(const uint32_t *words, uint32_t qwords, bool &changed) const
+    {
+        for (const Place &p : m_place) {
+            const size_t size = p.film ? (size_t)FilmPicture::WIDE * p.film->high * 4 : 0, in = (uintptr_t)words - p.at;
+            if (!size || size != (size_t)qwords * 16 || in % size || in / size >= p.film->columns.size())
+                continue;
+            const SentPicture &column = p.film->columns[in / size];
+            if (is(words, column.data(), qwords))
+                return PictureRef(p.film, &column);
+            changed = true;
+        }
+        return nullptr;
+    }
+
+private:
+    // The game writes nothing there but through sceMpegGetPicture. A PC looks at all of it, and gif.cpp says so if it is not;
+    // a PS Vita only at the ends of each column, for to read it all is half of what a copy costs.
+    static bool is(const uint32_t *a, const uint32_t *b, uint32_t qwords)
+    {
+#ifdef __vita__
+        const size_t last = 4 * (size_t)(qwords - 1);
+        return !memcmp(a, b, 16) && !memcmp(a + last, b + last, 16);
+#else
+        return !memcmp(a, b, 16 * (size_t)qwords);
+#endif
+    }
+    struct Place { uintptr_t at = 0; FilmRef film; } m_place[2];
+    int m_next = 0;
+};
+inline FilmsThere g_films_there;
 
 // 128 bits of `qwords` times 16 bytes. No step loses anything of what came before, so one
 // word that is different always changes the four rows; and what it changes in one goes on

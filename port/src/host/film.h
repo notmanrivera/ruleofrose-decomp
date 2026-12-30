@@ -14,12 +14,14 @@
 #include <atomic>
 #include <condition_variable>
 #include <deque>
+#include <memory>
 #include <mutex>
 #include <vector>
 
 namespace ror {
 
 class Stage;
+struct FilmPicture;             // picture.h
 class Film {
 public:
     Film();
@@ -39,12 +41,14 @@ public:
 
 private:
     // A picture, or that the decoder gave up; and how much of the stream it had to see for that.
-    struct Ready { bool picture; uint64_t need; int width, height; std::vector<uint32_t> pixels; };
+    struct Ready { bool picture; uint64_t need; int width, height; std::shared_ptr<FilmPicture> pixels; };
     enum { AHEAD = 3 };             // pictures; 1 MB each
 
     void work();
     void go_on();
     void give(size_t size);
+    std::shared_ptr<FilmPicture> room();
+    void colour(const Mpeg2::Frame &f, int width, int height, FilmPicture &to);
 
     Mpeg2 m_decoder;                // the thread's, when there is one
     uint64_t m_read = 0;            // bytes that the decoder has
@@ -59,7 +63,9 @@ private:
     size_t m_fed_of_it = 0, m_given_of_it = 0;
     uint64_t m_came = 0, m_fed = 0, m_seen = 0;     // m_seen: up to there the decoder has nothing left to show
     std::deque<Ready> m_ready;
-    std::vector<std::vector<uint32_t>> m_spare;
+    // All that there are. One that nobody else holds is free: the GS's thread may have one long after the game.
+    std::vector<std::shared_ptr<FilmPicture>> m_pictures;
+    uint32_t m_number = 0;          // of the last one, never 0 again; of whoever decodes
     Stage &m_stage;
 };
 extern Film g_film;

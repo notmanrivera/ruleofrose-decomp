@@ -214,7 +214,7 @@ static void run_packets(const std::vector<Packet> &packets, const Words &data, c
             g_path[1].left = 0;     // XGKICK starts a packet
         if (p.picture >= 0) {
             const PictureRef &from = pictures[(size_t)p.picture];
-            gif(p.path, (const uint8_t *)from->words.data(), p.qwords, &from);
+            gif(p.path, (const uint8_t *)from->data(), p.qwords, &from);
             continue;
         }
         if (p.corners)
@@ -481,6 +481,8 @@ static void packet(Unit &u, int path, uint32_t qwords, const PictureRef &picture
     const uint32_t at = (uint32_t)(g_smooth.whole ? g_smooth.now.data : u.batch.data).size();
     packets.push_back(Packet{path, at, qwords, g_smooth.whole ? g_smooth.from : 0, (int32_t)pictures.size()});
     pictures.push_back(picture);
+    if (picture->film && !g_smooth.whole)
+        g_batch.more += 16 * qwords;
 }
 
 // Until the GS has drawn all that the game sent.
@@ -1495,6 +1497,15 @@ static bool sends_image(const uint32_t *end, size_t n, uint32_t qwords)
     return w[0] == 0x50000001 && (w[1] & 0x7FFF) == qwords && (w[2] >> 26 & 3) == 2 && !w[5] && w[6] == (0x50000000 | qwords);
 }
 
+// The same of a column of a film's picture, as movieDraw sends it: the image's tag comes after two registers, in one DIRECT.
+static bool sends_film(const uint32_t *end, size_t n, uint32_t qwords)
+{
+    if (n < 20 || end[-1] != (0x50000000 | qwords) || end[-2] || end[-19] != 0x50000004)
+        return false;
+    const uint32_t *const tag = end - 6;
+    return tag[0] == (0x8000 | qwords) && tag[1] == 0x08000000;
+}
+
 static Pictures g_pictures;                 // of the game's thread
 
 // The pieces of a chain, one after the other. They lie all over the memory, some hundreds of bytes each, and a Cortex-A9
@@ -1711,6 +1722,31 @@ static void read_chain(Job &job, int channel, uint32_t tag, bool tte)
                     break;
                 tag = next;
                 continue;
+            }
+            // Only with a graphics card: the GS's memory gets a film's picture when somebody wants it there.
+            if (id == 3 && channel == 1 && tte && !t[2] && t[3] == (0x50000000 | qwc) && g_card_draws.load(std::memory_order_relaxed)) {
+                PictureRef column;
+                if (sends_film(pieces.end(), pieces.size(), qwc)) {
+                    const Spend time(SPENT_LOOK);
+                    bool changed = false;
+                    column = g_films_there.of(p, qwc, changed);
+                    static bool said;
+                    if (changed && !said) {
+                        said = true;
+                        log("movie: something else has written where a film's picture was: it is copied");
+                    }
+                }
+                if (column) {
+                    if (check)
+                        g_check.add(from, p, 4 * qwc, 3);
+                    job.packets.push_back(Packet{0, (uint32_t)pieces.size(), qwc, from, (int32_t)job.pictures.size()});
+                    job.pictures.push_back(std::move(column));
+                    job.more += 16 * qwc;           // as if it were copied: so many may wait
+                    sent(SENT_PICTURES, 1);
+                    sent(SENT_TEXELS, qwc);
+                    tag = next;
+                    continue;
+                }
             }
             if (id == 3 || id == 4)
                 job.packets.push_back(Packet{0, (uint32_t)pieces.size(), qwc, from});
