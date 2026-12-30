@@ -8,6 +8,8 @@
 
 namespace ror {
 
+struct SentCorner;
+
 union VuReg {
     float f[4];     // x, y, z, w
     uint32_t u[4];
@@ -66,6 +68,10 @@ struct Vu {
     uint32_t mem_mask;      // in quadwords
     uint16_t top, itop;     // XTOP, XITOP
     void (*xgkick)(Vu &, uint32_t quadword);
+    // Where the corners of a strip go at once, for who takes them as SentCorners (gs.h) and nothing else of its packet, which
+    // then is not made in memory: `n` of them, after another `unseen` that are left out. Null: nowhere, make the packet.
+    // With `n` 0 the last one was nothing.
+    SentCorner *(*strip)(Vu &, const uint32_t *tag, uint32_t n, uint32_t unseen);
     VuTrack *track;         // null: nobody wants to know
 
     void reset();
@@ -150,13 +156,24 @@ void vu1_trust();
 // where the packets go. False: not known.
 bool vu1_replay(Vu &v, uint32_t pc);
 
+// Asks for the line of the cache at `p`, to write in it: a Cortex-A9 fetches nothing by itself, and waits when it writes to
+// a few lines that it does not have. Not among floats: Vita3K stops at each, and goes on with the usual rounding.
+inline void fetch_to_write(const void *p)
+{
+#ifdef __ARM_NEON
+    __asm__(".arch_extension mp\n\tpldw [%0]" : : "r"(p));
+#else
+    (void)p;
+#endif
+}
+
 // The PS2's floats: no infinities, NaNs or denormals; results are truncated.
 // While a FloatMode lives, the host's SSE unit (ARM's VFP) truncates and flushes too.
 struct FloatMode {
     FloatMode();
     ~FloatMode();
-    // While one lives, after something that may have called the system: in Vita3K a thread comes back from there with the
-    // usual rounding now and then, and a strip had a corner of another last bit.
+    // While one lives, after something that may have called the system, or asked for a line of the cache: in Vita3K a thread
+    // comes back from there with the usual rounding now and then, and a strip had a corner of another last bit.
     static void again()
     {
 #ifdef __arm__

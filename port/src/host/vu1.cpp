@@ -3,6 +3,7 @@
 // does and give the same bits, so a list of routines can begin here and go on
 // in the interpreter (vu.cpp) at the first routine that is not here. A build
 // with -DROR_VU_CHECK=ON runs both and compares.
+#include "gs.h"
 #include "runtime.h"
 #include "simd.h"
 #include "spent.h"
@@ -562,7 +563,13 @@ inline unsigned outside(__m128 p)
     return bits;
 }
 
-#ifdef ROR_ONE_BY_ONE
+#ifndef ROR_ONE_BY_ONE
+inline __m128i ror_whole_within(__m128 v, __m128 low, __m128 high, int bits)        // simd.h has it for the others
+{
+    const __m128 x = mul(least(most(v, low), high), all((float)(1 << bits)));
+    return _mm_castps_si128(_mm_xor_ps(_mm_castsi128_ps(_mm_cvttps_epi32(x)), _mm_cmpge_ps(x, all(2147483648.0f))));
+}
+#endif
 // One by v, where most v are not zero.
 inline float one_by(float v) { return __builtin_expect(v == 0.0f, 0) ? divide(1.0f, v) : 1.0f / v; }
 // What the whole numbers are kept within: none and full a colour, low and high a
@@ -582,7 +589,6 @@ inline unsigned outside_bits(const VuReg &p)
             bits |= (p.u[k] >> 31 ? 2u : 1u) << 2 * k;
     return bits;
 }
-#endif
 
 // A strip with corners outside the view: TO_CLIP has made the positions, and
 // the two rows after it lead from there to the screen.
@@ -918,9 +924,137 @@ bool strip_cut_one_by_one(List &l, Cutter &cutter, const Corners &corner, uint32
 }
 #endif
 
+// A strip that goes to the GS's thread at once, its packet not made in memory: strip_one_by_one() and strip_cut_one_by_one(),
+// and what gif.cpp takes of the packet. CUTS: with corners outside the view, but no triangle to cut. False: not this one.
+template <bool MADE, bool CUTS> bool strip_sent(List &l, uint32_t n, uint32_t to, uint32_t places, uint32_t colours, uint32_t indices)
+{
+    enum { MOST = 128 };
+    const uint32_t end = to + 1 + 4 * n;            // of the packet, which the program makes while it reads
+    const auto apart = [&](uint32_t from, uint32_t many) { return from + many <= to || from >= end; };
+    if (!l.v.strip || n < 3 || n > MOST || l.v.mem_mask != 1023 || end > (CUTS ? (uint32_t)Cutter::PACKET : 1024u) || places + n > 1024
+        || colours + n > 1024 || indices + n > 1024 || !apart(PLACED, 80) || !apart(LIGHT, 80) || !apart(places, n) || !apart(colours, n)
+        || !apart(indices, n) || (MADE && !apart(TEXTURE, 80)))
+        return false;
+    const VuReg *const index = &l.mem(indices), *const placed = &l.mem(PLACED), *const light = &l.mem(LIGHT), *const colour = &l.mem(colours),
+                *const texture = &l.mem(MADE ? (uint32_t)TEXTURE : places);
+    uint8_t out[MOST];
+    uint32_t most = 0, seen = 0;
+    for (uint32_t j = 0; j < n; j++)
+        most = std::max(most, index[j].u[0] & 1023);    // the flag above is another's
+    if (most >= 80)
+        return false;
+    if (CUTS)
+        for (uint32_t j = 0; j < n; j++)
+            out[j] = (uint8_t)outside_bits(placed[index[j].u[0] & 1023]);
+    for (uint32_t j = 2; j < n; j++) {
+        if (index[j].u[0] & 0x8000)
+            continue;
+        if (CUTS && (out[j] | out[j - 1] | out[j - 2])) {
+            if (!(out[j] & out[j - 1] & out[j - 2]))
+                return false;                       // to be cut
+            continue;
+        }
+        seen++;
+    }
+    uint32_t tag[4];
+    memcpy(tag, l.mem(TAG).u, 16);
+    tag[0] = (uint32_t)(int32_t)(int16_t)(n + 0x8000);
+    tag[1] = l.mem(l.at).u[1];
+    // Where no triangle shows, the last three corners are what the strip leaves behind.
+    const uint32_t from = seen || (tag[1] >> 14 & 15) != 9 ? 0 : n - 3;
+    SentCorner *const sent = l.v.strip(l.v, tag, n - from, from);
+    if (!sent)
+        return false;
+    alignas(16) float by[4], added[4], scale[4] = {}, offset[4] = {}, made[MOST][8];
+    _mm_store_ps(by, get(l.mem(COLOUR_FACTOR)));
+    _mm_store_ps(added, CUTS ? get(l.mem(LIGHT_ADDED)) : mul(get(l.mem(LIGHT_ADDED)), get(l.mem(COLOUR_FACTOR))));
+    if (CUTS) {
+        _mm_store_ps(scale, get(l.mem(TO_CLIP + 4)));
+        _mm_store_ps(offset, get(l.mem(TO_CLIP + 5)));
+    }
+    const float fog = ps2_float(l.mem(FOG).f[2]), fog_by = ps2_float(l.mem(FOG).f[3]);
+    const float by0 = by[0], by1 = by[1], by2 = by[2], by3 = by[3], a0 = added[0], a1 = added[1], a2 = added[2], a3 = added[3];
+    // A division takes as long as the rest of a corner: each begins while the corner before it is made.
+    const auto w_of = [&](uint32_t j) {
+        const float w = placed[index[j].u[0] & 1023].f[3];
+        return CUTS ? scale[3] * w + offset[3] * w : w;
+    };
+    float w_next = w_of(from), next = one_by(w_next);
+    for (uint32_t j = from; j < n; j++) {
+        const uint32_t i = index[j].u[0] & 1023;
+        const VuReg *const at = placed + i, *const s = light + i, *const c = colour + j, *const t = texture + (MADE ? i : j);
+        SentCorner &o = sent[j - from];
+        float *const m = made[j];
+        const float q = next, divided = w_next;
+        if (j + 1 < n)
+            next = one_by(w_next = w_of(j + 1));
+        const float s0 = s->f[0], s1 = s->f[1], s2 = s->f[2], s3 = s->f[3], c0 = c->f[0], c1 = c->f[1], c2 = c->f[2], c3 = c->f[3];
+        const float t0 = t->f[0], t1 = t->f[1], t2 = t->f[2], x = at->f[0], y = at->f[1], z = at->f[2];
+        float r, g, b, a, x1, y1, z1;
+        if (CUTS) {
+            const float w = at->f[3], o0 = c0 * by0, o1 = c1 * by1, o2 = c2 * by2, o3 = c3 * by3;
+            r = a0 * o0 + s0 * o0, g = a1 * o1 + s1 * o1, b = a2 * o2 + s2 * o2, a = a3 * o3 + s3 * o3;
+            x1 = (scale[0] * x + offset[0] * w) * q, y1 = (scale[1] * y + offset[1] * w) * q, z1 = (scale[2] * z + offset[2] * w) * q;
+        } else {
+            r = (s0 * by0 + a0) * c0, g = (s1 * by1 + a1) * c1, b = (s2 * by2 + a2) * c2, a = (s3 * by3 + a3) * c3;
+            x1 = x * q, y1 = y * q, z1 = z * q;
+        }
+        const float u = t0 * q, v = t1 * q, k = t2 * q, f = fog_by * q + fog;
+        o.stq[0] = u, o.stq[1] = v, o.stq[2] = k;
+        memcpy(&o.z, &divided, 4);                  // until it is looked at below: 1 / infinity is a number
+        m[0] = r, m[1] = g, m[2] = b, m[3] = a;
+        m[4] = x1, m[5] = y1, m[6] = z1, m[7] = f;
+    }
+    // Were all of them numbers? One that is not makes what comes of it none either: the unit rounds towards zero, so
+    // nothing else does.
+    const Limits limits;
+    Top top = no_top();
+#ifdef __ARM_NEON
+    const uint32x4_t flag = vsetq_lane_u32(0x8000, vdupq_n_u32(0), 3);
+    const uint32x2_t first = vset_lane_u32(~0u, vdup_n_u32(0), 0);
+#endif
+    for (uint32_t j = from; j < n; j++) {
+        SentCorner &o = sent[j - from];
+        fetch_to_write(&o + 20);                    // the next strip goes there
+        const __m128 lit = _mm_load_ps(made[j]), at = _mm_load_ps(made[j] + 4);
+        const bool hidden = CUTS && ((index[j].u[0] & 0x8000) || (j >= 2 && (out[j] | out[j - 1] | out[j - 2])));
+        const __m128i rgba = ror_whole_within(lit, limits.none, limits.full, 0), place = ror_whole_within(at, limits.low, limits.high, 4);
+#ifdef __ARM_NEON
+        const uint32x4_t st = vld1q_u32((const uint32_t *)&o), where = vaddq_u32((uint32x4_t)place, hidden ? flag : vdupq_n_u32(0));
+        top = vmaxq_u32(vmaxq_u32(top, vshlq_n_u32(st, 1)), vmaxq_u32(vshlq_n_u32((uint32x4_t)lit, 1), vshlq_n_u32((uint32x4_t)at, 1)));
+        const uint16x4_t narrow = vmovn_u32((uint32x4_t)rgba), low = vmovn_u32(CUTS ? where : vld1q_lane_u32(&index[j].u[0], where, 3));
+        const uint32x2_t bytes = vreinterpret_u32_u8(vmovn_u16(vcombine_u16(narrow, narrow)));
+        vst1q_lane_u32(&o.z, where, 2);
+        vst1q_u32((uint32_t *)&o.x, vcombine_u32(vreinterpret_u32_u16(low), vbsl_u32(first, bytes, vget_high_u32(where))));
+#else
+        VuReg c, p, three[3];
+        _mm_storeu_si128((__m128i *)c.u, rgba);
+        _mm_storeu_si128((__m128i *)p.u, place);
+        memcpy(three[0].f, &o, 16);
+        _mm_storeu_ps(three[1].f, lit);
+        _mm_storeu_ps(three[2].f, at);
+        top = top_of(top, three, 3);
+        const uint32_t last = p.u[3] + (hidden ? 0x8000 : 0);
+        o.z = p.u[2];
+        o.x = (uint16_t)p.u[0];
+        o.y = (uint16_t)p.u[1];
+        o.none = 0;
+        o.flags = (uint16_t)(CUTS ? last : index[j].u[0]);
+        o.rgba = (c.u[0] & 255) | (c.u[1] & 255) << 8 | (c.u[2] & 255) << 16 | c.u[3] << 24;
+        o.fog = last;
+#endif
+    }
+    FloatMode::again();
+    if (numbers(top))
+        return true;
+    l.v.strip(l.v, tag, 0, 0);
+    return false;
+}
+
 // All that a strip reads, and its packet: of the first quadword of a corner it writes w alone unless it cuts, of the
-// second all but w.
-template <bool MADE> void strip_reads(List &l, uint32_t n, uint32_t to, uint32_t places, uint32_t colours, uint32_t indices, bool cuts)
+// second all but w. SENT at once, it writes none of it.
+template <bool MADE>
+void strip_reads(List &l, uint32_t n, uint32_t to, uint32_t places, uint32_t colours, uint32_t indices, bool cuts, bool sent = false)
 {
     if (!l.v.track)
         return;
@@ -937,6 +1071,8 @@ template <bool MADE> void strip_reads(List &l, uint32_t n, uint32_t to, uint32_t
         l.reads(places, n);
     reads_corners(l, indices, n, true, MADE);
     l.writes(PACKETS, 1);
+    if (sent)
+        return;
     l.writes(to, 1);
     for (uint32_t j = 0; j < n; j++) {
         l.writes(to + 1 + 4 * j, 1, cuts ? VuTrack::ALL : VuTrack::W);
@@ -945,12 +1081,27 @@ template <bool MADE> void strip_reads(List &l, uint32_t n, uint32_t to, uint32_t
     }
 }
 
+inline void turn_packets(List &l, uint32_t to)
+{
+    VuReg &packets = l.mem(PACKETS);
+    packets.u[2] = packets.u[3] & 0xFFFF;
+    packets.u[3] = to;
+}
+
 template <bool MADE> bool strip_cut(List &l, uint32_t back)
 {
     const uint32_t n = l.whole(STRIP, 3), top = l.v.top, to = l.whole(PACKETS, 2);
     if (!n)
         return false;
     const uint32_t places = l.whole(STRIP, 0) + top, colours = l.whole(STRIP, 1) + top, indices = l.whole(STRIP, 2) + top;
+    if (strip_sent<MADE, true>(l, n, to, places, colours, indices)) {
+        l.sent(SENT_CORNERS, &VuTrack::corners, n);
+        l.sent(SENT_CORNERS_NEAR, &VuTrack::near_edge, n);
+        strip_reads<MADE>(l, n, to, places, colours, indices, true, true);
+        l.at++;
+        turn_packets(l, to);
+        return true;
+    }
     strip_reads<MADE>(l, n, to, places, colours, indices, true);
     const __m128 zero = _mm_setzero_ps(), full = all(255.0f), factor = get(l.mem(COLOUR_FACTOR)), added = get(l.mem(LIGHT_ADDED));
     VuReg tag = l.mem(TAG);
@@ -996,9 +1147,7 @@ template <bool MADE> bool strip_cut(List &l, uint32_t back)
         put(l.mem(at + 2), whole(last[2].colour, 1.0f));
         put(l.mem(at + 3), done);
     }
-    VuReg &packets = l.mem(PACKETS);
-    packets.u[2] = packets.u[3] & 0xFFFF;
-    packets.u[3] = to;
+    turn_packets(l, to);
     l.v.xgkick(l.v, to);
     return true;
 }
@@ -1060,6 +1209,13 @@ template <bool MADE> bool strip(List &l, uint32_t back)
     if (n < 3)
         return false;
     const uint32_t places = l.whole(STRIP, 0) + top, colours = l.whole(STRIP, 1) + top, indices = l.whole(STRIP, 2) + top;
+    if (strip_sent<MADE, false>(l, n, to, places, colours, indices)) {
+        l.sent(SENT_CORNERS, &VuTrack::corners, n);
+        strip_reads<MADE>(l, n, to, places, colours, indices, false, true);
+        l.at++;
+        turn_packets(l, to);
+        return true;
+    }
     strip_reads<MADE>(l, n, to, places, colours, indices, false);
     const __m128 zero = _mm_setzero_ps(), full = all(255.0f), factor = get(l.mem(COLOUR_FACTOR)),
                  added = mul(get(l.mem(LIGHT_ADDED)), factor);
@@ -1092,9 +1248,7 @@ template <bool MADE> bool strip(List &l, uint32_t back)
     tag.u[0] = (uint32_t)(int32_t)(int16_t)(n + 0x8000);
     tag.u[1] = l.mem(l.at++).u[1];
     l.mem(to) = tag;
-    VuReg &packets = l.mem(PACKETS);
-    packets.u[2] = packets.u[3] & 0xFFFF;
-    packets.u[3] = to;
+    turn_packets(l, to);
     l.v.xgkick(l.v, to);
     return true;
 }

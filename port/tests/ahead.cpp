@@ -92,9 +92,19 @@ struct Made {
     std::vector<Packet> refs;
     Random r;
     bool lit = false, bad = false;
+    uint32_t odd = 0;                           // one number in so many is one that a float of a PC's cannot be, or nearly
     explicit Made(uint32_t seed) : r(seed) {}
 
-    float real(float most) { return ((float)r.below(1 << 20) / (float)(1 << 19) - 1.0f) * most; }
+    float real(float most)
+    {
+        if (odd && r.below(odd) == 0) {
+            const uint32_t bits[] = {0x7F800000, 0xFF800000, 0x7F7FFFFF, 0xFF7FFFFF, 0x7FFFFFFF, 0xFFC00001, 0x7E967699, 0, 0x80000000, 0x00012345, 0x807FFFFF, 0x01000000};
+            float v;
+            memcpy(&v, &bits[r.below(12)], 4);
+            return v;
+        }
+        return ((float)r.below(1 << 20) / (float)(1 << 19) - 1.0f) * most;
+    }
     void code(uint32_t c) { w.push_back(c); }
     void to(size_t left)                        // a code, so that its data begins a quadword
     {
@@ -289,6 +299,54 @@ struct Made {
         run();
     }
 };
+
+// Strips that go to the GS's thread at once (vu1.cpp: strip_sent), and as packets made in VU1's memory: the same words. With
+// numbers that a PC has no floats for, too.
+static bool at_once(uint32_t seed)
+{
+    const bool was = g_strips_at_once, drew = g_card_draws;
+    size_t corners = 0;
+    int other = 0;
+    for (uint32_t n = 0; n < 24; n++) {
+        Made m(seed * 77 + n);
+        m.odd = n % 3 == 0 ? 0 : n % 3 == 1 ? 2000 : 60;
+        m.scene();
+        for (int k = 0; k < 40; k++) {
+            if (!k || m.r.below(4) == 0) {
+                m.registers();
+                m.material();
+            }
+            m.model();
+        }
+        Job job, made[2];
+        job.data.append(m.w.data(), m.w.size());
+        job.packets = m.refs;
+        g_card_draws = g_keep_batch = true;
+        for (const int on : {0, 1}) {
+            memset(g_vu1_mem, 0, sizeof g_vu1_mem);
+            g_vif = Vif();
+            vu1_trust();
+            g_strips_at_once = on;
+            vif1(job);
+            made[on].data.swap(g_batch.data);
+            made[on].packets.swap(g_batch.packets);
+            g_batch = Job();
+        }
+        g_keep_batch = false;
+        const auto same = [](const Packet &a, const Packet &b) { return a.path == b.path && a.at == b.at && a.qwords == b.qwords && a.corners == b.corners; };
+        bool good = made[0].data.size() == made[1].data.size() && !memcmp(made[0].data.data(), made[1].data.data(), 4 * made[0].data.size());
+        good &= made[0].packets.size() == made[1].packets.size();
+        for (size_t k = 0; good && k < made[0].packets.size(); k++)
+            good = same(made[0].packets[k], made[1].packets[k]);
+        for (const Packet &one : made[1].packets)
+            corners += one.corners;
+        other += !good;
+    }
+    g_strips_at_once = was;
+    g_card_draws = drew;
+    tell("%s  strips at once and by way of VU1's memory: %u corners%s\n", other || !corners ? "WRONG" : "ok   ", (unsigned)corners, other ? "; OTHER words" : "");
+    return !other && corners;
+}
 
 struct Seen { double ms; uint64_t sum; size_t corners; uint8_t mem[kVuMem]; Vif vif; uint32_t sent[SENT_PARTS]; };
 static void play(int ahead, int chains, uint32_t seed, Seen &out)
@@ -542,6 +600,8 @@ int main(int argc, char **argv)
     g_drawn_by = drawn;
     g_enhance.card = 1;
     int wrong = !waits();
+    gfx_reset();
+    wrong += !at_once(seed);
     static Seen alone, other;
     for (uint32_t s = seed; s < seed + 4; s++) {
         play(0, chains, s, alone);

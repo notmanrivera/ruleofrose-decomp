@@ -631,6 +631,11 @@ static const uint32_t kVuMem = 0x4000;
 alignas(16) static uint8_t g_vu1_micro[kVuMem], g_vu1_mem[kVuMem];
 static uint64_t g_programs;
 static bool g_vu1_stopped;
+#if defined(ROR_VU_CHECK) || defined(ROR_VU1_CHECK)
+static bool g_strips_at_once = false;       // the packets are compared
+#else
+static bool g_strips_at_once = true;
+#endif
 
 // See gif_corners. False: it is not one strip, or somebody wants it as it is.
 static bool send_corners(Unit &u, const uint8_t *p, uint32_t qwords)
@@ -665,6 +670,7 @@ static bool send_corners(Unit &u, const uint8_t *p, uint32_t qwords)
     uint32_t *out = to.data() + at + 4;
     for (uint32_t k = 0; k < loops; k++, in += 4 * each, out += 8) {
         const uint32_t *const st = in + 4 * (each - 3);
+        fetch_to_write(out + 32);
 #ifdef __ARM_NEON
         const uint32x4_t s = vld1q_u32(st), c = vld1q_u32(st + 4), at = vld1q_u32(st + 8);
         const uint16x4_t rgba = vmovn_u32(c), place = vmovn_u32(at);
@@ -685,6 +691,35 @@ static bool send_corners(Unit &u, const uint8_t *p, uint32_t qwords)
 #endif
     }
     return true;
+}
+
+// The same for one that VU1's routines have not made in memory (vu1.cpp: strip_sent).
+static SentCorner *strip_begun(Vu &v, const uint32_t *tag, uint32_t n, uint32_t unseen)
+{
+    Unit &u = static_cast<Unit &>(v);
+    if (!n) {
+        u.kicks--;
+        u.batch.data.resize(u.batch.packets.back().at);
+        u.batch.packets.pop_back();
+        return nullptr;
+    }
+    if (tag[1] >> 28 != 4 || (tag[1] >> 26 & 3) || !of_corners(tag[2] & 0xFFFF, 4) || g_smooth.whole || g_trace || !g_strips_at_once
+        || !g_card_draws.load(std::memory_order_relaxed))
+        return nullptr;
+    u.kicks++;
+    make_room(u);
+    if (unseen)
+        ror::sent(u, SENT_CORNERS_UNSEEN, n + unseen);
+    const size_t at = u.batch.data.size();
+    Packet sent = {1, (uint32_t)at, 1 + 2 * n};
+    sent.corners = n;
+    u.batch.packets.push_back(sent);
+    u.batch.data.resize(at + 4 + 8 * (size_t)n);
+    uint32_t *const to = u.batch.data.data() + at;
+    to[0] = (tag[0] & ~0x7FFFu) | n;
+    memcpy(to + 1, tag + 1, 12);
+    FloatMode::again();
+    return (SentCorner *)(to + 4);
 }
 
 // The packet at a quadword of VU1's memory, up to its last tag's data.
@@ -1233,6 +1268,7 @@ private:
         u.micro_mask = g_vu1.micro_mask;
         u.mem_mask = g_vu1.mem_mask;
         u.xgkick = kick;
+        u.strip = strip_begun;
         u.track = nullptr;
         u.mem = m_guess;
         m_track = VuTrack{};
@@ -1513,6 +1549,7 @@ void gfx_reset()
     g_vu1.micro_mask = kVuMem / 8 - 1;
     g_vu1.mem_mask = kVuMem / 16 - 1;
     g_vu1.xgkick = kick;
+    g_vu1.strip = strip_begun;
     g_vu1.reset();
 }
 
