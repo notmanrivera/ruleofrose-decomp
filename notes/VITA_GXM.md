@@ -207,6 +207,17 @@ A register that is written with the value it has does not end the draw any more 
 does end it when the draw reads what is being drawn, and when another palette was loaded in between. `card again` is the test. Since task 48 a draw
 whose registers are all as the last draw had them, after others in between, is a draw of its own as before, but not worked out again (`hw_begin_if_new`). `batch`'s last shape does that.
 
+### Waiting for the chip
+
+**Task 48.** `wait_for` looks whether the chip has written the scene's number, and sleeps in between: 50 us four times, then 250 us, where it was 50 us each time. A look wakes the thread and takes a processor from another
+one; some 200 of them for 11.5 ms a vsync cost 1 to 2 ms of a processor by my guess (G). The log counts them: `card: 2.5 waits for the chip in each, with 60 looks at it` (made-up numbers). `orders` tries it with a chip that takes its time.
+
+**The game's thread waits longer than it must.** Each vsync `video_frame` takes the oldest picture whose orders have been given to the chip (`GsPicture::ready`, set by the GS's thread right after `gl_show`), waits until the chip has drawn it
+(`gl_wait_shown`) and puts it on the display. The chip begins with a scene's pixels when the scene ends, so with the largest scene last it is behind by all of that. The game's thread has no need to know: something else could
+wait and put the picture there (GXM's display queue, or a small thread of ours). It would need one more screen of 2 MB, for the picture before is still on the display while three others are on their way, and the wait must stay where
+something is drawn over the picture, for the processor does that. It makes the game faster only where a processor is free, and the game's thread is the last to end. To look again at the next vsync
+instead would show pictures up to a vsync late.
+
 ### What the chip is told
 
 **Task 48.** An order (`Order` in `gsgxm.cpp`) waits until something looks at the picture, and there are hundreds. It has what the chip gets and no more: the texture as the library

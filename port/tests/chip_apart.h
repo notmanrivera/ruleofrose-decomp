@@ -30,5 +30,9 @@ struct ChipSeen {               // since the start; on a Vita nothing
 };
 ChipSeen chip_seen();
 void chip_list(FILE *to);       // a line for each state from now on; null: no more
+// Each scene takes so many microseconds from now on, by a clock that only waiting moves; 0: none, as at the start. Not while one goes on.
+struct ChipWaited { unsigned us, looks, late; };    // since then: how long, how often it was looked at, and how long the longest that was done waited to be seen
+void chip_slow(unsigned each);
+ChipWaited chip_waited();
 
 #endif

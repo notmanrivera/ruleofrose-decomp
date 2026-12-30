@@ -75,7 +75,9 @@ ChipSeen chip_seen() { return ChipSeen(); }
 #include <psp2/power.h>
 #include <sys/mman.h>
 
+#include <algorithm>
 #include <chrono>
+#include <deque>
 #include <map>
 #include <set>
 #include <string>
@@ -139,6 +141,13 @@ uint32_t placed(const void *p)
 ChipSeen g_seen;
 FILE *g_list;
 volatile unsigned g_notifications[512];
+// With chip_slow each scene takes its time, one after the other, by a clock that only waiting moves.
+struct Slow {
+    struct Scene { volatile unsigned *address; unsigned value; uint64_t ends; };
+    unsigned each = 0, looks = 0, late = 0;
+    uint64_t now = 0, ends = 0;
+    std::deque<Scene> scenes;
+} g_slow;
 
 // What the context has now. A scene begins with nothing set; another program forgets its numbers.
 struct Context {
@@ -235,6 +244,8 @@ void paste(const float *v)
 
 }  // namespace
 
+void chip_slow(unsigned each) { g_slow = Slow(); g_slow.each = each; }
+ChipWaited chip_waited() { return {(unsigned)g_slow.now, g_slow.looks, g_slow.late}; }
 ChipSeen chip_seen()
 {
     fold();
@@ -333,8 +344,12 @@ int sceGxmEndScene(SceGxmContext *, const SceGxmNotification *, const SceGxmNoti
         missing("a scene");
     g_now.open = false;
     g_given.clear();
-    if (done)
+    if (done && !g_slow.each) {
         *done->address = done->value;
+    } else if (done) {
+        g_slow.ends = std::max(g_slow.ends, g_slow.now) + g_slow.each;
+        g_slow.scenes.push_back({done->address, done->value, g_slow.ends});
+    }
     return 0;
 }
 void sceGxmSetVertexProgram(SceGxmContext *, const SceGxmVertexProgram *p)
@@ -482,7 +497,18 @@ SceUID sceKernelAllocMemBlock(const char *, SceKernelMemBlockType, SceSize size,
 int sceKernelGetMemBlockBase(SceUID id, void **p) { return *p = g_blocks[(size_t)id - 1].base, 0; }
 int sceKernelFreeMemBlock(SceUID) { return 0; }
 int sceKernelGetFreeMemorySize(SceKernelFreeMemorySizeInfo *i) { return i->size_cdram = 100 << 20, 0; }
-int sceKernelDelayThread(SceUInt) { return 0; }
+int sceKernelDelayThread(SceUInt us)
+{
+    g_slow.now += us;
+    g_slow.looks++;
+    while (!g_slow.scenes.empty() && g_slow.scenes.front().ends <= g_slow.now) {
+        const auto &s = g_slow.scenes.front();
+        *s.address = s.value;
+        g_slow.late = std::max(g_slow.late, (unsigned)(g_slow.now - s.ends));
+        g_slow.scenes.pop_front();
+    }
+    return 0;
+}
 SceInt64 sceKernelGetSystemTimeWide(void) { return std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 int scePowerSetBusClockFrequency(int) { return 0; }
 int scePowerSetGpuClockFrequency(int) { return 0; }

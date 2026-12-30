@@ -60,18 +60,26 @@ volatile unsigned *g_done;                  // the last scene the chip has finis
 std::atomic<bool> g_stuck{false};           // it stopped answering: nobody waits again
 unsigned g_scene = 0;                       // the last one ended; the open one is the next
 
+std::atomic<unsigned> g_chip_waits{0}, g_chip_looks{0};     // waits that had to, and how often they looked
 bool finished(unsigned scene) { return (int)(*g_done - scene) >= 0; }
 void wait_for(unsigned scene)
 {
-    // sceGxmNotificationWait waits for one exact number, and a later scene may write its own first.
+    // sceGxmNotificationWait waits for one exact number, and a later scene may write its own first. So it looks now and then. Each
+    // look wakes the thread and takes a processor from another: often only at first, for a wait of milliseconds need not end to the 50 us.
+    enum { SOON = 50, SOON_LOOKS = 4, LATER = 250, MOST = 5000000 };
+    unsigned slept = 0;
     for (int n = 0; !finished(scene); n++) {
-        if (n == 5 * 20000) {               // five seconds at least: better a wrong picture than a program that hangs
+        if (slept >= MOST) {                // five seconds at least: better a wrong picture than a program that hangs
             once("it does not finish what it was given");
             g_stuck = true;
         }
         if (g_stuck)
             return;
-        sceKernelDelayThread(50);
+        const unsigned us = n < SOON_LOOKS ? SOON : LATER;
+        sceKernelDelayThread(us);
+        slept += us;
+        g_chip_waits += n == 0;
+        g_chip_looks++;
     }
 }
 
@@ -893,6 +901,8 @@ GlCounts gl_counts()
 {
     GlCounts now = g_counts;
     now.shown = g_shown_waits;
+    now.waits = g_chip_waits;
+    now.looks = g_chip_looks;
     now.memory = g_used >> 10;
     for (const Piece &b : g_blocks)
         now.memory_most += b.size >> 10;

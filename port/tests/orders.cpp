@@ -45,6 +45,23 @@ int main(int argc, char **argv)
         tell("orders: that is less than it should have");
         return 1;
     }
+    // The same from a chip that takes its time: is it waited for, long enough, and without looking all the time?
+    if (only.empty()) {
+        static Result out, slow;
+        const List &l = kLists[0];
+        run(l, out);
+        chip_slow(4000);
+        const GlCounts before = gl_counts();
+        run(l, slow);
+        const GlCounts now = gl_counts();
+        const ChipWaited w = chip_waited();
+        chip_slow(0);
+        const unsigned waits = now.waits - before.waits, looks = now.looks - before.looks;
+        const bool good = w.us >= 4000 && waits && looks == w.looks && looks <= w.us / 250 + 4 * waits && w.late <= 250 && out.frame == slow.frame && out.depth == slow.depth;
+        tell("%s  a slow chip: waited for %u times, %u us in all, with %u looks; seen %u us late at most", good ? "ok   " : "WRONG", waits, w.us, looks, w.late);
+        if (!good)
+            return 1;
+    }
     tell(all.missing ? "orders: %u draws lacked something" : "orders: OK", all.missing);
     return all.missing != 0;
 }

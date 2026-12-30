@@ -585,6 +585,7 @@ static void card_report(long vsyncs)
             lates ? (double)(now.late - was.late) / lates / 1000 : 0.0, now.memory >> 10, now.memory_most >> 10);
         log("card: %.0f settings in each for the chip, and %.0f that it had already; %.0f draws were as the one before but for their triangles", each(&GlCounts::told),
             each(&GlCounts::known), each(&GlCounts::alike));
+        log("card: %.1f waits for the chip in each, with %.0f looks at it", each(&GlCounts::waits), each(&GlCounts::looks));
     }
     was = now;
 }
