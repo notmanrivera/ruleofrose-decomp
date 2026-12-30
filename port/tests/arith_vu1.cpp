@@ -5,6 +5,7 @@
 
 #include "arith.h"
 
+#include <stdio.h>
 #include <string.h>
 
 #include <algorithm>
@@ -25,6 +26,84 @@ static void sum_up(const void *data, size_t words)
 }
 static VuReg &at(uint32_t q) { return ((VuReg *)g_mem)[q & 1023]; }
 static float real(Random &r, float most) { return ((float)r.below(1 << 20) / (float)(1 << 19) - 1.0f) * most; }
+
+// What a routine says that it reads and writes (VuTrack), for who runs a program before its turn. The memory `before`
+// again, with all that it does not say it reads made anything else: it must send the same and write the same, and these
+// writes put into `before` must give what the routine alone makes of it. Null, or what is not so.
+static uint32_t g_sent_sum, g_seen, g_given_up;
+static void sent_too(Vu &v, uint32_t q)
+{
+    const auto word = [&](uint32_t row, uint32_t k) { return ((const VuReg *)v.mem)[(q + row) & 1023].u[k]; };
+    const auto add = [&](uint32_t w) { g_sent_sum = (g_sent_sum ^ w) * 16777619u; };
+    add(q);
+    for (uint32_t k = 0; k < 4; k++)
+        add(word(0, k));
+    for (uint32_t j = 0; j < std::min(word(0, 0) & 0x7FFF, 200u); j++) {      // a strip's or a fan's: FOG has its w alone, ST no w
+        add(word(4 * j + 1, 3));
+        for (uint32_t k = 0; k < 3; k++)
+            add(word(4 * j + 2, k));
+        for (uint32_t k = 0; k < 8; k++)
+            add(word(4 * j + 3 + k / 4, k % 4));
+    }
+}
+static const char *tracked(const Vu &of, uint32_t pc, uint8_t *before, Random &r)
+{
+    static uint8_t mem[2][0x4000], whole[0x4000], after[0x4000];
+    ((VuReg *)before)[1023].u[0] = 0x8000;                  // as in the game: what it sends to wait
+    memcpy(after, before, sizeof after);
+    Vu alone = of;
+    alone.mem = after;
+    alone.xgkick = [](Vu &, uint32_t) {};
+    vu1_routines(alone, pc);
+    static VuTrack track[2];
+    uint32_t sums[2];
+    bool answers[2];
+    for (int way = 0; way < 2; way++) {
+        VuTrack &t = track[way] = VuTrack{};
+        VuReg *const m = (VuReg *)mem[way];
+        memcpy(m, before, 0x4000);
+        for (uint32_t q = 0; q < 1024; q++)
+            for (uint32_t k = 0; k < 4; k++)
+                if ((q >= VuTrack::SCRATCH && q < VuTrack::SCRATCH_END) || (q >= VuTrack::KEPT && q < VuTrack::KEPT_END))
+                    m[q].u[k] = VuTrack::NOTHING;
+                else if (way && !(track[0].need[k == 3][q / 32] >> q % 32 & 1))
+                    m[q].u[k] = r.bits();
+        static Vu v;
+        v = of;
+        v.mem = mem[way];
+        v.xgkick = sent_too;
+        v.track = &t;
+        g_sent_sum = 2166136261u;
+        answers[way] = vu1_routines(v, pc);
+        sums[way] = g_sent_sum;
+        if (t.lost) {
+            g_given_up += !way;
+            return way ? "given up, but not the first time" : nullptr;
+        }
+        for (uint32_t w = VuTrack::SCRATCH / 32; w < 32; w++)
+            for (uint32_t bits = t.need[0][w] | t.need[1][w], q = 32 * w; bits; bits >>= 1, q++)
+                if (bits & 1 && ((q >= VuTrack::SCRATCH && q < VuTrack::SCRATCH_END) || (q >= VuTrack::KEPT && q < VuTrack::KEPT_END)))
+                    return "it reads of the cutter's";
+    }
+    g_seen++;
+    if (memcmp(track[0].need, track[1].need, sizeof track[0].need) || memcmp(track[0].wrote, track[1].wrote, sizeof track[0].wrote))
+        return "not the same places";
+    if (sums[0] != sums[1] || !answers[0] || !answers[1])
+        return "not the same sent";
+    memcpy(whole, before, sizeof whole);
+    for (int way = 0; way < 2; way++) {
+        const VuReg *const m = (const VuReg *)mem[way];
+        for (uint32_t q = 0; q < 1024; q++)
+            for (uint32_t k = 0; k < 4; k++) {
+                const bool own = (q >= VuTrack::SCRATCH && q < VuTrack::SCRATCH_END) || (q >= VuTrack::KEPT && q < VuTrack::KEPT_END);
+                if (own ? m[q].u[k] != VuTrack::NOTHING : track[way].wrote[k == 3][q / 32] >> q % 32 & 1)
+                    ((VuReg *)whole)[q].u[k] = m[q].u[k];
+            }
+        if (memcmp(whole, after, sizeof whole))
+            return way ? "not the same written" : "not all of its writes";
+    }
+    return nullptr;
+}
 
 // A strip of `n` corners and `n` model vertices, a list with one routine, and all the
 // places that it may read. `wild`: any numbers at all here and there.
@@ -101,6 +180,8 @@ static void routine(const char *name, uint32_t place, uint32_t second = 0, bool 
         if (second)
             at(TOP).u[2] = second - 9;
         v.next_pc = 0;
+        static uint8_t before[sizeof g_mem];
+        memcpy(before, g_mem, sizeof before);
         g_sum = 2166136261u;
         row();
         value(vu1_routines(v, 8));
@@ -109,6 +190,10 @@ static void routine(const char *name, uint32_t place, uint32_t second = 0, bool 
         value(g_sum);
         values(&at(716 + first), 4);
         values(&at(636 + first), 4);
+        if (const char *what = tracked(v, 8, before, r)) {   // nothing is written here unless
+            fprintf(stderr, "%s %d: %s\n", name, n, what);
+            value(0xBAD);
+        }
     }
 }
 
@@ -130,4 +215,5 @@ void test_vu1_routines()
     routine("strip-cut", 0x3DC, 0, true);
     routine("strip-made-cut", 0x3DE, 0, true);
     routine("strip-near", 0x3DC, 0, true, true);        // few corners outside, as in the game
+    fprintf(stderr, "VU1 before its turn: %u the same, %u given up\n", g_seen, g_given_up);
 }

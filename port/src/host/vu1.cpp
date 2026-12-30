@@ -37,6 +37,29 @@ struct List {
     // end and are begun before: they need this many.
     uint32_t first() const { return whole(VERTICES, 0); }
     uint32_t count() const { return whole(VERTICES, 3); }
+    // For who runs a program before its turn: each routine says what it reads and then what it writes, all that it may.
+    void reads(uint32_t q, uint32_t n, unsigned what = VuTrack::ALL) const
+    {
+        if (v.track)
+            v.track->reads(q, n, what);
+    }
+    void writes(uint32_t q, uint32_t n, unsigned what = VuTrack::ALL) const
+    {
+        if (v.track)
+            v.track->writes(q, n, what);
+    }
+    void adds(uint32_t q, uint32_t n) const
+    {
+        reads(q, n);
+        writes(q, n);
+    }
+    void sent(SentPart part, uint32_t VuTrack::*mine, uint32_t n) const
+    {
+        if (v.track)
+            v.track->*mine += n;
+        else
+            ror::sent(part, n);
+    }
 };
 
 // ---- the unit's arithmetic (see VuFast in vu.cpp)
@@ -174,6 +197,17 @@ template <int W, int LANES, bool ADDS = false> inline void turn_all(VuReg *to, c
 bool copy(List &l)                      // 190: values to VU1's memory, up to entry_y
 {
     uint32_t to = l.mem(l.at - 1).u[2] & 0xFFFF;
+    if (l.v.track) {
+        const uint32_t n = ((l.entry_y - to - 1) & 0xFFFF) + 1;
+        if (n > 1024) {
+            l.v.track->lost = true;             // over itself: it says nothing of the next
+            return true;
+        }
+        for (uint32_t k = 0; k < n; k++) {      // one after the other, for one may be another's value
+            l.reads(l.at + k, 1);
+            l.writes(to + k, 1);
+        }
+    }
     do
         l.mem(to) = l.mem(l.at++);
     while ((to = (to + 1) & 0xFFFF) != l.entry_y);
@@ -183,9 +217,15 @@ bool copy(List &l)                      // 190: values to VU1's memory, up to en
 bool positions(List &l)                 // 015
 {
     const uint32_t n = l.count(), i0 = l.first();
-    sent(SENT_PLACED, n);
+    l.sent(SENT_PLACED, &VuTrack::placed, n);
     if (!n)
         return false;
+    l.reads(VERTICES, 1);
+    l.reads(l.mem(VERTICES).u[1] & 0x8000 ? TO_CLIP : TO_SCREEN, 4);
+    l.reads(TO_WORLD, 4);
+    l.reads(POSITION + i0, n);
+    l.writes(LIGHT + i0, n);
+    l.writes(PLACED + i0, n);
     const Columns view(&l.mem(l.mem(VERTICES).u[1] & 0x8000 ? TO_CLIP : TO_SCREEN));
     const VuReg *const world = &l.mem(TO_WORLD);
     Columns m(world, 0);
@@ -207,12 +247,26 @@ bool positions(List &l)                 // 015
 
 bool no_light(List &l)                  // 15E: one more than there are
 {
+    l.reads(VERTICES, 1);
+    l.writes(LIGHT + l.first(), l.count() + 1);
     for (uint32_t i = 0; i <= l.count(); i++)
         put(l.mem(LIGHT + l.first() + i), _mm_setzero_ps());
     return true;
 }
 
-inline void lit(uint32_t n) { sent(SENT_LIT, n); }
+// A light of `values` quadwords in the list, over all the vertices.
+inline void lit(List &l, uint32_t n, uint32_t values, bool places)
+{
+    l.sent(SENT_LIT, &VuTrack::lit, n);
+    if (!n)
+        return;
+    l.reads(VERTICES, 1);
+    l.reads(l.at, values);
+    l.reads(NORMAL + l.first(), n);
+    if (places)
+        l.reads(POSITION + l.first(), n);
+    l.adds(LIGHT + l.first(), n);
+}
 inline void add_light(VuReg &to, __m128 light) { put(to, add(get(to), light)); }
 
 // Whether the loops above may take the light's vertices as they are.
@@ -232,9 +286,11 @@ inline bool plain_vertices(List &l, bool normals, bool places = false)
 template <bool SHINES> bool directional(List &l)        // 039, 066: four at once
 {
     const uint32_t n = l.count(), i0 = l.first();
-    lit(n);
+    lit(l, n, 7, false);
     if (!n)
         return false;
+    l.reads(NORMAL_TO_WORLD, 3);
+    l.reads(SHINE, 1);
     const Columns lights(&l.mem(l.at), 3), colours(&l.mem(l.at + 3));
     Columns m(nullptr, 0);
     for (int k = 0; k < 3; k++)
@@ -280,9 +336,10 @@ template <bool SHINES> bool directional(List &l)        // 039, 066: four at onc
 bool point(List &l)                     // 0C8
 {
     const uint32_t n = l.count(), i0 = l.first();
-    lit(n);
+    lit(l, n, 2, true);
     if (!n)
         return false;
+    l.reads(TO_MODEL, 4);
     const __m128 from = Columns(&l.mem(TO_MODEL)).place1(get(l.mem(l.at))), colour = get(l.mem(l.at + 1));
     if (ONE_BY_ONE && plain_vertices(l, true, true)) {
         alignas(16) float f[4], c[4];
@@ -316,9 +373,12 @@ bool point(List &l)                     // 0C8
 bool spot(List &l)                      // 19A
 {
     const uint32_t n = l.count(), i0 = l.first();
-    lit(n);
+    lit(l, n, 4, true);
     if (!n)
         return false;
+    l.reads(DIRECTION_TO_MODEL, 3);
+    l.reads(TO_MODEL + 3, 1);
+    l.reads(SPHERE, 1);
     const Columns turn(&l.mem(DIRECTION_TO_MODEL), 3);
     const __m128 from = add(turn.direction(get(l.mem(l.at))), get(l.mem(TO_MODEL + 3))), colour = get(l.mem(l.at + 1)),
                  axis = turn.direction(_mm_sub_ps(_mm_setzero_ps(), get(l.mem(l.at + 2)))), sphere = get(l.mem(SPHERE));
@@ -364,6 +424,11 @@ bool texture_from_position(List &l)     // 321
     const uint32_t n = l.count(), i0 = l.first();
     if (!n)
         return false;
+    l.reads(VERTICES, 1);
+    l.reads(l.entry_y, 4);
+    l.reads(TO_WORLD, 4);
+    l.reads(POSITION + i0, n);
+    l.writes(TEXTURE + i0, n, VuTrack::XYZ);
     const Columns texture(&l.mem(l.entry_y));
     Columns m(nullptr, 0);
     for (int k = 0; k < 4; k++)
@@ -382,6 +447,9 @@ bool texture_by_matrix(List &l)         // 389: the strip's own places
     const uint32_t n = l.whole(STRIP, 3), places = l.whole(STRIP, 0) + l.v.top;
     if (!n)
         return false;
+    l.reads(STRIP, 1);
+    l.reads(l.at, 4);
+    l.adds(places, n);
     const Columns m(&l.mem(l.at));
     l.at += 4;
     if (ONE_BY_ONE && (places & 1023) + n <= 1024 && l.v.mem_mask == 1023 && numbers(top_of(no_top(), &l.mem(places), n))) {
@@ -393,6 +461,25 @@ bool texture_by_matrix(List &l)         // 389: the strip's own places
     return true;
 }
 
+// The vertices that the `n` corners at `indices` are of: from the first of them to the last, the ones between as well.
+inline void reads_corners(List &l, uint32_t indices, uint32_t n, bool light, bool texture)
+{
+    if (!l.v.track)
+        return;
+    l.reads(indices, n);
+    uint32_t least = 1023, most = 0;
+    for (uint32_t j = 0; j < n; j++) {
+        const uint32_t i = l.mem(indices + j).u[0] & 1023;
+        least = std::min(least, i);
+        most = std::max(most, i);
+    }
+    l.reads(PLACED + least, most - least + 1);
+    if (light)
+        l.reads(LIGHT + least, most - least + 1);
+    if (texture)
+        l.reads(TEXTURE + least, most - least + 1, VuTrack::XYZ);
+}
+
 // 168: marks the triangles of the strip that show their back (or their front,
 // by the sign of the entry's second number).
 bool turned_away(List &l)
@@ -400,6 +487,9 @@ bool turned_away(List &l)
     const uint32_t n = l.whole(STRIP, 3), strip = l.whole(STRIP, 2) + l.v.top;
     if (!n)
         return false;
+    l.reads(STRIP, 1);
+    reads_corners(l, strip, n + 2, false, false);
+    l.writes(strip, n);
     const float side = ps2_float(l.mem(l.at - 1).f[1]);
     if (ONE_BY_ONE && strip + n + 2 <= 1024 && l.v.mem_mask == 1023 && (strip >= PLACED + 80 || strip + n + 2 <= PLACED)) {
         VuReg *const index = &l.mem(strip);
@@ -485,6 +575,15 @@ inline unsigned outside_bits(const VuReg &p)
 
 // A strip with corners outside the view: TO_CLIP has made the positions, and
 // the two rows after it lead from there to the screen.
+// What the program sends to wait for the packet before: a tag with nothing after it.
+inline void empty_packet(List &l)
+{
+    if (!l.v.track)
+        return;
+    l.reads(PACKETS, 1);
+    l.v.track->lost |= (l.mem(PACKETS).u[0] & 0xFFFF) != 0x8000;
+}
+
 struct Cutter {
     enum { PACKET = 876, CORNERS = 918, OTHER = 948, KEPT = 1020 };      // places in memory
     struct Corner { __m128 place, colour, texture; };
@@ -523,6 +622,11 @@ struct Cutter {
     }
     void begin_fan(uint32_t n)
     {
+        if (l.v.track) {                            // a triangle that no plane cuts goes with the tag of the one before
+            for (int k = 1; k < 4; k++)
+                l.v.track->lost |= l.mem(PACKET).u[k] == VuTrack::NOTHING;
+            empty_packet(l);
+        }
         l.mem(PACKET).u[0] = (n + 0x8000) & 0xFFFF;
         l.v.xgkick(l.v, PACKETS);
     }
@@ -697,7 +801,7 @@ void across(List &l, Cutter &cutter, const unsigned *out, uint32_t left, uint32_
         l.mem(Cutter::KEPT + 2).u[0] = left;
     if (beyond)
         return;
-    sent(SENT_CUT, 1);
+    l.sent(SENT_CUT, &VuTrack::cut, 1);
     // The program keeps its registers here.
     const uint32_t kept[10] = {left, at, index, (uint32_t)(out[0] != 0) + (out[1] != 0) + (out[2] != 0), out[1] != 0,
                                out[2] != 0, 0x7FFF, MADE ? 0x4E4u : 0x49Fu, l.at & 0xFFFF, back};
@@ -803,12 +907,40 @@ bool strip_cut_one_by_one(List &l, Cutter &cutter, const Corners &corner, uint32
 }
 #endif
 
+// All that a strip reads, and its packet: of the first quadword of a corner it writes w alone unless it cuts, of the
+// second all but w.
+template <bool MADE> void strip_reads(List &l, uint32_t n, uint32_t to, uint32_t places, uint32_t colours, uint32_t indices, bool cuts)
+{
+    if (!l.v.track)
+        return;
+    l.reads(VERTICES, 1);
+    l.reads(STRIP, 1);
+    l.reads(PACKETS, 1);
+    l.reads(TAG, 3);                                // and COLOUR_FACTOR, LIGHT_ADDED
+    l.reads(FOG, 1);
+    l.reads(l.at, 1);
+    if (cuts)
+        l.reads(TO_CLIP + 4, 2);
+    l.reads(colours, n);
+    if (!MADE)
+        l.reads(places, n);
+    reads_corners(l, indices, n, true, MADE);
+    l.writes(PACKETS, 1);
+    l.writes(to, 1);
+    for (uint32_t j = 0; j < n; j++) {
+        l.writes(to + 1 + 4 * j, 1, cuts ? VuTrack::ALL : VuTrack::W);
+        l.writes(to + 2 + 4 * j, 1, VuTrack::XYZ);
+        l.writes(to + 3 + 4 * j, 2);
+    }
+}
+
 template <bool MADE> bool strip_cut(List &l, uint32_t back)
 {
     const uint32_t n = l.whole(STRIP, 3), top = l.v.top, to = l.whole(PACKETS, 2);
     if (!n)
         return false;
     const uint32_t places = l.whole(STRIP, 0) + top, colours = l.whole(STRIP, 1) + top, indices = l.whole(STRIP, 2) + top;
+    strip_reads<MADE>(l, n, to, places, colours, indices, true);
     const __m128 zero = _mm_setzero_ps(), full = all(255.0f), factor = get(l.mem(COLOUR_FACTOR)), added = get(l.mem(LIGHT_ADDED));
     VuReg tag = l.mem(TAG);
     tag.u[0] = (uint32_t)(int32_t)(int16_t)(n + 0x8000);
@@ -825,9 +957,10 @@ template <bool MADE> bool strip_cut(List &l, uint32_t back)
 #ifdef ROR_ONE_BY_ONE
     done = strip_cut_one_by_one<MADE>(l, cutter, corner, n, to, places, colours, indices, back);
 #endif
-    sent(SENT_CORNERS, n);
-    sent(SENT_CORNERS_NEAR, n);
-    sent(SENT_CORNERS_SLOW, done ? 0 : n);
+    l.sent(SENT_CORNERS, &VuTrack::corners, n);
+    l.sent(SENT_CORNERS_NEAR, &VuTrack::near_edge, n);
+    if (!done)
+        l.sent(SENT_CORNERS_SLOW, &VuTrack::slow, n);
     Cutter::Corner last[3] = {};                    // this corner and the two before
     unsigned out[3] = {0, 0, 0};
     for (uint32_t j = 0; j < n && !done; j++) {
@@ -916,6 +1049,7 @@ template <bool MADE> bool strip(List &l, uint32_t back)
     if (n < 3)
         return false;
     const uint32_t places = l.whole(STRIP, 0) + top, colours = l.whole(STRIP, 1) + top, indices = l.whole(STRIP, 2) + top;
+    strip_reads<MADE>(l, n, to, places, colours, indices, false);
     const __m128 zero = _mm_setzero_ps(), full = all(255.0f), factor = get(l.mem(COLOUR_FACTOR)),
                  added = mul(get(l.mem(LIGHT_ADDED)), factor);
     const float fog = ps2_float(l.mem(FOG).f[2]), fog_by = ps2_float(l.mem(FOG).f[3]);
@@ -923,8 +1057,9 @@ template <bool MADE> bool strip(List &l, uint32_t back)
 #ifdef ROR_ONE_BY_ONE
     done = strip_one_by_one<MADE>(l, n, to, places, colours, indices);
 #endif
-    sent(SENT_CORNERS, n);
-    sent(SENT_CORNERS_SLOW, done ? 0 : n);
+    l.sent(SENT_CORNERS, &VuTrack::corners, n);
+    if (!done)
+        l.sent(SENT_CORNERS_SLOW, &VuTrack::slow, n);
     for (uint32_t j = 0; j < n && !done; j++) {
         VuReg *const out[4] = {&l.mem(to + 1 + 4 * j), &l.mem(to + 2 + 4 * j), &l.mem(to + 3 + 4 * j), &l.mem(to + 4 + 4 * j)};
         const uint32_t i = l.whole(indices + j, 0);
@@ -955,6 +1090,7 @@ template <bool MADE> bool strip(List &l, uint32_t back)
 
 bool send_ready(List &l)                // 011: a packet in the list, entry_y quadwords
 {
+    l.reads(l.at, l.entry_y);
     l.v.xgkick(l.v, l.at);
     l.at += l.entry_y;
     return true;
@@ -963,7 +1099,10 @@ bool send_ready(List &l)                // 011: a packet in the list, entry_y qu
 bool routine(List &l, uint32_t place, uint32_t back)
 {
     switch (place) {
-    case 0x00A: l.v.xgkick(l.v, PACKETS); return true;
+    case 0x00A:
+        empty_packet(l);
+        l.v.xgkick(l.v, PACKETS);
+        return true;
     case 0x00E: l.at = l.entry_y; return true;      // the list goes on elsewhere
     case 0x011: return send_ready(l);
     case 0x015: return positions(l);
@@ -1006,6 +1145,7 @@ bool run_routines(Vu &v, uint32_t pc)
     List l{v, v.top, 0};
     v.next_pc = 2;
     do {
+        l.reads(l.at, 1);
         const uint32_t place = l.mem(l.at).u[0] & v.micro_mask;
         l.entry_y = l.whole(l.at, 1);
         l.at = (l.at + 1) & 0xFFFF;
@@ -1013,6 +1153,10 @@ bool run_routines(Vu &v, uint32_t pc)
             return true;
         const uint32_t before = l.at;
         if (!routine(l, place, back)) {
+            if (v.track) {
+                v.track->lost = true;
+                return false;
+            }
             sent(SENT_INTERPRETED, 1);
             static bool told[2048];
             if (!told[place & 2047]) {
@@ -1026,11 +1170,53 @@ bool run_routines(Vu &v, uint32_t pc)
             return v.run(place);
         }
         l.at &= 0xFFFF;
-    } while (back);
+    } while (back && !(v.track && v.track->lost));
     return true;
+}
+
+// Only what a list copies, and the places of the packets.
+bool replay(Vu &v, uint32_t pc)
+{
+    List l{v, v.top, 0};
+    for (int n = 0; n < 64; n++) {
+        const uint32_t place = l.mem(l.at).u[0] & v.micro_mask;
+        l.entry_y = l.whole(l.at, 1);
+        l.at = (l.at + 1) & 0xFFFF;
+        switch (place) {
+        case 0: return true;
+        case 0x00E: l.at = l.entry_y; break;
+        case 0x011: l.at += l.entry_y; break;
+        case 0x015: case 0x15E: case 0x168: case 0x321: break;
+        case 0x039: case 0x066: l.at += 7; break;
+        case 0x0C8: l.at += 2; break;
+        case 0x19A: case 0x389: l.at += 4; break;
+        case 0x190:
+            if (((l.entry_y - l.mem(l.at - 1).u[2] - 1) & 0xFFFF) >= 1024)
+                return false;
+            copy(l);
+            break;
+        case 0x3DC: case 0x3DE: {
+            VuReg &packets = l.mem(PACKETS);
+            std::swap(packets.u[2], packets.u[3]);
+            packets.u[2] &= 0xFFFF;
+            packets.u[3] &= 0xFFFF;
+            l.at++;
+            break;
+        }
+        default: return false;
+        }
+        l.at &= 0xFFFF;
+        if (pc == 8)
+            return true;
+    }
+    return false;
 }
 bool run_list(Vu &v, uint32_t pc)
 {
+    if (v.track) {                                  // before its turn: by these routines or not at all
+        v.track->lost |= pc != 1 && pc != 8;
+        return !v.track->lost && run_routines(v, pc);
+    }
     if ((pc != 1 && pc != 8) || !known(v))
         return v.run(pc);
     return run_routines(v, pc);
@@ -1039,6 +1225,13 @@ bool run_list(Vu &v, uint32_t pc)
 }  // namespace
 
 void vu1_new_code() { g_new_code = true; }
+bool vu1_known(const Vu &v) { return known(v); }
+void vu1_trust()                            // for tests, which have not the program
+{
+    g_new_code = false;
+    g_known = true;
+}
+bool vu1_replay(Vu &v, uint32_t pc) { return (pc == 1 || pc == 8) && replay(v, pc); }
 #ifdef ROR_VU_CHECK
 bool vu1_routines(Vu &v, uint32_t pc) { return run_routines(v, pc); }       // tests/arith_vu1.cpp
 #endif

@@ -14,6 +14,45 @@ union VuReg {
     int32_t i[4];
 };
 
+// What programs read of VU1's memory that they did not write before, and what they wrote: for one that runs before
+// its turn, on a memory that is only thought to be the right one (ahead.h). A bit for each quadword; x, y and z apart
+// from w, for a strip leaves some of its packet as it was. Who runs with it goes by vu1.cpp alone.
+struct VuTrack {
+    enum { XYZ = 1, W = 2, ALL = 3 };
+    enum { SCRATCH = 876, SCRATCH_END = 978, KEPT = 1020, KEPT_END = 1023 };    // the cutter's own; no routine reads what another left
+    static constexpr uint32_t NOTHING = 0xFFBADBAD;     // in each word there at the start
+    uint32_t need[2][32], wrote[2][32];
+    bool lost;                          // it cannot be said, or a routine is not there
+    uint32_t placed, lit, corners, slow, near_edge, cut;      // for the log (spent.h)
+    void reads(uint32_t q, uint32_t n, unsigned what = ALL)
+    {
+        each(q, n, [&](uint32_t word, uint32_t bits) {
+            for (int k = 0; k < 2; k++)
+                if (what >> k & 1)
+                    need[k][word] |= bits & ~wrote[k][word];
+        });
+    }
+    void writes(uint32_t q, uint32_t n, unsigned what = ALL)
+    {
+        each(q, n, [&](uint32_t word, uint32_t bits) {
+            for (int k = 0; k < 2; k++)
+                if (what >> k & 1)
+                    wrote[k][word] |= bits;
+        });
+    }
+
+private:
+    template <class Each> static void each(uint32_t q, uint32_t n, Each what)
+    {
+        while (n) {
+            const uint32_t bit = q & 31, some = n < 32 - bit ? n : 32 - bit;
+            what(q >> 5 & 31, (some == 32 ? ~0u : (1u << some) - 1) << bit);
+            q += some;
+            n -= some;
+        }
+    }
+};
+
 struct Vu {
     VuReg vf[32];
     VuReg acc;
@@ -27,6 +66,7 @@ struct Vu {
     uint32_t mem_mask;      // in quadwords
     uint16_t top, itop;     // XTOP, XITOP
     void (*xgkick)(Vu &, uint32_t quadword);
+    VuTrack *track;         // null: nobody wants to know
 
     void reset();
     void new_code() { m_new_code = true; }  // the micro memory was written
@@ -103,6 +143,12 @@ private:
 // v.run(pc). vu1_new_code: its instructions were written.
 bool vu1_run(Vu &v, uint32_t pc);
 void vu1_new_code();
+// Whether VU1's program is i3d's. For the thread that runs it.
+bool vu1_known(const Vu &v);
+void vu1_trust();
+// What a program leaves for the next ones besides what it works out: the values that it copies to their places, and
+// where the packets go. False: not known.
+bool vu1_replay(Vu &v, uint32_t pc);
 
 // The PS2's floats: no infinities, NaNs or denormals; results are truncated.
 // While a FloatMode lives, the host's SSE unit (ARM's VFP) truncates and flushes too.
