@@ -1,5 +1,6 @@
 // How long the game's own thread takes to copy a chain that it sends (host/dma.cpp), and with what: a made-up chain of the
-// shape that the game's have in play, some 5700 pieces of 150 bytes from all over 24 MB, read in several ways.
+// shape that the game's have in play, some 5700 pieces of 150 bytes from all over 24 MB, read in several ways. And how long it
+// takes to look at the pictures that a chain sends by reference, to know whether they are new.
 //   chain [TIMES [SEED]]
 // The times are worth reading on a PS Vita alone, where it is rorchain.vpk: it needs no disc and writes
 // ux0:data/ruleofrose/chain.txt. Everywhere it says whether each way brings the same.
@@ -270,6 +271,71 @@ static void go(int way, Job &job, uint32_t words)
     }
 }
 
+// ------------------------------------------------------------ the pictures
+
+// As many as in a room with the children (A168), and as large; each somewhere else.
+enum { PICTURES = 36, QUADWORDS = 1382 * 64 / PICTURES / 4 * 4 };
+static const uint32_t *g_picture[PICTURES];
+static void choose_pictures(uint32_t seed)
+{
+    Random r(seed);
+    for (int k = 0; k < PICTURES; k++)                  // each its own part of the memory, so that none lies in two
+        g_picture[k] = g_memory + (WORDS / PICTURES * (uint32_t)k + r.below(WORDS / PICTURES - 4 * QUADWORDS)) / 32 * 32;
+}
+// A word of each line, `Ahead` lines asked for before (0: none), in `Parts` places of the picture at a time.
+template <int Ahead, int Parts> static void look(const uint32_t *p)
+{
+    enum { LINES = QUADWORDS / 2 / Parts };
+    uint32_t sum = 0;
+    for (uint32_t k = 0; k < LINES; k++)
+        for (uint32_t part = 0; part < Parts; part++) {
+            const uint32_t *const from = p + 8 * (k + part * LINES);
+            if (Ahead)
+                __builtin_prefetch(from + 8 * Ahead);
+            sum += *from;
+        }
+    g_seen += sum;
+}
+// All of it, `Bytes` with one instruction.
+template <int Bytes> static void load(const uint32_t *p)
+{
+#if defined __ARM_NEON && defined __arm__
+    uint32x4_t all = vdupq_n_u32(0);
+    for (uint32_t k = 0; k < 4 * QUADWORDS; k += 16) {
+        __builtin_prefetch(p + k + 64);
+        __builtin_prefetch(p + k + 72);
+        if (Bytes == 64)
+            __asm__("vldm %1, {d16-d23}\n\tveor %q0, %q0, q8\n\tveor %q0, %q0, q11" : "+w"(all) : "r"(p + k) : "d16", "d17", "d18", "d19", "d20", "d21", "d22", "d23", "memory");
+        else
+            all = veorq_u32(veorq_u32(all, vld1q_u32(p + k)), veorq_u32(vld1q_u32(p + k + 4), veorq_u32(vld1q_u32(p + k + 8), vld1q_u32(p + k + 12))));
+    }
+    g_seen += vgetq_lane_u32(all, 0) ^ vgetq_lane_u32(all, 1);
+#else
+    look<8, 1>(p);
+#endif
+}
+static void sum_up(const uint32_t *p) { g_seen += picture_sum(p, QUADWORDS).v[0]; }
+static void sum_near(const uint32_t *)                  // as much, from a place that is near
+{
+    for (int k = 0; k < QUADWORDS; k += 256)
+        g_seen += picture_sum(g_memory, 256).v[0];
+}
+static const struct { const char *name; void (*look)(const uint32_t *); } kLook[] = {
+    {"as the port does it (picture_sum)", sum_up},
+    {"the same with what is near: the instructions alone", sum_near},
+    {"a word of each line, nothing asked for", look<0, 1>},
+    {"2 lines asked for ahead", look<2, 1>},
+    {"4 lines", look<4, 1>},
+    {"8 lines", look<8, 1>},
+    {"16 lines", look<16, 1>},
+    {"32 lines", look<32, 1>},
+    {"8 lines, in two places at a time", look<8, 2>},
+    {"8 lines, in four places at a time", look<8, 4>},
+    {"nothing asked for, in four places at a time", look<0, 4>},
+    {"all words, 16 bytes with one instruction", load<16>},
+    {"all words, 64 bytes with one instruction", load<64>},
+};
+
 static double ms_now() { return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 
 // Something else in the caches, as after the game's work of a vsync or two.
@@ -298,6 +364,7 @@ int main(int argc, char **argv)
 #endif
     Made made(seed);
     made.make(5700);
+    choose_pictures(seed);
     int wrong = 0;
     std::vector<uint32_t> want;
     walk([&](const uint32_t *t, const uint32_t *from, uint32_t, uint32_t words) {
@@ -353,6 +420,21 @@ int main(int argc, char **argv)
                 tell("; %.0f ns a line", all * 1e6 / (words / 8));
             tell("\n");
             wrong += !right;
+        }
+        tell("%d pictures, %d KB:\n", PICTURES, PICTURES * QUADWORDS / 64);
+        for (const auto &way : kLook) {
+            double least = 1e9, all = 0;
+            for (int n = 0; n < times; n++) {
+                forget_all();
+                const double from = ms_now();
+                for (const uint32_t *p : g_picture)
+                    way.look(p);
+                const double ms = ms_now() - from;
+                least = std::min(least, ms);
+                all += ms;
+            }
+            all /= times;
+            tell("ok     %.2f ms (least %.2f), %.0f ns a line: %s\n", all, least, all * 1e6 / (PICTURES * QUADWORDS / 2), way.name);
         }
         stop = true;
         for (std::thread &t : others)
