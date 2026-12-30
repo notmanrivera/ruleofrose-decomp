@@ -599,7 +599,7 @@ inline void turns(uint8_t *turned, const VuReg **corner, uint32_t n)
     const VuReg *a, *b, *c, *d;
     __asm__ volatile(
         ".syntax unified\n"
-        "ldmia %[corner]!, {%[a], %[b]}\n"
+        "ldr %[a], [%[corner]], #4\nldr %[b], [%[corner]], #4\n"
         "vldr d4, [%[a]]\nvldr s16, [%[a], #12]\n"
         "vldr d5, [%[b]]\nvldr s17, [%[b], #12]\n"
         "1:\n"                                     // six corners: x and y in d0 to d5, w in s12 to s17
