@@ -1003,6 +1003,17 @@ static bool set_vif(Vif &vif, uint32_t op, uint32_t imm, const uint32_t *&w, uin
     return true;
 }
 
+// Asks for a chain's line some way ahead: the long rows do it themselves (unpack_vectors), but a fifth of a chain is short
+// ones, what is left of a row, and codes.
+static inline void chain_ahead(const uint8_t *p)
+{
+#ifdef __arm__
+    __builtin_prefetch(p);
+#else
+    (void)p;
+#endif
+}
+
 // From `w` on, up to the end or until `step` says so: it is asked where new vertices come, and may go on elsewhere; and after
 // each program.
 template <class Step> static void vif1(Unit &u, const VifChain &c, const uint32_t *&w, size_t &ref, Step &step)
@@ -1045,6 +1056,7 @@ template <class Step> static void vif1(Unit &u, const VifChain &c, const uint32_
                 mark_unpack(u, code);
             const uint32_t size = unpack_words(u.vif, code >> 26 & 3, code >> 24 & 3, num ? num : 256);
             sent(u, SENT_UNPACKED, num ? num : 256);
+            chain_ahead((const uint8_t *)w + 192);
             unpack(u, code, (const uint8_t *)w, (const uint8_t *)end);
             if (g_trace)                            // what it wrote, as floats and words
                 for (uint32_t i = 0, to = (imm & 0x3FF) + (imm >> 15 ? u.vif.tops : 0); i < std::min(num, 20u); i++, to++) {
@@ -1055,6 +1067,7 @@ template <class Step> static void vif1(Unit &u, const VifChain &c, const uint32_
                     fprintf(g_trace, "  vu %03X  %08X %08X %08X %08X  %g %g %g %g\n", to & 0x3FF, q[0], q[1], q[2], q[3], v[0], v[1], v[2], v[3]);
                 }
             w += std::min(size, left);
+            chain_ahead((const uint8_t *)w + 184);
             continue;
         }
         if (set_vif(u.vif, op, imm, w, left))
