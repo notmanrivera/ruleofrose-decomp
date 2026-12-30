@@ -255,16 +255,12 @@ a vsync with several children on the screen). On a PC with `ROR_GAME_SSE` 91 pic
 took for a missing function: it has one now (`stubs.cpp`). All of the game at `-O1` stops at the first room, by a call to FFFF0000: not looked into.
 
 **What copying a chain costs.** What the game sends to be drawn lies in thousands of pieces, and its own thread copies them (`dma.cpp`). For a made-up chain of 5717 pieces and 879 KB
-(`port/tests/chain.cpp`) the port ran 2.08 million ARM instructions, 363 a piece, counted under qemu. At one a clock that is 4.7 ms at 444 MHz, half of what a console took for as much.
-`--chain 2` to `5` run 0.80 million, 139 a piece: one short loop for the tags that need no look, and no list of where each piece comes from
-unless `--improve smooth` asks for it. All bring the same. `--chain try` lets the ways take turns with the game's own chains, and says how long each took:
+(`port/tests/chain.cpp`) the port ran 2.08 million ARM instructions, 363 a piece, counted under qemu. `--chain 3`, the default from 2026-12-30 on, runs 0.80 million, 139 a piece: one short loop for the
+tags that need no look, and no list of where each piece comes from unless `--improve smooth` asks for it. `--chain 0` is the old way, to compare with. Both bring the same.
 
-**On the console (2026-12-30), with the game, `--ahead on`, eight times 600 chains:** 0 took 1.54 to 1.81 us a piece, 1 took 1.46 to 1.70, **2, 3 and 4 took 0.94 to 1.11**
-(which of the three hardly matters) and 5 took 1.17 to 1.32: to ask for the place written to costs time. So 3 is the default. `rorchain` says the same, 8.09 ms against 5.57.
-
-`chain: the last 600, copied by turns; 0, as always: 1.520 us a piece, 98 KB a ms; 1, ...` (made-up numbers)
-
-`rorchain.vpk` has the same ways, and the parts of it apart. How much of the rest is the memory, only a console can say.
+**On the console (2026-12-30), with the game, `--ahead on`, six ways by turns, eight times 600 chains:** the old one took 1.54 to 1.81 us a piece; the quick one 0.94 to 1.11, whether it asked for 8, 16
+or 24 lines ahead, and 1.17 to 1.32 when it asked for the place written to as well. Only 0 and 3 (16 lines) are left. `rorchain.vpk` says the same, 8.09 ms against 5.57 for that chain, and has the parts
+of the work apart: with everything near it takes 1.74 ms, so **the memory is the larger part**, not the instructions; and with two other threads that copy all the time everything takes nearly twice as long.
 
 **Whether the game writes over a chain.** `ROR_DMA_CHECK=1` in the environment (a PC; slow) says whether the game writes over what it has sent, and when: whether VIF1 could read a chain where it lies.
 
