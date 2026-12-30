@@ -27,6 +27,33 @@ struct VuTrack {
     bool lost;                          // it cannot be said, or a routine is not there
     bool cutter;                        // something is in the cutter's places
     uint32_t placed, lit, corners, slow, near_edge, cut;      // for the log (spent.h)
+    // All of so many quadwords in a row, which nearly always lie in one word or two.
+    void reads_all(uint32_t q, uint32_t n)
+    {
+        const uint32_t bit = q & 31;
+        if (n - 1 < 32 - bit)
+            reads_some(q >> 5 & 31, ~0u >> (32 - n) << bit);
+        else
+            each(q, n, [&](uint32_t word, uint32_t bits) { reads_some(word, bits); });
+    }
+    void writes_all(uint32_t q, uint32_t n)
+    {
+        const uint32_t bit = q & 31;
+        if (n - 1 < 32 - bit)
+            writes_some(q >> 5 & 31, ~0u >> (32 - n) << bit);
+        else
+            each(q, n, [&](uint32_t word, uint32_t bits) { writes_some(word, bits); });
+    }
+    void reads_some(uint32_t word, uint32_t bits)       // of 32
+    {
+        need[0][word] |= bits & ~wrote[0][word];
+        need[1][word] |= bits & ~wrote[1][word];
+    }
+    void writes_some(uint32_t word, uint32_t bits)
+    {
+        wrote[0][word] |= bits;
+        wrote[1][word] |= bits;
+    }
     void reads(uint32_t q, uint32_t n, unsigned what = ALL)
     {
         each(q, n, [&](uint32_t word, uint32_t bits) {
@@ -49,7 +76,7 @@ private:
     {
         while (n) {
             const uint32_t bit = q & 31, some = n < 32 - bit ? n : 32 - bit;
-            what(q >> 5 & 31, (some == 32 ? ~0u : (1u << some) - 1) << bit);
+            what(q >> 5 & 31, ~0u >> (32 - some) << bit);
             q += some;
             n -= some;
         }

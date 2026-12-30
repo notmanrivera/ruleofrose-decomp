@@ -1052,14 +1052,18 @@ static void mark_unpack(Unit &u, uint32_t code)
 {
     const uint32_t imm = code & 0xFFFF, num = code >> 16 & 0xFF ? code >> 16 & 0xFF : 256;
     const uint32_t keeps = u.vif.mask & u.vif.mask >> 1 & 0x55555555;
-    uint32_t to = (imm & 0x3FF) + (imm >> 15 ? u.vif.tops : 0), row = u.vif.wl ? u.vif.wl : 256;
-    if (u.vif.cl <= row)                            // one after the other, as nearly all: one row
-        row = num;
+    uint32_t to = (imm & 0x3FF) + (imm >> 15 ? u.vif.tops : 0);
+    const uint32_t row = u.vif.wl ? u.vif.wl : 256;
+    if (u.vif.cl <= row) {                          // one after the other, as nearly all: one row
+        if (code >> 28 & 1 && keeps)
+            u.track->reads_all(to, num);
+        return u.track->writes_all(to, num);
+    }
     for (uint32_t n = 0; n < num; n += row, to += u.vif.cl) {
         const uint32_t some = std::min(num - n, row);
         if (code >> 28 & 1 && keeps)
-            u.track->reads(to, some);
-        u.track->writes(to, some);
+            u.track->reads_all(to, some);
+        u.track->writes_all(to, some);
     }
 }
 

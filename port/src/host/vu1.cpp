@@ -42,12 +42,12 @@ struct List {
     void reads(uint32_t q, uint32_t n, unsigned what = VuTrack::ALL) const
     {
         if (v.track)
-            v.track->reads(q, n, what);
+            what == VuTrack::ALL ? v.track->reads_all(q, n) : v.track->reads(q, n, what);
     }
     void writes(uint32_t q, uint32_t n, unsigned what = VuTrack::ALL) const
     {
         if (v.track)
-            v.track->writes(q, n, what);
+            what == VuTrack::ALL ? v.track->writes_all(q, n) : v.track->writes(q, n, what);
     }
     void adds(uint32_t q, uint32_t n) const
     {
@@ -262,9 +262,14 @@ bool copy(List &l)                      // 190: values to VU1's memory, up to en
             l.v.track->lost = true;             // over itself: it says nothing of the next
             return true;
         }
-        for (uint32_t k = 0; k < n; k++) {      // one after the other, for one may be another's value
-            l.reads(l.at + k, 1);
-            l.writes(to + k, 1);
+        if ((to + n <= l.at && l.at + n <= 1024) || (l.at + n <= to && to + n <= 1024)) {
+            l.reads(l.at, n);
+            l.writes(to, n);
+        } else {
+            for (uint32_t k = 0; k < n; k++) {  // one after the other, for one may be another's value
+                l.reads(l.at + k, 1);
+                l.writes(to + k, 1);
+            }
         }
     }
     l.v.shown.written(to & 1023, ((l.entry_y - to - 1) & 0xFFFF) + 1);
@@ -645,7 +650,7 @@ bool turned_away(List &l)
     if (!n)
         return false;
     l.reads(STRIP, 1);
-    reads_corners(l, strip, n, false, false);
+    l.reads(strip, n);
     l.writes(strip, n);
     l.v.shown.written(strip & 1023, n);
     const float side = ps2_float(l.mem(l.at - 1).f[1]);
@@ -667,6 +672,7 @@ bool turned_away(List &l)
             if (!numbers(top_of(no_top(), placed, end)))
                 end = numbers(top_of(no_top(), placed, last + 1)) ? last + 1 : 0;
             shown.placed = end;
+            l.reads(PLACED, end);
         }
         if (last < shown.placed) {
             const uint32_t other = signbit(side) ? 0x80 : 0;
@@ -680,6 +686,7 @@ bool turned_away(List &l)
             return true;
         }
     }
+    reads_corners(l, strip, n, false, false);
     const auto corner = [&](uint32_t j) {           // x, y and w
         const __m128 p = get(l.mem(PLACED + l.whole(strip + j, 0)));
         return _mm_shuffle_ps(p, p, _MM_SHUFFLE(3, 3, 1, 0));
@@ -1270,6 +1277,8 @@ template <bool CUTS> void show_vertices(List &l, VuShown &shown, uint32_t end)
         for (end = shown.known; numbers(top_of(top_of(no_top(), placed[end]), light[end]));)
             end++;
     }
+    l.reads(PLACED + shown.known, end - shown.known);
+    l.reads(LIGHT + shown.known, end - shown.known);
     const Limits limits;
 #ifdef ROR_VFP
     if (!CUTS && shown.known < end) {
@@ -1468,18 +1477,17 @@ void strip_reads(List &l, uint32_t n, uint32_t to, uint32_t places, uint32_t col
 {
     if (!l.v.track)
         return;
-    l.reads(VERTICES, 1);
-    l.reads(STRIP, 1);
-    l.reads(PACKETS, 1);
-    l.reads(TAG, 3);                                // and COLOUR_FACTOR, LIGHT_ADDED
-    l.reads(FOG, 1);
+    const auto bit = [](uint32_t q) { return 1u << (q & 31); };
+    static_assert((TO_CLIP + 4) / 32 == 31, "all of these are of the last 32");
+    l.v.track->reads_some(31, bit(VERTICES) | bit(STRIP) | bit(PACKETS) | bit(TAG) | bit(COLOUR_FACTOR) | bit(LIGHT_ADDED) | bit(FOG) | (cuts ? bit(TO_CLIP + 4) | bit(TO_CLIP + 5) : 0));
     l.reads(l.at, 1);
-    if (cuts)
-        l.reads(TO_CLIP + 4, 2);
     l.reads(colours, n);
     if (!MADE)
         l.reads(places, n);
-    reads_corners(l, indices, n, true, MADE);
+    if (sent && !MADE)
+        l.reads(indices, n);                        // the vertices are show_vertices()'s
+    else
+        reads_corners(l, indices, n, true, MADE);
     l.writes(PACKETS, 1);
     if (sent)
         return;
