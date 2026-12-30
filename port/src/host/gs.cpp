@@ -269,6 +269,7 @@ static struct {
     uint64_t tex0, texclut;
     Range from;
     uint64_t source;        // of the last one that was done: clut_source
+    bool under;             // the card had drawn something newer near there when it came; else memory has its colours as long as it waits
 } g_clut_load;
 
 void gs_reset()
@@ -358,6 +359,7 @@ static void flush_clut(Range r)
         flush_clut();
 }
 
+static bool hw_newer(Range r);
 static void load_clut(uint64_t tex0)
 {
     const int psm = field(tex0, 20, 6);
@@ -377,16 +379,19 @@ static void load_clut(uint64_t tex0)
     const uint64_t where = 0x1F78000000000000ull;           // CPSM and CSA
     if (g_clut_load.waits && ((tex0 ^ g_clut_load.tex0) & where || bits_of(psm) != bits_of(field(g_clut_load.tex0, 20, 6))))
         flush_clut();
-    g_clut_load = {true, tex0, g.texclut, field(tex0, 55, 1) ? Range{0, 16384} : range(cbp, bits_of(psm) == 8 ? 4 : 1), 0};
+    const Range from = field(tex0, 55, 1) ? Range{0, 16384} : range(cbp, bits_of(psm) == 8 ? 4 : 1);
+    g_clut_load = {true, tex0, g.texclut, from, 0, hw_newer(from)};
 }
 
 static uint64_t clut_source();
 static void hw_read_targets(Range r);
+static void settle(Range r, bool stays);
 static void flush_clut()
 {
     if (!g_clut_load.waits)
         return;
-    hw_read_targets(g_clut_load.from);
+    if (g_clut_load.under)
+        hw_read_targets(g_clut_load.from);
     g_clut_load.source = clut_source();
     g_clut_load.waits = false;
     const uint64_t tex0 = g_clut_load.tex0, texclut = g_clut_load.texclut;
@@ -394,7 +399,7 @@ static void flush_clut()
     const int cpsm = field(tex0, 51, 4), n = bits_of(field(tex0, 20, 6)) == 8 ? 256 : 16;
     const uint32_t csa = field(tex0, 56, 5) * 16;
     sync_for_read(g_clut_load.from);
-    hw_read(g_clut_load.from);
+    settle(g_clut_load.from, false);
     g_clut_changed = true;
     if (!field(tex0, 55, 1) && cpsm < 2) {  // nearly all: 32 bits, in the first of its page's pixels
         static uint8_t place[2][256];
@@ -1812,6 +1817,13 @@ static void hw_read_targets(Range r)
             g_state_changed = true;
         }
 }
+static bool hw_newer(Range r)
+{
+    for (const Hw &t : g_hw)
+        if (t.dirty && overlap(t.r, r))
+            return true;
+    return false;
+}
 static void hw_read(Range r)
 {
     hw_read_targets(r);
@@ -2239,10 +2251,8 @@ static bool palette_known(const Texture &t)
     const int bits = bits_of(t.psm) == 4 ? 4 : 8;
     if (field(g_clut_load.tex0, 56, 5) * 16 != t.csa || field(g_clut_load.tex0, 51, 4) != (uint32_t)t.cpsm || bits_of(field(g_clut_load.tex0, 20, 6)) != bits)
         return false;
-    if (g_clut_load.waits)
-        for (const Hw &o : g_hw)
-            if (o.dirty && overlap(o.r, g_clut_load.from))
-                return false;               // the card has a newer one
+    if (g_clut_load.waits && g_clut_load.under && hw_newer(g_clut_load.from))
+        return false;                       // the card has a newer one
     const uint64_t source = clut_source();
     if (!source)
         return false;
@@ -2255,17 +2265,13 @@ static bool palette_known(const Texture &t)
     return false;
 }
 
-// Before the card draws over `r`. Where it has drawn already, memory's colours are old and the wait goes on: to take the
-// palette now would bring the whole target back, for each frame, and a PS Vita needs some 10 ms for that. Whoever does
-// want this palette still finds it by flush_clut().
+// Before the card draws over `r`: the palette is taken as it was. But where the card had drawn already when its load came, the wait
+// goes on: to take it now would bring the whole target back, for each frame, and a PS Vita needs some 10 ms for that. Whoever
+// does want this palette still finds it by flush_clut().
 static void flush_clut_undrawn(Range r)
 {
-    if (!g_clut_load.waits || !overlap(g_clut_load.from, r))
-        return;
-    for (const Hw &o : g_hw)
-        if (o.dirty && overlap(o.r, g_clut_load.from))
-            return;
-    flush_clut();
+    if (g_clut_load.waits && overlap(g_clut_load.from, r) && !(g_clut_load.under && hw_newer(g_clut_load.from)))
+        flush_clut();
 }
 
 static const HwTexture &hw_texture(Texture &t)

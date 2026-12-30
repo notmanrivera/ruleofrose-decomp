@@ -1175,6 +1175,49 @@ static void list_hill() { hill(0); }
 static void list_hill_holes() { hill(1); }
 static void list_hill_glass() { hill(4); }
 
+// A palette in a place that a target covers, below what is drawn of it at first; a texture of these colours is known by the
+// palette's name, so its load still waits when the target is drawn over the palette, and the next one that uses the colours
+// loads none. The load that waits must have what was there before, and no target needs to come back into memory for that.
+static unsigned g_brought_back;
+static void list_palette_under()
+{
+    enum { PALETTE = SMALL + 4 * 4 * 32 };          // row 128 of 256
+    ground();
+    const Picture &p = kPictures[0];
+    const uint64_t tex0 = p.bp | (uint64_t)p.bw << 14 | (uint64_t)p.psm << 20 | (uint64_t)p.log2 << 26 | (uint64_t)p.log2 << 30 | (uint64_t)PALETTE << 37;
+    Kind target;
+    target.frame = SMALL;
+    target.bw = 4;
+    target.x1 = target.y1 = 255;
+    rectangle(target, 0, 0, 256, 256, 0x80000000);
+    Random r(78);
+    unsigned before = 0;
+    g_brought_back = 0;
+    for (int n = 0; n < 6; n++) {
+        uint32_t words[256];
+        for (uint32_t &w : words)
+            w = r.bits() | 0x80000000;
+        put_image(PALETTE, 1, CT32, 16, 16, words, 1024);
+        before = gl_counts().stores;
+        const float x = 20 + (float)n * 80;
+        Kind k = textured(-2, false);
+        for (int twice = 0; twice < 2; twice++) {                       // the first gives the palette its name
+            k.tex0 = tex0 | (uint64_t)1 << 61;
+            rectangle(k, x, 20 + 80 * (float)twice, x + 64, 84 + 80 * (float)twice, 0x80808080, 0, 128, 128);
+        }
+        target.y1 = 63;
+        rectangle(target, 0, 0, 256, 64, 0x80204060);                   // the target is drawn, but not there
+        if (n & 1) {
+            target.y1 = 255;
+            rectangle(target, 0, 128, 256, 256, 0x800000FF);            // and now there
+        }
+        k.tex0 = tex0;                                                  // it loads nothing
+        rectangle(k, x, 220, x + 64, 284, 0x80808080, 0, 128, 128);
+        g_brought_back += gl_counts().stores - before;
+    }
+    textures();
+}
+
 struct List {
     const char *name;
     void (*draw)();
@@ -1198,7 +1241,7 @@ static const List kLists[] = {
     {"alpha-factor", list_alpha_factor, Z24, 3, 3}, {"alpha-date", list_alpha_date, Z24, 3, 3}, {"alpha-texture", list_alpha_texture, Z24, 6, 6},
     {"alpha-itself", list_alpha_itself, Z24, 7, 7}, {"alpha-memory", list_alpha_memory, Z24, 3, 3}, {"alpha-part", list_alpha_part, Z24, 3, 3},
     {"alpha-behind", list_alpha_behind, Z24, 3, 3}, {"alpha-tested", list_alpha_tested, Z24, 3, 3}, {"alpha-nobody", list_alpha_nobody, Z16S, 3, 3},
-    {"by-hand", list_by_hand, Z24, 24, 35}, {"again", list_again, Z24, 8, 18}, {"left-over", list_sixteen, Z24, 26, 40}, {"room", list_room, Z16S, 48, 80},
+    {"by-hand", list_by_hand, Z24, 24, 35}, {"again", list_again, Z24, 8, 18}, {"palette-under", list_palette_under, Z24, 3, 3}, {"left-over", list_sixteen, Z24, 26, 40}, {"room", list_room, Z16S, 48, 80},
     {"hill", list_hill, Z16S, 20, 80}, {"hill-holes", list_hill_holes, Z16S, 20, 160}, {"hill-glass", list_hill_glass, Z16S, 20, 80}};
 
 // ------------------------------------------------------------ comparing
@@ -1416,6 +1459,10 @@ int main(int argc, char **argv)
             // What a film's picture covers is not brought back first: only what is compared here is.
             if ((!strcmp(l.name, "film") || !strcmp(l.name, "film-sent")) && after.stores - before.stores > 2) {
                 tell("film: %u stores", after.stores - before.stores);
+                wrong++;
+            }
+            if (!strcmp(l.name, "palette-under") && g_brought_back) {
+                tell("palette-under: %u stores", g_brought_back);
                 wrong++;
             }
             if (!g_card_draws) {
