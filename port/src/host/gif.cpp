@@ -833,6 +833,18 @@ template <int BYTES, bool SIGNED, int COUNT, int MASKED = ALL_TAKEN> static void
         if (STEP > 8)
             __builtin_prefetch(p + 224);
 #endif
+#ifdef __ARM_NEON
+        if (BYTES == 2 && COUNT == 2 && !MASKED) {  // a strip's corners: four of them are one load
+            const uint16x8_t all = vld1q_u16((const uint16_t *)p);
+            const uint32x4_t a = SIGNED ? vreinterpretq_u32_s32(vmovl_s16(vreinterpret_s16_u16(vget_low_u16(all)))) : vmovl_u16(vget_low_u16(all)),
+                             b = SIGNED ? vreinterpretq_u32_s32(vmovl_s16(vreinterpret_s16_u16(vget_high_u16(all)))) : vmovl_u16(vget_high_u16(all));
+            vst1q_u32((uint32_t *)out, vcombine_u32(vget_low_u32(a), vget_low_u32(a)));
+            vst1q_u32((uint32_t *)(out + 1), vcombine_u32(vget_high_u32(a), vget_high_u32(a)));
+            vst1q_u32((uint32_t *)(out + 2), vcombine_u32(vget_low_u32(b), vget_low_u32(b)));
+            vst1q_u32((uint32_t *)(out + 3), vcombine_u32(vget_high_u32(b), vget_high_u32(b)));
+            continue;
+        }
+#endif
         const __m128i v0 = unpacked<BYTES, SIGNED, COUNT>(p), v1 = unpacked<BYTES, SIGNED, COUNT>(p + STEP),
                       v2 = unpacked<BYTES, SIGNED, COUNT>(p + 2 * STEP), v3 = unpacked<BYTES, SIGNED, COUNT>(p + 3 * STEP);
         put(out, v0);
