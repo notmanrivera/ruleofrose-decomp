@@ -669,10 +669,11 @@ bool turned_away(List &l)
         shown.begin();
         if (last < 80 && last >= shown.placed) {        // of all there are, for the strips to come
             uint32_t end = std::max(last + 1, std::min(l.count(), 80u));
+            l.reads(VERTICES, 1);
+            l.reads(PLACED, end);
             if (!numbers(top_of(no_top(), placed, end)))
                 end = numbers(top_of(no_top(), placed, last + 1)) ? last + 1 : 0;
             shown.placed = end;
-            l.reads(PLACED, end);
         }
         if (last < shown.placed) {
             const uint32_t other = signbit(side) ? 0x80 : 0;
@@ -1270,6 +1271,9 @@ template <bool CUTS> void show_vertices(List &l, VuShown &shown, uint32_t end)
     }
     const float fog = ps2_float(l.mem(FOG).f[2]), fog_by = ps2_float(l.mem(FOG).f[3]);
     const float sx = scale[0], sy = scale[1], sz = scale[2], sw = scale[3], ox = offset[0], oy = offset[1], oz = offset[2], ow = offset[3];
+    l.reads(VERTICES, 1);                           // `end` is of it
+    l.reads(PLACED + shown.known, end - shown.known);
+    l.reads(LIGHT + shown.known, end - shown.known);
     // One that is not a number makes what comes of it none either: the unit rounds towards zero, so nothing else does.
     Top top = top_of(top_of(no_top(), placed + shown.known, end - shown.known), light + shown.known, end - shown.known);
     if (!numbers(top)) {
@@ -1277,8 +1281,6 @@ template <bool CUTS> void show_vertices(List &l, VuShown &shown, uint32_t end)
         for (end = shown.known; numbers(top_of(top_of(no_top(), placed[end]), light[end]));)
             end++;
     }
-    l.reads(PLACED + shown.known, end - shown.known);
-    l.reads(LIGHT + shown.known, end - shown.known);
     const Limits limits;
 #ifdef ROR_VFP
     if (!CUTS && shown.known < end) {
