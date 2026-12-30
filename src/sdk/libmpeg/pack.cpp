@@ -351,9 +351,7 @@ int sceMpegDemuxPss(sceMpeg *mp, void *stream, int size) {
 INCLUDE_ASM("asm/nonmatchings/sdk/libmpeg/pack", sceMpegAddStrCallback);
 
 // The id of a type's stream; 0 if there is no such type.
-// NON_MATCHING: 14 words, registers (the constant 0xFFFF000000 in $a0)
-#ifdef NON_MATCHING
-unsigned long _sceMpegType2id(unsigned int type, unsigned long channel) {
+unsigned long _sceMpegType2id(unsigned int type, int channel) {
     unsigned long id = 0;
     int shift = 0;
 
@@ -370,10 +368,7 @@ unsigned long _sceMpegType2id(unsigned int type, unsigned long channel) {
         default:
             return 0;
         }
-        id = _sceMpegStreamTypes[type].m_id | channel << shift;
+        id = _sceMpegStreamTypes[type].m_id | (unsigned long)channel << shift;
     }
     return id;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/sdk/libmpeg/pack", _sceMpegType2id);
-#endif

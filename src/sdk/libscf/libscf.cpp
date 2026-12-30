@@ -152,14 +152,12 @@ unsigned char tobcd(unsigned char value) {
     return value / 10u * 6 + value;
 }
 
-// NON_MATCHING: a register and the two-operand multiply, 4 words.
-#ifdef NON_MATCHING
 unsigned char frombcd(unsigned char value) {
-    return value - (value >> 4) * 6;
+    unsigned char hi = value >> 4;
+
+    hi *= 6;
+    return value - hi;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/sdk/libscf/libscf", frombcd);
-#endif
 
 void convertfrombcd(sceCdCLOCK *clock) {
     clock->year = frombcd(clock->year);

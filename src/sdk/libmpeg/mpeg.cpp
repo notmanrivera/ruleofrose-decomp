@@ -13,16 +13,16 @@ static int _decodeOrSkipFrame(sceMpeg *mp, int count, int limit);
 static int _decodeOrSkipField(sceMpeg *mp, int count, int limit);
 
 // Where the decoder's buffers are, by the caller's choice.
-// NON_MATCHING: 2 words, the order of two constants.
-#ifdef NON_MATCHING
 static void _clearOnce(sceMpegSys *sys) {
     *IPU_CTRL = (*IPU_CTRL & ~0x800000) | 0x800000;
     if (sys->m_buffType == 0) {
-        sys->m_vectors = (void *)0x70003600;
-        sys->m_mbBuffers[0].m_picture = (void *)0x70000000;
-        sys->m_mbBuffers[0].m_reference = (void *)0x70001800;
-        sys->m_mbBuffers[1].m_picture = (void *)0x70001B00;
-        sys->m_mbBuffers[1].m_reference = (void *)0x70003300;
+        unsigned char *spr = (unsigned char *)0x70000000;
+
+        sys->m_vectors = spr + 0x3600;
+        sys->m_mbBuffers[0].m_picture = spr;
+        sys->m_mbBuffers[0].m_reference = spr + 0x1800;
+        sys->m_mbBuffers[1].m_picture = spr + 0x1B00;
+        sys->m_mbBuffers[1].m_reference = spr + 0x3300;
         sys->m_mbSide = 0;
     } else if (sys->m_buffType == 1) {
         sys->m_vectors = sys->m_unkE80;
@@ -35,9 +35,6 @@ static void _clearOnce(sceMpegSys *sys) {
         _sceMpegError(sys, "Unknown buff type.");
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/sdk/libmpeg/mpeg", _clearOnce);
-#endif
 
 static __inline__ int _checkAlignment(sceMpegSys *sys) {
     int rest;

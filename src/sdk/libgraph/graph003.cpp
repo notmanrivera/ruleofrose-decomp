@@ -27,7 +27,7 @@ static int checkModelVersion(void) {
 
 INCLUDE_ASM("asm/nonmatchings/sdk/libgraph/graph003", _GetGsDxDyOffset);
 
-// NON_MATCHING: the display expression: order of the ORs.
+// NON_MATCHING: 26/221 differ (exact size 0x374): interlace==0 puts lw offsetX/Y before addiu h-1.
 #ifdef NON_MATCHING
 // The display area, in the video clock's units: the picture is stretched to
 // 2560 of them. x0, y0: the mode's top left corner.
@@ -36,8 +36,9 @@ INCLUDE_ASM("asm/nonmatchings/sdk/libgraph/graph003", _GetGsDxDyOffset);
         int magh = (w + 0x9FF) / w; \
         long x = offsetX + x0; \
         *(u_long64 *)&disp->display = \
-            (((u_long64)(magh - 1) << 23) | ((u_long64)(magh * w - 1) << 32)) | \
-            (((dx * magh + x) & 0xFFF) | ((u_long64)(lines) << 44)) | ((u_long64)((dy + offsetY + y0) & 0xFFF) << 12); \
+            ((u_long64)(magh - 1) << 23) | ((u_long64)(lines) << 44) | \
+            ((dx * magh + x) & 0xFFF) | \
+            ((u_long64)((dy + offsetY + y0) & 0xFFF) << 12) | ((u_long64)(magh * w - 1) << 32); \
     }
 
 void sceGsSetDefDispEnv(sceGsDispEnv *disp, short psm, short w, short h, short dx, short dy) {
@@ -75,9 +76,10 @@ void sceGsSetDefDispEnv(sceGsDispEnv *disp, short psm, short w, short h, short d
     } else if (param->m_outMode == 0x50) {
         long x = dx * 2 + 0xE8L;
 
-        *(u_long64 *)&disp->display = (((u_long64)(h - 1) << 44) | ((u_long64)(w * 2 - 1) << 32)) |
-                                      ((((720 - w) / 2 * 2 + (long)offsetX + x) & 0xFFF) | (1L << 23)) |
-                                      ((u_long64)((dy + offsetY + 0x23) & 0xFFF) << 12);
+        *(u_long64 *)&disp->display = (1L << 23) | ((u_long64)(h - 1) << 44) |
+                                      (((720 - w) / 2 * 2 + (long)offsetX + x) & 0xFFF) |
+                                      ((u_long64)((dy + offsetY + 0x23) & 0xFFF) << 12) |
+                                      ((u_long64)(w * 2 - 1) << 32);
     } else {
         scePrintf("sceGsDefDispEnv:Not support displaymode for 0x%x!!\n", param->m_outMode);
     }
