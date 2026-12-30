@@ -520,7 +520,7 @@ static void films(uint32_t seed, int frames)
             const uint32_t copied = g_sent[SENT_COPIED];
             const Seen a = show_film(false, frames, s, smooth, steady);
             const uint32_t half = g_sent[SENT_COPIED];
-            g_opt.chain = 1 + (int)(s + (uint32_t)kind) % (CHAIN_WAYS - 1);
+            g_opt.chain = 3;
             const Seen b = show_film(true, frames, s, smooth, steady);
             g_opt.chain = 0;
             const bool halfway = kind < 3 || a.drawn.size() > once * 3 / 2;       // or it tries nothing
@@ -645,7 +645,7 @@ static void walks(uint32_t seed, int chains)
         }
         words += want.size();
         refs += want_refs.size();
-        for (int way = 0; way < CHAIN_WAYS; way++) {
+        for (const int way : {0, 3}) {
             job.data.clear();
             job.packets.clear();
             job.pictures.clear();
@@ -661,7 +661,7 @@ static void walks(uint32_t seed, int chains)
         if (c % 50 == 49)
             job = Job();                        // from nothing, too
     }
-    printf("%s  chains: %d of %d read otherwise, in %d ways each (%zu tags, %zu words, %zu pieces by reference)\n", wrong ? "WRONG" : "ok   ", wrong, chains * CHAIN_WAYS, CHAIN_WAYS, tags, words, refs);
+    printf("%s  chains: %d of %d read otherwise, both ways (%zu tags, %zu words, %zu pieces by reference)\n", wrong ? "WRONG" : "ok   ", wrong, chains * 2, tags, words, refs);
     g_wrong += wrong != 0;
 }
 
@@ -759,7 +759,7 @@ int main(int argc, char **argv)
         for (uint32_t s = seed; s < seed + 4; s++) {
             g_opt.chain = 0;
             const Seen a = play(false, frames, s * 100, smooth);
-            g_opt.chain = s % CHAIN_WAYS ? (int)(s % CHAIN_WAYS) : CHAIN_TRY;       // pictures are found among other pieces: in each way
+            g_opt.chain = s % 4 ? 3 : 0;        // pictures are found among other pieces: both ways
             const Seen b = play(true, frames, s * 100, smooth);
             g_opt.chain = 0;
             size_t at = 0;

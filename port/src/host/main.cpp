@@ -3,7 +3,6 @@
 // copies the user's ELF there, opens a window with SDL3 and calls the
 // game's main, which runs as far as the C code goes; every function still
 // in assembly is a stub that logs its first call.
-#include "dma.h"
 #include "enhance.h"
 #include "runtime.h"
 #include "spent.h"
@@ -300,10 +299,9 @@ static void parse_args(int argc, char **argv)
             g_opt.ahead = v == "on" ? 1 : v == "check" ? 2 : 0;
         } else if (a == "--chain") {
             const std::string v = value("--chain");
-            const bool number = v.size() == 1 && v[0] >= '0' && v[0] < '0' + CHAIN_WAYS;
-            if (!number && v != "try")
-                g_arg_error = "--chain: 0 to " + std::to_string(CHAIN_WAYS - 1) + ", or try";
-            g_opt.chain = number ? v[0] - '0' : v == "try" ? CHAIN_TRY : 0;
+            if (v != "0" && v != "3")
+                g_arg_error = "--chain: 0 or 3";
+            g_opt.chain = v == "0" ? 0 : 3;
         } else if (a == "--draw-threads") {
             g_opt.draw_threads = std::min(8, std::max(1, atoi(value("--draw-threads"))));
         } else if (a == "--sample") {

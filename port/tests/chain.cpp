@@ -62,7 +62,7 @@ static void tell(const char *fmt, ...)
             fflush(to);
         }
 }
-static int g_told, g_turns_told;
+static int g_told;
 void log(const char *fmt, ...)
 {
     char line[1024];
@@ -70,7 +70,7 @@ void log(const char *fmt, ...)
     va_start(a, fmt);
     vsnprintf(line, sizeof line, fmt, a);
     va_end(a);
-    (strncmp(line, "chain: the last", 15) ? g_told : g_turns_told)++;
+    g_told++;
     tell("%s\n", line);
 }
 Job chain_job() { return Job(); }
@@ -188,17 +188,18 @@ static inline void copy(uint32_t *to, const uint32_t *from, uint32_t words)
     if (words)
         memcpy(to, from, 16);
 }
-enum { TAGS = CHAIN_WAYS, READING, READING_AHEAD, WRITING, NEAR, PLAIN, COPY_AGAIN, WAYS };
-static const char *const kWay[WAYS - CHAIN_WAYS] = {"its tags alone", "tags, and a word of each line of the data", "the same, 8 lines asked for ahead: what who reads it in place would pay",
+static const int kChain[] = {0, 3};                      // --chain
+enum { CHAINS = 2, TAGS = CHAINS, READING, READING_AHEAD, WRITING, NEAR, PLAIN, COPY_AGAIN, WAYS };
+static const char *const kWay[WAYS - CHAINS] = {"its tags alone", "tags, and a word of each line of the data", "the same, 8 lines asked for ahead: what who reads it in place would pay",
     "the writing alone, from a place that is near", "all of it, but from and to places that are near", "one piece after the other, nothing asked for", "reading the copy later, 6 lines asked for ahead, as VIF1 does"};
-static bool brings_all(int way) { return way < CHAIN_WAYS || way == PLAIN; }
+static bool brings_all(int way) { return way < CHAINS || way == PLAIN; }
 
 static void go(int way, Job &job, uint32_t words)
 {
-    if (way < CHAIN_WAYS) {
+    if (way < CHAINS) {
         job.data.clear();
         job.packets.clear();
-        read_chain(job, 1, Made::address(0), true, way, way < 2);
+        read_chain(job, 1, Made::address(0), true, kChain[way], !kChain[way]);
         return;
     }
     job.data.resize(words);
@@ -342,10 +343,10 @@ int main(int argc, char **argv)
             if (way == TAGS)
                 tags = all;
             tell("%s  %.2f ms (least %.2f), %.2f us a piece: ", right ? "ok   " : "WRONG", all, least, all * 1000 / made.pieces);
-            if (way < CHAIN_WAYS)
-                tell("--chain %d, %s", way, g_chain_ways[way].name);
+            if (way < CHAINS)
+                tell("--chain %d", kChain[way]);
             else
-                tell("%s", kWay[way - CHAIN_WAYS]);
+                tell("%s", kWay[way - CHAINS]);
             if (way == READING || way == READING_AHEAD)
                 tell("; %.0f ns a line of the data", (all - tags) * 1e6 / made.data_lines);
             if (way == WRITING || way == COPY_AGAIN)
@@ -356,14 +357,6 @@ int main(int argc, char **argv)
         stop = true;
         for (std::thread &t : others)
             t.join();
-    }
-    // The turns of --chain try, as the port takes them, and what it says of them.
-    g_opt.chain = CHAIN_TRY;
-    for (int n = 0; n < 1200 && !g_turns_told; n++)
-        dma_chain(1, Made::address(0), true);
-    if (g_turns_told != 1) {
-        tell("WRONG  the turns: told %d times\n", g_turns_told);
-        wrong++;
     }
     wrong += g_told;
     tell(wrong ? "chain: %d wrong\n" : "chain: OK\n", wrong);
