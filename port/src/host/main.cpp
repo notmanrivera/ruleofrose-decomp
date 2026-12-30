@@ -88,6 +88,8 @@ static const char kUsage[] =
     "                      Vita; the game waits sooner)\n"
     "  --touch-buttons W   L2, R2, L3 and R3 on touch panels: front, back, both or off\n"
     "  --draw-threads N    how many threads draw the pixels (default: by the machine)\n"
+    "  --ahead W           a processor with nothing to do does some of VU1's programs before\n"
+    "                      their turn: off, on, or check (does them twice and compares)\n"
     "  --sample[=THREADS]  the functions that take the most time, every minute: of the\n"
     "                      game, or of game,vu1,gs,films or all (PS Vita; elsewhere the\n"
     "                      game's alone, in a build with -DROR_CALLS=ON)\n"
@@ -288,6 +290,11 @@ static void parse_args(int argc, char **argv)
             if (v != "front" && v != "back" && v != "both" && v != "off")
                 g_arg_error = "--touch-buttons: front, back, both or off";
             g_opt.touch_buttons = v == "front" ? TOUCH_FRONT : v == "back" ? TOUCH_BACK : v == "both" ? TOUCH_FRONT | TOUCH_BACK : 0;
+        } else if (a == "--ahead") {
+            const std::string v = value("--ahead");
+            if (v != "on" && v != "off" && v != "check")
+                g_arg_error = "--ahead: on, off or check";
+            g_opt.ahead = v == "on" ? 1 : v == "check" ? 2 : 0;
         } else if (a == "--draw-threads") {
             g_opt.draw_threads = std::min(8, std::max(1, atoi(value("--draw-threads"))));
         } else if (a == "--sample") {

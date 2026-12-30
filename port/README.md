@@ -169,6 +169,7 @@ build/port/rorpc --headless --frames 120 --timeout 5   # no data: how far init g
 | `--prompts NAME` | the button pictures of the menus: `auto` (what was used last, the default), `keys` or `pad` |
 | `--touch-buttons W` | L2, R2, L3 and R3 on touch panels, for a PS Vita has none of the four: `front` (a finger on a corner of the screen: L2 and R2 above, L3 and R3 below), `back` (the same four on the quarters of the panel behind), `both` (a PS Vita) or `off` (everywhere else). Both lower corners of the screen, touched together, open the options; the panel behind never does, for the hands that hold the console rest there. With the improvement `fingers` the screen is for that, and only the panel behind has the buttons |
 | `--draw-threads N` | how many threads draw the software GS's pixels, 1 to 8 (by default two fewer than the processors there are) |
+| `--ahead W` | a thread of the lowest priority does some of VU1's programs before their turn: `off`, `on`, or `check`, which does them twice and compares |
 | `--queue MB` | how much drawing may wait for its thread, and how much of its memory is kept: less memory, and the game waits sooner. 4 on a PS Vita; by default 16, and what is kept has no limit |
 | `--fast` | do not hold the game to 60 vsyncs a second |
 | `--stop-at-first-stub` | exit 5 at the first call of a function without a body |

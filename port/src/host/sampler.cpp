@@ -250,7 +250,7 @@ void tell_states(const char *when)
         for (const Stage::State &one : stages)
             if (one.thread == t)
                 snprintf(more, sizeof more, "; %d jobs to do, %s", one.pending, one.sleeps ? "it waits for one" : "in one of them");
-        log("sampler: %s: thread %d (0 game, 1 VU1, 3 GS, 4 films, 6 on pixels): at part %d, status %X, waits for %X %08X, on processor %d, %u us of it; stopped %u times%s", when, t,
+        log("sampler: %s: thread %d (0 game, 1 VU1, 3 GS, 4 films, 7 on pixels): at part %d, status %X, waits for %X %08X, on processor %d, %u us of it; stopped %u times%s", when, t,
             *(const volatile int *)&s.part, (unsigned)info.status, (unsigned)info.waitType, (unsigned)info.waitId, (int)info.currentCpuId, (unsigned)info.runClocks, (unsigned)g_stops[t], more);
     }
 }

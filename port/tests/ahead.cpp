@@ -1,0 +1,351 @@
+// The processor that goes ahead of VU1's thread (host/gif.cpp: Ahead): made-up chains with models as i3d sends them, done
+// by VU1's thread alone, with the other one ahead of it, and with each of its pieces compared. All that is drawn, and
+// VU1's memory at the end, must be the same.
+//   ahead [CHAINS [SEED]]
+// On a PS Vita it is rorahead.vpk, which needs no disc and writes ux0:data/ruleofrose/ahead.txt: there the times are worth
+// reading, though the models are made up and nothing is drawn.
+#include "../src/host/gif.cpp"
+
+#include "arith.h"
+#include "host/gsgl.h"
+
+#include <stdarg.h>
+#include <stdio.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#ifdef __vita__
+#include <psp2/power.h>
+// As room.cpp has them.
+extern "C" {
+extern const unsigned int sceUserMainThreadStackSize = 1 << 20;
+unsigned int _pthread_stack_default_user = 256 << 10, _newlib_heap_size_user = 64 << 20;
+}
+#endif
+
+RorEnhance g_enhance;
+
+namespace ror {
+Options g_opt;
+volatile long g_vsyncs;
+static int g_told;                              // lines that say something is wrong
+static FILE *g_report;
+static void tell(const char *fmt, ...)
+{
+    va_list a;
+    for (FILE *to : {stdout, g_report})
+        if (to) {
+            va_start(a, fmt);
+            vfprintf(to, fmt, a);
+            va_end(a);
+            fflush(to);
+        }
+}
+void log(const char *fmt, ...)
+{
+    const bool compared = !strncmp(fmt, "ahead: compared", 15);
+    if (!strncmp(fmt, "ahead: VU1's memory", 19) || compared)
+        return;
+    if (strncmp(fmt, "drawing", 7))
+        g_told++;
+    char line[256];
+    va_list args;
+    va_start(args, fmt);
+    vsnprintf(line, sizeof line, fmt, args);
+    va_end(args);
+    tell("%s\n", line);
+}
+void finish(int code, const char *text)
+{
+    printf("%s\n", text);
+    _exit(code);
+}
+bool smooth_between(Frame &, Frame &, Words &) { return false; }
+void smooth_restart_threads() {}
+extern void (*g_drawn_by)(const GlState &, const GlTriangles &);
+}
+using namespace ror;
+
+static uint64_t g_sum;
+static size_t g_corners;
+static void drawn(const GlState &state, const GlTriangles &t)
+{
+    uint64_t h = g_sum;
+    const auto add = [&](const void *data, size_t bytes) {
+        for (size_t k = 0; k + 4 <= bytes; k += 4) {
+            uint32_t v;
+            memcpy(&v, (const char *)data + k, 4);
+            h = (h ^ v) * 1099511628211u;
+        }
+    };
+    add(&state.texture, 4);
+    for (const uint16_t k : t.index)
+        add(&t.corners[k], sizeof t.corners[k]);
+    g_sum = h;
+    g_corners += t.index.size();
+}
+
+// ------------------------------------------------------------ a chain
+
+struct Made {
+    std::vector<uint32_t> w;
+    std::vector<Packet> refs;
+    Random r;
+    bool lit = false, bad = false;
+    explicit Made(uint32_t seed) : r(seed) {}
+
+    float real(float most) { return ((float)r.below(1 << 20) / (float)(1 << 19) - 1.0f) * most; }
+    void code(uint32_t c) { w.push_back(c); }
+    void to(size_t left)                        // a code, so that its data begins a quadword
+    {
+        while (w.size() % 4 != left)
+            code(0);
+    }
+    void q(uint32_t a, uint32_t b, uint32_t c, uint32_t d)
+    {
+        for (const uint32_t v : {a, b, c, d})
+            code(v);
+    }
+    void f(float a, float b, float c, float d)
+    {
+        const float v[4] = {a, b, c, d};
+        uint32_t u[4];
+        memcpy(u, v, 16);
+        q(u[0], u[1], u[2], u[3]);
+    }
+    void rows(int n, float most)
+    {
+        for (int k = 0; k < n; k++)
+            f(real(most), real(most), real(most), k % 4 == 3);
+    }
+    void run() { code(0x14000001); }
+    // An UNPACK of whole quadwords; the number is put in when they are there.
+    size_t list(uint32_t at)
+    {
+        to(3);
+        code(0x6C000000 | at);
+        return w.size();
+    }
+    void close(size_t from) { w[from - 1] |= (uint32_t)((w.size() - from) / 4) << 16; }
+
+    void scene()
+    {
+        to(3);
+        code(0x50000005);
+        q(0x8000 | 4, 1u << 28, 0xE, 0);
+        q(8 << 16, 0, 0x4C, 0), q(0xE0, 0, 0x4E, 0);                        // FRAME_1, ZBUF_1
+        q(1 << 16 | 2 << 17, 0, 0x47, 0), q(1720 * 16, 1840 * 16, 0x18, 0); // TEST_1, XYOFFSET_1
+        code(0x03000000);
+        code(0x02000000 | 110);
+        code(0x01000101);
+        size_t l = list(994);
+        f(300, real(9), real(9), 0), f(real(9), 280, real(9), 0), f(real(9), real(9), 900, 1), f(2048, 2048, 5000, 400);
+        f(1, 0, 0, 0), f(0, 1, 0, 0), f(0, 0, 1, 1), f(real(3), real(3), real(3), 40);
+        f(256, 224, 1000, 0), f(2048, 2048, 4000, 1);
+        close(l);
+        l = list(1023);
+        q(0x8000, 1u << 28, 220, 300);      // where the packets are made
+        close(l);
+        l = list(1015);
+        f(0.1f, 0.2f, 0.3f, 0.1f), f(0, 0, 300, -2000), f(0, 0, 1, 0);
+        close(l);
+    }
+    void registers()                            // from somewhere else, as a texture's come
+    {
+        to(3);
+        code(0x50000002);
+        const uint32_t at = (uint32_t)w.size();
+        q(0x8001, 1u << 28, 0xE, 0);
+        q(511u << 16 | (r.below(200)), 400u << 16 | r.below(200), 0x40, 0);     // SCISSOR_1
+        refs.push_back(Packet{0, at, 2, 0x100000 + at});
+    }
+    // What the strips of a material begin with: it stays until the next one.
+    void material()
+    {
+        const size_t l = list(458);
+        if (r.below(3) == 0)
+            q(0x168, 0x3F800000, 0, 0);
+        if (r.below(3) == 0) {
+            q(0x389, 0, 0, 0);
+            f(1, 0, 0, 0), f(0, 1, 0, 0), f(0, 0, 1, 0), f(real(1), real(1), 0, 0);
+        }
+        q(r.below(6) ? 0x3DC : 0x3DE, 0, 0, 0);
+        q(0, 4u << 28 | (4u | r.below(2) << 3 | 1u << 4 | 1u << 5) << 15 | 1u << 14, 0, 0);
+        q(0, 0, 0, 0);
+        close(l);
+    }
+    void model()
+    {
+        const bool cuts = r.below(4) == 0;
+        lit = r.below(3) != 0;
+        size_t l = list(0x8000);
+        q(0x190, 978 + 12, 978, 0);
+        rows(4, 1), rows(4, 1), rows(4, 1);
+        q(0x190, 1015, 1012, 0);
+        q(0x8000, 4u << 28 | 0x3E << 14, 0x412A, 0);
+        f(0.5f + real(0.4f), 0.5f, 0.5f, 0.5f), f(real(30), real(30), real(30), 0);
+        if (r.below(9) == 0) {
+            q(0x190, 1016, 1015, 0);
+            f(real(1), real(1), real(1), real(1));
+        }
+        q(0x190, 1011, 1010, 0);
+        f(0, 0, 0, 9);
+        q(0, 0, 0, 0);
+        close(l);
+        run();
+        for (uint32_t batches = 1 + r.below(4); batches--;) {
+            const uint32_t v = 4 + r.below(24);
+            for (const uint32_t at : {476u, 556u}) {
+                if (at == 556 && !lit)
+                    break;
+                l = list(at);
+                for (uint32_t k = 0; k < v; k++)
+                    f(real(12), real(12), real(12), at == 476);
+                close(l);
+            }
+            l = list(0x8000);
+            q(0x190, 1012, 1011, 0);
+            q(0, cuts ? 0x8000 : 0, 0, v);
+            q(0x015, 0, 0, 0);
+            if (lit) {
+                if (r.below(2)) {
+                    q(r.below(3) ? 0x039 : 0x066, 0, 0, 0);
+                    rows(7, 1);
+                }
+                if (r.below(4) == 0) {
+                    q(0x0C8, 0, 0, 0);
+                    rows(2, 20);
+                }
+                if (r.below(4) == 0) {
+                    q(0x19A, 0, 0, 0);
+                    rows(3, 20);
+                    f(0.5f, 2, 0.25f, 0.5f);
+                }
+            }
+            if (r.below(12))                    // else a strip may use what an older model left
+                q(0x321, 978, 0, 0);
+            q(0, 0, 0, 0);
+            close(l);
+            run();
+            for (uint32_t strips = 1 + r.below(6); strips--;)
+                strip(v);
+        }
+    }
+    void strip(uint32_t v)
+    {
+        const uint32_t n = 3 + r.below(16), whole = (n + 5) / 4 * 4;
+        to(3);
+        code(0x6E00C000 | 40 | n << 16);
+        for (uint32_t k = 0; k < n; k++)
+            code(r.bits() | 0x80000000);
+        to(3);
+        code(0x6C000000 | 0x8000 | 60 | n << 16);
+        for (uint32_t k = 0; k < n; k++)
+            f(real(1), real(1), 1, 0);
+        to(3);
+        code(0x66000000 | 0x8000 | 80 | whole << 16);
+        const bool none = r.below(8) == 0;
+        for (uint32_t k = 0; k < whole; k++)
+            code(r.below(v) | (k < 2 || none || r.below(9) == 0 ? 0x8000 : 0));
+        const size_t l = list(0x8000);
+        q(0x190, 1019, 1018, 0);
+        q(60, 40, 80, n);
+        q(0x00E, 458, 0, 0);
+        close(l);
+        run();
+    }
+};
+
+struct Seen { double ms; uint64_t sum; size_t corners; uint8_t mem[kVuMem]; Vif vif; uint32_t sent[SENT_PARTS]; };
+static void play(int ahead, int chains, uint32_t seed, Seen &out)
+{
+    g_opt.ahead = ahead;
+    out.ms = 0;
+    gfx_reset();
+    memset(g_vu1_mem, 0, sizeof g_vu1_mem);
+    vu1_trust();
+    GsPicture p;
+    p.dispfb = 8 << 9;
+    p.display = (uint64_t)511 << 32 | (uint64_t)447 << 44;
+    gfx_picture(p);
+    g_sum = 14695981039346656037u;
+    g_corners = 0;
+    for (int k = 0; k < SENT_PARTS; k++)
+        g_sent[k] = 0;
+    for (int n = 0; n < chains; n++) {
+        Made m(seed * 1000 + (uint32_t)n);
+        if (n % 5 == 0)
+            m.scene();
+        const uint32_t models = n % 7 == 3 ? 5 : 60 + m.r.below(100);
+        for (uint32_t k = 0; k < models; k++) {
+            if (!k || m.r.below(4) == 0) {
+                m.registers();
+                m.material();
+            }
+            m.model();
+        }
+        Job job = g_vif_stage.take();
+        job.data.append(m.w.data(), m.w.size());
+        job.packets = m.refs;
+        job.run = [](Job &j) {
+            vif1(j);
+            send_batch();
+        };
+        const auto since = std::chrono::steady_clock::now();
+        g_vif_stage.post(std::move(job));
+        g_vif_stage.wait();
+        out.ms += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - since).count() / chains;
+        gfx_picture_later(p, false);
+        gfx_picture_wait(p);
+    }
+    wait_all();
+    out.sum = g_sum;
+    out.corners = g_corners;
+    memcpy(out.mem, g_vu1_mem, sizeof out.mem);
+    out.vif = g_vif;
+    for (int k = 0; k < SENT_PARTS; k++)
+        out.sent[k] = g_sent[k];
+}
+
+int main(int argc, char **argv)
+{
+    setvbuf(stdout, nullptr, _IONBF, 0);
+#ifdef __vita__
+    const int usual = 12;
+#else
+    const int usual = 40;
+#endif
+    const int chains = argc > 1 ? atoi(argv[1]) : usual;
+    const uint32_t seed = argc > 2 ? (uint32_t)atoi(argv[2]) : 1;
+#ifdef __vita__
+    scePowerSetArmClockFrequency(444);
+    mkdir("ux0:data", 0777);
+    mkdir("ux0:data/ruleofrose", 0777);
+    g_report = fopen("ux0:data/ruleofrose/ahead.txt", "w");
+#endif
+    g_drawn_by = drawn;
+    g_enhance.card = 1;
+    int wrong = 0;
+    static Seen alone, other;
+    for (uint32_t s = seed; s < seed + 4; s++) {
+        play(0, chains, s, alone);
+        tell("       seed %u, alone: %.2f ms a chain of VU1's thread, %u programs\n", s, alone.ms, alone.sent[SENT_PROGRAMS] / (uint32_t)chains);
+        for (const int ahead : {0, 1, 2}) {
+            g_told = 0;
+            play(ahead, chains, s, other);
+            const bool drawn_same = alone.sum == other.sum && alone.corners == other.corners, memory = !memcmp(alone.mem, other.mem, sizeof alone.mem),
+                       vif = !memcmp(&alone.vif, &other.vif, sizeof alone.vif), counted = !memcmp(alone.sent, other.sent, 4 * SENT_AHEAD);
+            const bool good = drawn_same && memory && vif && counted && !g_told;
+            tell("%s  seed %u, %s: %.2f ms; %u corners, %u programs, %u of them ahead; asked %u times, good %u, changed %u, late %u, not known %u%s%s%s%s\n", good ? "ok   " : "WRONG", s,
+                 ahead == 2 ? "compared" : ahead ? "ahead" : "alone again", other.ms, (unsigned)other.corners, other.sent[SENT_PROGRAMS], other.sent[SENT_AHEAD], other.sent[SENT_AHEAD_GIVEN],
+                 other.sent[SENT_AHEAD_TAKEN], other.sent[SENT_AHEAD_CHANGED], other.sent[SENT_AHEAD_LATE], other.sent[SENT_AHEAD_UNKNOWN], drawn_same ? "" : "; OTHER triangles",
+                 memory ? "" : "; OTHER memory", vif ? "" : "; OTHER state of VIF1", counted ? "" : "; OTHER counts");
+            wrong += !good;
+        }
+    }
+    tell(wrong ? "ahead: %d wrong\n" : "ahead: OK\n", wrong);
+#ifdef __vita__
+    if (g_report)
+        fclose(g_report);
+#endif
+    _exit(wrong != 0);
+}

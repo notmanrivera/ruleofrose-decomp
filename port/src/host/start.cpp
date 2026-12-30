@@ -609,7 +609,7 @@ static void spent_report(long vsyncs)
     std::string processor;
     char part[96];
     for (int t = 0; vsyncs > 0 && t < SPENT_THREADS; t++) {
-        const std::string name = t == SPENT_T_GAME ? "game" : t == SPENT_T_VU ? "VU1" : t == SPENT_T_BETWEEN ? "half way" : t == SPENT_T_GS ? "GS" : t == SPENT_T_FILM ? "films" : t == SPENT_T_CARD ? "OpenGL" : "pixels " + std::to_string(t - SPENT_T_PIXELS + 1);
+        const std::string name = t == SPENT_T_GAME ? "game" : t == SPENT_T_VU ? "VU1" : t == SPENT_T_BETWEEN ? "half way" : t == SPENT_T_GS ? "GS" : t == SPENT_T_FILM ? "films" : t == SPENT_T_CARD ? "OpenGL" : t == SPENT_T_AHEAD ? "VU1 ahead" : "pixels " + std::to_string(t - SPENT_T_PIXELS + 1);
         double ms[SPENT_PARTS], all = 0;
         for (int p = 0; p < SPENT_PARTS; p++)
             ms[p] = each(now.in[t][p], was.in[t][p]);
@@ -660,6 +660,9 @@ static void spent_report(long vsyncs)
             "%.0f corners the slower way, %.1f routines interpreted",
             n[SENT_PROGRAMS], n[SENT_UNPACKED], n[SENT_PLACED], n[SENT_LIT], n[SENT_CORNERS], n[SENT_CORNERS_NEAR], n[SENT_CORNERS_UNSEEN], n[SENT_CUT], n[SENT_CORNERS_SLOW],
             n[SENT_INTERPRETED]);
+        if (n[SENT_AHEAD_GIVEN] > 0)
+            log("time: ahead of VU1 each vsync: %.0f programs of those; asked %.1f times, %.1f of them good; else the memory was another %.1f, too late %.1f, not known %.1f",
+                n[SENT_AHEAD], n[SENT_AHEAD_GIVEN], n[SENT_AHEAD_TAKEN], n[SENT_AHEAD_CHANGED], n[SENT_AHEAD_LATE], n[SENT_AHEAD_UNKNOWN]);
     }
     was = now;
 }

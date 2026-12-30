@@ -19,6 +19,7 @@ using namespace ror;
 
 void test_unpack()
 {
+    g_vu1.mem = g_vu1_mem;                  // no gfx_reset yet
     static uint8_t data[8192];
     Random r(60);
     for (uint8_t &b : data)
@@ -44,8 +45,8 @@ void test_unpack()
                 }
                 const uint32_t num = 1 + r.below(40), at = 4 * r.below(16);
                 const uint32_t to = r.below(4096), masked = r.below(2), left = r.below(8);
-                unpack(3u << 29 | masked << 28 | vn << 26 | vl << 24 | num << 16 | (to & 3) << 14 | to >> 2,
-                       data + at, data + at + 4 * unpack_words(vn, vl, num) + 4 * left);
+                unpack(g_vu1, 3u << 29 | masked << 28 | vn << 26 | vl << 24 | num << 16 | (to & 3) << 14 | to >> 2,
+                       data + at, data + at + 4 * unpack_words(g_vif, vn, vl, num) + 4 * left);
                 uint32_t sum = 2166136261u;
                 for (uint32_t k = 0; k < 4096; k++) {
                     uint32_t v;

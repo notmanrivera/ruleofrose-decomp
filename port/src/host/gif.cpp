@@ -15,6 +15,7 @@
 #include "stage.h"
 #include "vu.h"
 
+#include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -22,6 +23,7 @@
 #include <chrono>
 #include <thread>
 #include <memory>
+#include <mutex>
 #include <vector>
 
 namespace ror {
@@ -179,8 +181,31 @@ static void gif_corners(int path, const uint32_t *data, uint32_t loops)
     gif(path, (const uint8_t *)whole.data(), 1 + loops * each);
 }
 
+static void settle_ahead(), restart_ahead();
 static Stage g_vif_stage(SPENT_T_VU, SPENT_VU), g_pair_stage(SPENT_T_BETWEEN, SPENT_GS), g_gs_stage(SPENT_T_GS, SPENT_GS);
-static Job g_batch;                 // packets for the GS stage, of the VIF stage
+
+struct Vif {
+    uint32_t cl, wl, base, offset, tops, itops, mode, mask;
+    uint32_t row[4], col[4];
+    uint32_t dbf, next_pc;
+};
+// VU1 with VIF1 before it, and what goes on from there. One is the VIF stage's; another goes ahead of it (Ahead).
+struct Unit : Vu {
+    Vif vif;
+    Job batch;                      // packets for the GS stage
+    uint32_t count[SENT_PARTS];     // what `sent` would count, of the one that is ahead
+    uint64_t kicks;
+};
+static Unit g_vu1;
+static Vif &g_vif = g_vu1.vif;
+static Job &g_batch = g_vu1.batch;
+static void sent(Unit &u, SentPart part, uint32_t n)
+{
+    if (u.track)
+        u.count[part] += n;
+    else
+        sent(part, n);
+}
 
 static void run_packets(const std::vector<Packet> &packets, const Words &data, const std::vector<PictureRef> &pictures)
 {
@@ -206,6 +231,7 @@ static void send_batch()
     g_gs_stage.post(std::move(g_batch));
     g_batch = g_gs_stage.take();
 }
+static bool g_keep_batch;           // for a moment: it is to be compared
 
 // With `--improve smooth` a frame is kept until it is all there, then drawn
 // twice in the same place: half way (its picture goes to g_between), and as
@@ -431,28 +457,28 @@ void gfx_skip_drawing(bool skip)
 }
 
 // A batch that is large enough goes on its way; without threads each packet does.
-static void make_room()
+static void make_room(Unit &u)
 {
-    if (!g_smooth.whole && (g_batch.data.size() > 0x10000 || (Stage::inline_jobs && !g_batch.packets.empty())))
+    if (!u.track && !g_smooth.whole && !g_keep_batch && (g_batch.data.size() > 0x10000 || (Stage::inline_jobs && !g_batch.packets.empty())))
         send_batch();
 }
 // A packet into the batch, in two parts where VU1's memory starts over.
-static void packet(int path, const void *data, uint32_t qwords, const void *rest = nullptr, uint32_t more = 0)
+static void packet(Unit &u, int path, const void *data, uint32_t qwords, const void *rest = nullptr, uint32_t more = 0)
 {
-    make_room();
-    Words &to = g_smooth.whole ? g_smooth.now.data : g_batch.data;
-    (g_smooth.whole ? g_smooth.now.packets : g_batch.packets)
+    make_room(u);
+    Words &to = g_smooth.whole ? g_smooth.now.data : u.batch.data;
+    (g_smooth.whole ? g_smooth.now.packets : u.batch.packets)
         .push_back(Packet{path, (uint32_t)to.size(), qwords + more, g_smooth.whole ? g_smooth.from : 0});
     to.append(data, 4 * (size_t)qwords);
     to.append(rest, 4 * (size_t)more);
 }
 
 // The same for a picture's: it stays where it is.
-static void packet(int path, uint32_t qwords, const PictureRef &picture)
+static void packet(Unit &u, int path, uint32_t qwords, const PictureRef &picture)
 {
-    std::vector<Packet> &packets = g_smooth.whole ? g_smooth.now.packets : g_batch.packets;
-    std::vector<PictureRef> &pictures = g_smooth.whole ? g_smooth.now.pictures : g_batch.pictures;
-    const uint32_t at = (uint32_t)(g_smooth.whole ? g_smooth.now.data : g_batch.data).size();
+    std::vector<Packet> &packets = g_smooth.whole ? g_smooth.now.packets : u.batch.packets;
+    std::vector<PictureRef> &pictures = g_smooth.whole ? g_smooth.now.pictures : u.batch.pictures;
+    const uint32_t at = (uint32_t)(g_smooth.whole ? g_smooth.now.data : u.batch.data).size();
     packets.push_back(Packet{path, at, qwords, g_smooth.whole ? g_smooth.from : 0, (int32_t)pictures.size()});
     pictures.push_back(picture);
 }
@@ -461,6 +487,7 @@ static void packet(int path, uint32_t qwords, const PictureRef &picture)
 static void wait_all()
 {
     g_vif_stage.wait();
+    settle_ahead();
     g_pair_stage.wait();
     g_gs_stage.wait();
 }
@@ -483,6 +510,7 @@ void gfx_restart_threads()
     g_vif_stage.restart();
     g_pair_stage.restart();
     g_gs_stage.restart();
+    restart_ahead();
     smooth_restart_threads();
     gs_restart_threads();
 }
@@ -590,18 +618,11 @@ void gfx_picture_wait(GsPicture &p)
 
 static const uint32_t kVuMem = 0x4000;
 alignas(16) static uint8_t g_vu1_micro[kVuMem], g_vu1_mem[kVuMem];
-static Vu g_vu1;
-static struct {
-    uint32_t cl, wl, base, offset, tops, itops, mode, mask;
-    uint32_t row[4], col[4];
-    bool dbf;
-    uint32_t next_pc;
-} g_vif;
-static uint64_t g_programs, g_kicks;
+static uint64_t g_programs;
 static bool g_vu1_stopped;
 
 // See gif_corners. False: it is not one strip, or somebody wants it as it is.
-static bool send_corners(const uint8_t *p, uint32_t qwords)
+static bool send_corners(Unit &u, const uint8_t *p, uint32_t qwords)
 {
     uint32_t tag[4];
     memcpy(tag, p, 16);
@@ -616,18 +637,18 @@ static bool send_corners(const uint8_t *p, uint32_t qwords)
         while (k < loops && in[4 * (each * k + each - 1) + 3] & 0x8000)
             k++;
         if (k == loops) {                           // nor does any other: only what it leaves behind counts
-            ror::sent(SENT_CORNERS_UNSEEN, loops);
+            ror::sent(u, SENT_CORNERS_UNSEEN, loops);
             in += 4 * (size_t)each * (loops - 3);
             loops = 3;
             tag[0] = (tag[0] & ~0x7FFFu) | loops;
         }
     }
-    make_room();
-    Words &to = g_batch.data;
+    make_room(u);
+    Words &to = u.batch.data;
     const size_t at = to.size();
     Packet sent = {1, (uint32_t)at, (uint32_t)(1 + 2 * loops)};
     sent.corners = loops;
-    g_batch.packets.push_back(sent);
+    u.batch.packets.push_back(sent);
     to.resize(at + 4 + 8 * (size_t)loops);
     memcpy(to.data() + at, tag, 16);
     uint32_t *out = to.data() + at + 4;
@@ -656,13 +677,14 @@ static bool send_corners(const uint8_t *p, uint32_t qwords)
 }
 
 // The packet at a quadword of VU1's memory, up to its last tag's data.
-static void kick(Vu &, uint32_t quadword)
+static void kick(Vu &v, uint32_t quadword)
 {
+    Unit &u = static_cast<Unit &>(v);
     const uint32_t all = kVuMem / 16;
-    g_kicks++;
+    u.kicks++;
     uint32_t n = 0;
     for (bool last = false; n < all && !last;) {
-        const uint8_t *p = g_vu1_mem + (quadword + n) % all * 16;
+        const uint8_t *p = u.mem + (quadword + n) % all * 16;
         const uint64_t lo = word(p);
         const uint32_t loops = lo & 0x7FFF, regs = lo >> 60 ? (uint32_t)(lo >> 60) : 16, flg = lo >> 58 & 3;
         n += 1 + (flg == 0 ? loops * regs : flg == 1 ? (loops * regs + 1) / 2 : loops);
@@ -670,38 +692,45 @@ static void kick(Vu &, uint32_t quadword)
     }
     n = std::min(n, all);
     const uint32_t from = quadword % all, part = std::min(n, all - from);
-    if (part != n || !send_corners(g_vu1_mem + 16 * from, n))
-        packet(1, g_vu1_mem + 16 * from, part, g_vu1_mem, n - part);
+    if (part != n || !send_corners(u, u.mem + 16 * from, n))
+        packet(u, 1, u.mem + 16 * from, part, u.mem, n - part);
     FloatMode::again();
 }
 
-static void run_vu1(uint32_t pc)
+// Where the next program finds its data, and where VIF1 puts what comes after.
+static void turn_buffers(Unit &u)
 {
-    g_vu1.top = (uint16_t)g_vif.tops;
-    g_vu1.itop = (uint16_t)g_vif.itops;
-    g_vif.tops = g_vif.dbf ? g_vif.base : (g_vif.base + g_vif.offset) & 0x3FF;
-    g_vif.dbf = !g_vif.dbf;
+    u.top = (uint16_t)u.vif.tops;
+    u.itop = (uint16_t)u.vif.itops;
+    u.vif.tops = u.vif.dbf ? u.vif.base : (u.vif.base + u.vif.offset) & 0x3FF;
+    u.vif.dbf = !u.vif.dbf;
+}
+static void run_vu1(Unit &u, uint32_t pc)
+{
+    turn_buffers(u);
     if (g_skip_programs)
         return;
-    g_programs++;
-    sent(SENT_PROGRAMS, 1);
+    sent(u, SENT_PROGRAMS, 1);
     bool ok;
     {
         FloatMode mode;
-        ok = vu1_run(g_vu1, pc);
+        ok = vu1_run(u, pc);
     }
-    g_vif.next_pc = g_vu1.next_pc;
+    u.vif.next_pc = u.next_pc;
+    if (u.track)
+        return;
+    g_programs++;
     if (!ok && !g_vu1_stopped) {
         g_vu1_stopped = true;
-        log("VU1: program %03X stopped at %03X", pc, g_vu1.bad_pc);
+        log("VU1: program %03X stopped at %03X", pc, u.bad_pc);
     }
 }
 
-static uint32_t unpack_words(uint32_t vn, uint32_t vl, uint32_t num)
+static uint32_t unpack_words(const Vif &vif, uint32_t vn, uint32_t vl, uint32_t num)
 {
     uint32_t n = num;
-    if (g_vif.wl > g_vif.cl)
-        n = g_vif.cl * (num / g_vif.wl) + std::min(num % g_vif.wl, g_vif.cl);
+    if (vif.wl > vif.cl)
+        n = vif.cl * (num / vif.wl) + std::min(num % vif.wl, vif.cl);
     const uint32_t bits = vl == 3 && vn == 3 ? 16 : (32 >> vl) * (vn + 1);
     return (n * bits + 31) / 32;
 }
@@ -740,10 +769,10 @@ template <int BYTES, bool SIGNED, int COUNT> inline __m128i unpacked(const uint8
 // `take`, `given`, `keep` for each cycle: whose bits go to memory; without a mask, all are the data's.
 struct UnpackMask { __m128i take[4], given[4], keep[4]; };
 template <int BYTES, bool SIGNED, int COUNT>
-static void unpack_vectors(const uint8_t *p, uint32_t num, uint32_t to, uint32_t cl, uint32_t wl, const UnpackMask *mask)
+static void unpack_vectors(uint8_t *memory, const uint8_t *p, uint32_t num, uint32_t to, uint32_t cl, uint32_t wl, const UnpackMask *mask)
 {
     enum { STEP = BYTES * COUNT };
-    __m128i *const mem = (__m128i *)g_vu1_mem;
+    __m128i *const mem = (__m128i *)memory;
     if (!mask && (cl == wl || num <= wl) && (to & 0x3FF) + num <= 1024) {   // one after the other: most of them
         __m128i *out = mem + (to & 0x3FF);
         uint32_t n = num;
@@ -787,22 +816,22 @@ template <int BYTES, bool SIGNED> static constexpr decltype(&unpack_vectors<4, f
 
 // The common ones, a vector at a time: nothing added to them, none made up.
 // False: not one of these.
-static bool unpack_fast(uint32_t code, const uint8_t *p, const uint8_t *end)
+static bool unpack_fast(Unit &u, uint32_t code, const uint8_t *p, const uint8_t *end)
 {
     const uint32_t vn = code >> 26 & 3, vl = code >> 24 & 3, imm = code & 0xFFFF;
     const uint32_t num = code >> 16 & 0xFF ? code >> 16 & 0xFF : 256;
-    const uint32_t wl = g_vif.wl ? g_vif.wl : 256, cl = g_vif.cl, bytes = 4 >> vl;
-    const uint32_t to = (imm & 0x3FF) + (imm >> 15 ? g_vif.tops : 0);
-    if (g_vif.mode || cl < wl || vl == 3 || end - p < (ptrdiff_t)(bytes * (vn + 1) * (num - 1) + (vl ? 8 : 16)))
+    const uint32_t wl = u.vif.wl ? u.vif.wl : 256, cl = u.vif.cl, bytes = 4 >> vl;
+    const uint32_t to = (imm & 0x3FF) + (imm >> 15 ? u.vif.tops : 0);
+    if (u.vif.mode || cl < wl || vl == 3 || end - p < (ptrdiff_t)(bytes * (vn + 1) * (num - 1) + (vl ? 8 : 16)))
         return false;
     UnpackMask mask;
     const bool masked = code >> 28 & 1;
     for (uint32_t c = 0; c < 4 && masked; c++) {
         alignas(16) uint32_t t[4], g[4], k[4];
         for (uint32_t i = 0; i < 4; i++) {
-            const uint32_t m = g_vif.mask >> (8 * c + 2 * i) & 3;
+            const uint32_t m = u.vif.mask >> (8 * c + 2 * i) & 3;
             t[i] = m == 0 ? ~0u : 0;
-            g[i] = m == 1 ? g_vif.row[i] : m == 2 ? g_vif.col[c] : 0;
+            g[i] = m == 1 ? u.vif.row[i] : m == 2 ? u.vif.col[c] : 0;
             k[i] = m == 3 ? ~0u : 0;
         }
         mask.take[c] = _mm_load_si128((const __m128i *)t);
@@ -811,19 +840,19 @@ static bool unpack_fast(uint32_t code, const uint8_t *p, const uint8_t *end)
     }
     const bool usn = imm >> 14 & 1;
     const auto *const all = vl == 0 ? kUnpack<4, false> : vl == 1 ? (usn ? kUnpack<2, false> : kUnpack<2, true>) : usn ? kUnpack<1, false> : kUnpack<1, true>;
-    all[vn](p, num, to, cl, wl, masked ? &mask : nullptr);
+    all[vn](u.mem, p, num, to, cl, wl, masked ? &mask : nullptr);
     return true;
 }
 
-static void unpack(uint32_t code, const uint8_t *p, const uint8_t *end)
+static void unpack(Unit &u, uint32_t code, const uint8_t *p, const uint8_t *end)
 {
-    if (unpack_fast(code, p, end))
+    if (unpack_fast(u, code, p, end))
         return;
     const uint32_t vn = code >> 26 & 3, vl = code >> 24 & 3, imm = code & 0xFFFF;
     const uint32_t num = code >> 16 & 0xFF ? code >> 16 & 0xFF : 256;
     const bool masked = code >> 28 & 1, usn = imm >> 14 & 1;
-    const uint32_t wl = g_vif.wl ? g_vif.wl : 256, cl = g_vif.cl;
-    uint32_t to = (imm & 0x3FF) + (imm >> 15 ? g_vif.tops : 0);
+    const uint32_t wl = u.vif.wl ? u.vif.wl : 256, cl = u.vif.cl;
+    uint32_t to = (imm & 0x3FF) + (imm >> 15 ? u.vif.tops : 0);
     const uint32_t bytes = vl == 3 ? 2 : 4 >> vl;
     uint32_t cycle = 0;
     for (uint32_t n = 0; n < num; n++) {
@@ -858,18 +887,18 @@ static void unpack(uint32_t code, const uint8_t *p, const uint8_t *end)
                 p += bytes * (vn + 1);
             }
         }
-        uint32_t *out = (uint32_t *)(g_vu1_mem + (to & 0x3FF) * 16);
+        uint32_t *out = (uint32_t *)(u.mem + (to & 0x3FF) * 16);
         for (uint32_t k = 0; k < 4; k++) {
-            const uint32_t m = masked ? g_vif.mask >> (8 * std::min(cycle, 3u) + 2 * k) & 3 : 0;
+            const uint32_t m = masked ? u.vif.mask >> (8 * std::min(cycle, 3u) + 2 * k) & 3 : 0;
             if (m == 1) {
-                out[k] = g_vif.row[k];
+                out[k] = u.vif.row[k];
             } else if (m == 2) {
-                out[k] = g_vif.col[std::min(cycle, 3u)];
+                out[k] = u.vif.col[std::min(cycle, 3u)];
             } else if (m == 0) {
-                if (g_vif.mode && vl != 3) {
-                    v[k] += g_vif.row[k];
-                    if (g_vif.mode == 2)
-                        g_vif.row[k] = v[k];
+                if (u.vif.mode && vl != 3) {
+                    v[k] += u.vif.row[k];
+                    if (u.vif.mode == 2)
+                        u.vif.row[k] = v[k];
                 }
                 out[k] = v[k];
             }
@@ -883,83 +912,139 @@ static void unpack(uint32_t code, const uint8_t *p, const uint8_t *end)
     }
 }
 
-static void vif1(const Words &data, const std::vector<Packet> &refs, const std::vector<PictureRef> &pictures)
+// A chain's words, with the packets that came by reference.
+struct VifChain {
+    const uint32_t *begin, *end;
+    const Packet *refs;
+    size_t many;
+    const PictureRef *pictures;
+};
+enum { NEW_VERTICES = 476 };        // where the first quadword of a model's next vertices goes (vu1.cpp: POSITION)
+
+static void mark_unpack(Unit &u, uint32_t code)
 {
-    size_t ref = 0;
-    const uint32_t *w = data.data(), *end = w + data.size();
-    uint32_t next = refs.empty() ? ~0u : refs[0].at;
+    const uint32_t imm = code & 0xFFFF, num = code >> 16 & 0xFF ? code >> 16 & 0xFF : 256, wl = u.vif.wl ? u.vif.wl : 256;
+    const uint32_t keeps = u.vif.mask & u.vif.mask >> 1 & 0x55555555;
+    uint32_t to = (imm & 0x3FF) + (imm >> 15 ? u.vif.tops : 0);
+    for (uint32_t n = 0; n < num; n += wl, to += std::max(u.vif.cl, wl)) {
+        const uint32_t row = std::min(num - n, wl);
+        if (code >> 28 & 1 && keeps)
+            u.track->reads(to, row);
+        u.track->writes(to, row);
+    }
+}
+
+// The codes that only set something. False: another one.
+static bool set_vif(Vif &vif, uint32_t op, uint32_t imm, const uint32_t *&w, uint32_t left)
+{
+    switch (op) {
+    case 0x01: vif.cl = imm & 0xFF; vif.wl = imm >> 8; break;
+    case 0x02: vif.offset = imm & 0x3FF; vif.dbf = false; vif.tops = vif.base; break;
+    case 0x03: vif.base = imm & 0x3FF; break;
+    case 0x04: vif.itops = imm & 0x3FF; break;
+    case 0x05: vif.mode = imm & 3; break;
+    case 0x06: case 0x07: case 0x10: case 0x11: case 0x13: break;
+    case 0x20: if (left) vif.mask = *w++; break;
+    case 0x30: case 0x31:
+        if (left >= 4)
+            memcpy(op == 0x30 ? vif.row : vif.col, w, 16);
+        w += std::min(4u, left);
+        break;
+    default: return false;
+    }
+    return true;
+}
+
+// From `w` on, up to the end or until `step` says so: it is asked where new vertices come, and may go on elsewhere; and after
+// each program.
+template <class Step> static void vif1(Unit &u, const VifChain &c, const uint32_t *&w, size_t &ref, Step &step)
+{
+    const uint32_t *const end = c.end;
+    uint32_t next = ref < c.many ? c.refs[ref].at : ~0u;
     const auto reach = [&](uint32_t at) {           // the packets that begin up to there
-        while (ref < refs.size() && refs[ref].at <= at)
-            g_smooth.from = refs[ref++].from;
-        next = ref < refs.size() ? refs[ref].at : ~0u;
+        while (ref < c.many && c.refs[ref].at <= at)
+            if (const uint32_t from = c.refs[ref++].from; !u.track)
+                g_smooth.from = from;
+        next = ref < c.many ? c.refs[ref].at : ~0u;
     };
     static bool reported;
     while (w < end) {
         const uint32_t code = *w++, op = code >> 24 & 0x7F, imm = code & 0xFFFF, num = code >> 16 & 0xFF;
         if (!op) {                                  // a NOP: a good part of the codes only fill up a quadword
             if (w == end)
-                reach((uint32_t)(data.size() - 1));
+                reach((uint32_t)(end - c.begin - 1));
             continue;
         }
-        if ((uint32_t)(w - 1 - data.data()) >= next)
-            reach((uint32_t)(w - 1 - data.data()));
+        if ((uint32_t)(w - 1 - c.begin) >= next)
+            reach((uint32_t)(w - 1 - c.begin));
         const uint32_t left = (uint32_t)(end - w);
         if (g_trace) {
             send_batch();
             fprintf(g_trace, "vif %02X num %02X imm %04X  cl%u wl%u mode%u mask%X tops %X  next %08X %08X %08X %08X\n", op, num, imm,
-                    g_vif.cl, g_vif.wl, g_vif.mode, g_vif.mask, g_vif.tops, left > 0 ? w[0] : 0, left > 1 ? w[1] : 0,
+                    u.vif.cl, u.vif.wl, u.vif.mode, u.vif.mask, u.vif.tops, left > 0 ? w[0] : 0, left > 1 ? w[1] : 0,
                     left > 2 ? w[2] : 0, left > 3 ? w[3] : 0);
         }
         if ((op & 0x60) == 0x60) {
-            const uint32_t size = unpack_words(code >> 26 & 3, code >> 24 & 3, num ? num : 256);
-            sent(SENT_UNPACKED, num ? num : 256);
-            unpack(code, (const uint8_t *)w, (const uint8_t *)end);
+            if (imm == NEW_VERTICES) {
+                const uint32_t *there = w - 1;
+                if (step.vertices(there, ref)) {
+                    w = there;
+                    next = ref < c.many ? c.refs[ref].at : ~0u;
+                    continue;
+                }
+            }
+            if (u.track)
+                mark_unpack(u, code);
+            const uint32_t size = unpack_words(u.vif, code >> 26 & 3, code >> 24 & 3, num ? num : 256);
+            sent(u, SENT_UNPACKED, num ? num : 256);
+            unpack(u, code, (const uint8_t *)w, (const uint8_t *)end);
             if (g_trace)                            // what it wrote, as floats and words
-                for (uint32_t i = 0, to = (imm & 0x3FF) + (imm >> 15 ? g_vif.tops : 0); i < std::min(num, 20u); i++, to++) {
+                for (uint32_t i = 0, to = (imm & 0x3FF) + (imm >> 15 ? u.vif.tops : 0); i < std::min(num, 20u); i++, to++) {
                     uint32_t q[4];
                     float v[4];
-                    memcpy(q, g_vu1_mem + (to & 0x3FF) * 16, 16);
+                    memcpy(q, u.mem + (to & 0x3FF) * 16, 16);
                     memcpy(v, q, 16);
                     fprintf(g_trace, "  vu %03X  %08X %08X %08X %08X  %g %g %g %g\n", to & 0x3FF, q[0], q[1], q[2], q[3], v[0], v[1], v[2], v[3]);
                 }
             w += std::min(size, left);
             continue;
         }
+        if (set_vif(u.vif, op, imm, w, left))
+            continue;
         switch (op) {
-        case 0x01: g_vif.cl = imm & 0xFF; g_vif.wl = imm >> 8; break;
-        case 0x02: g_vif.offset = imm & 0x3FF; g_vif.dbf = false; g_vif.tops = g_vif.base; break;
-        case 0x03: g_vif.base = imm & 0x3FF; break;
-        case 0x04: g_vif.itops = imm & 0x3FF; break;
-        case 0x05: g_vif.mode = imm & 3; break;
-        case 0x06: case 0x07: case 0x10: case 0x11: case 0x13: break;
-        case 0x14: case 0x15: run_vu1(imm); break;
-        case 0x17: run_vu1(g_vif.next_pc); break;
-        case 0x20: if (left) g_vif.mask = *w++; break;
-        case 0x30: case 0x31:
-            if (left >= 4)
-                memcpy(op == 0x30 ? g_vif.row : g_vif.col, w, 16);
-            w += std::min(4u, left);
+        case 0x14: case 0x15: case 0x17:
+            run_vu1(u, op == 0x17 ? u.vif.next_pc : imm);
+            if (step.ran(w, ref))
+                return;
             break;
         case 0x4A: {
+            if (u.track) {                          // not before its turn
+                u.track->lost = true;
+                return;
+            }
             const uint32_t n = std::min(2 * (num ? num : 256), left);
             for (uint32_t k = 0; k < n; k++)
                 memcpy(g_vu1_micro + ((imm & 0x7FF) * 8 + 4 * k) % kVuMem, w + k, 4);
-            g_vu1.new_code();
+            u.new_code();
             vu1_new_code();
             w += n;
             break;
         }
         case 0x50: case 0x51: {
-            if (ref < refs.size() && refs[ref].picture >= 0 && refs[ref].at == (uint32_t)(w - data.data())) {
-                packet(2, refs[ref].qwords, pictures[(size_t)refs[ref].picture]);
+            if (ref < c.many && c.refs[ref].picture >= 0 && c.refs[ref].at == (uint32_t)(w - c.begin)) {
+                packet(u, 2, c.refs[ref].qwords, c.pictures[(size_t)c.refs[ref].picture]);
                 break;
             }
             const uint32_t n = std::min(4 * (imm ? imm : 65536), left);
-            packet(2, w, n / 4);
+            packet(u, 2, w, n / 4);
             w += n;
             break;
         }
         default:
+            if (u.track) {
+                u.track->lost = true;
+                return;
+            }
             if (!reported) {
                 reported = true;
                 log("VIF1: unknown code %08X, %u words before the end", code, left);
@@ -967,6 +1052,396 @@ static void vif1(const Words &data, const std::vector<Packet> &refs, const std::
             return;
         }
     }
+}
+
+// ---- another processor goes ahead
+//
+// VU1's programs are the longest work of a vsync on a PS Vita, and all of one thread, for each finds in VU1's memory what
+// those before it left. What it finds is nearly always what came with the same model, though. So a thread of the lowest
+// priority, for a processor that has nothing to do, looks where in the chain new vertices begin, some way ahead, and goes on
+// from there with a memory of its own: as VU1's was when it was asked, with the values that the programs in between copy to
+// their places (vu1_replay). It notes what its programs read that they had not written (VuTrack). When VU1's thread comes
+// to that place, those have to be in the true memory as they were in the other; then all is taken over, the packets and the
+// memory, and VU1's thread goes on where the other one ended. If not it does everything itself, as it would have.
+class Ahead {
+public:
+    bool wanted() const { return g_opt.ahead && !Stage::inline_jobs && !g_smooth.whole && !g_trace && !g_skip_programs && vu1_known(g_vu1); }
+    void begin(const VifChain &c) { m_chain = c; }
+    // For vif1(): VU1's thread is where new vertices come. True: it goes on elsewhere.
+    bool vertices(const uint32_t *&w, size_t &ref)
+    {
+        if (m_check_end)
+            return false;
+        int state = m_state.load(std::memory_order_acquire);
+        if (state != IDLE && !m_dropped) {
+            // To compare all that can be, it waits for what the other one says.
+            while (g_opt.ahead == 2 && state != DONE && !m_cut.load(std::memory_order_acquire))
+                state = m_state.load(std::memory_order_acquire);
+            const uint32_t *const cut = m_cut.load(std::memory_order_acquire);
+            if (cut && w == cut)
+                return take(w, ref);
+            if (cut && w > cut) {
+                sent(SENT_AHEAD_LATE, 1);
+                drop();
+            } else if (!cut && state == DONE) {
+                sent(SENT_AHEAD_UNKNOWN, 1);
+                m_state = state = IDLE;
+            }
+        }
+        if (m_dropped && state == DONE)
+            forget();
+        if (m_state == IDLE && m_chain.end - w > LEAST)
+            give(w, ref);
+        return false;
+    }
+    bool ran(const uint32_t *w, size_t)
+    {
+        if (m_check_end && w == m_check_end)
+            compare();
+        return false;
+    }
+    // The chain is done, and `job` with it: the other thread may still read it.
+    void end(Job &job)
+    {
+        if (m_check_end)
+            compare();
+        if (m_state == IDLE)
+            return;
+        if (!m_dropped) {
+            sent(SENT_AHEAD_LATE, 1);
+            drop();
+        }
+        if (m_state.load(std::memory_order_acquire) == DONE)
+            return forget();
+        if (m_held.data.size() == 0) {
+            m_held.data.swap(job.data);
+            m_held.packets.swap(job.packets);
+            m_held.pictures.swap(job.pictures);
+        }
+    }
+    void settle()                       // it does nothing any more
+    {
+        if (m_state == IDLE)
+            return;
+        std::unique_lock<std::mutex> hold(m_lock);
+        wait_until(m_done, hold, [&] { return m_state == DONE; });
+        forget();
+    }
+    void restart()                      // after a fork, settled
+    {
+        new (&m_lock) std::mutex;
+        new (&m_work) std::condition_variable;
+        new (&m_done) std::condition_variable;
+        m_started = false;
+    }
+
+private:
+    enum { LEAD = 6000, LEAST = 4 * LEAD };     // words: so far ahead, and so many left at least
+    enum { IDLE, GIVEN, DONE };
+    std::mutex m_lock;
+    std::condition_variable m_work, m_done;
+    std::atomic<int> m_state{IDLE};
+    std::atomic<const uint32_t *> m_cut{nullptr};       // where it begins, once it knows
+    std::atomic<bool> m_enough{false};                  // VU1's thread is there, or past it
+    bool m_started = false, m_dropped = false;
+    VifChain m_chain{};
+    Job m_held;
+    const uint32_t *m_from = nullptr, *m_end = nullptr, *m_check_end = nullptr;
+    size_t m_ref = 0;
+    Vif m_cut_vif{};
+    Unit m_unit{};
+    VuTrack m_track{};
+    alignas(16) uint8_t m_guess[kVuMem], m_mem[kVuMem], m_check[kVuMem];
+
+    static bool own(uint32_t q) { return (q >= VuTrack::SCRATCH && q < VuTrack::SCRATCH_END) || (q >= VuTrack::KEPT && q < VuTrack::KEPT_END); }
+    void drop()
+    {
+        m_dropped = true;
+        m_enough = true;
+    }
+    void forget()
+    {
+        m_dropped = false;
+        m_state = IDLE;
+        m_held.data.clear();
+        m_held.packets.clear();
+        m_held.pictures.clear();
+    }
+    void give(const uint32_t *w, size_t ref)
+    {
+        m_from = w;
+        m_ref = ref;
+        m_unit.vif = g_vu1.vif;
+        memcpy(m_guess, g_vu1_mem, sizeof m_guess);
+        m_cut = nullptr;
+        m_enough = false;
+        sent(SENT_AHEAD_GIVEN, 1);
+        std::lock_guard<std::mutex> hold(m_lock);
+        m_state = GIVEN;
+        if (!m_started) {
+            m_started = true;
+            std::thread([this] { loop(); }).detach();
+        }
+        m_work.notify_one();
+    }
+
+    // ---- the other thread's
+    void loop()
+    {
+        room_thread("ahead");
+        spent_begin(SPENT_T_AHEAD, SPENT_IDLE);
+        after_all_others();
+        std::unique_lock<std::mutex> hold(m_lock);
+        for (;;) {
+            wait_until(m_work, hold, [&] { return m_state == GIVEN; });
+            hold.unlock();
+            {
+                const Spend time(SPENT_VU);
+                run();
+            }
+            hold.lock();
+            m_state.store(DONE, std::memory_order_release);
+            m_done.notify_all();
+        }
+    }
+    struct Until {
+        Ahead &a;
+        bool vertices(const uint32_t *&, size_t &) { return false; }
+        bool ran(const uint32_t *w, size_t)
+        {
+            return a.m_track.lost || a.m_enough.load(std::memory_order_relaxed) || (g_opt.ahead == 2 && w - a.m_cut.load(std::memory_order_relaxed) >= LEAD);
+        }
+    };
+    void run()
+    {
+        Unit &u = m_unit;
+        u.micro = g_vu1_micro;
+        u.micro_mask = g_vu1.micro_mask;
+        u.mem_mask = g_vu1.mem_mask;
+        u.xgkick = kick;
+        u.track = nullptr;
+        u.mem = m_guess;
+        m_track = VuTrack{};
+        const uint32_t *w = m_from;
+        if (!look_ahead(u, w))
+            return;
+        m_cut_vif = u.vif;
+        memcpy(m_mem, m_guess, sizeof m_mem);
+        for (uint32_t q = VuTrack::SCRATCH; q < VuTrack::KEPT_END; q++)
+            for (int k = 0; k < 4 && own(q); k++)
+                ((VuReg *)m_mem)[q].u[k] = VuTrack::NOTHING;
+        memset(u.count, 0, sizeof u.count);
+        u.batch.data.clear();
+        u.batch.packets.clear();
+        u.batch.pictures.clear();
+        u.kicks = 0;
+        u.mem = m_mem;
+        u.track = &m_track;
+        m_cut.store(w, std::memory_order_release);
+        Until until{*this};
+        vif1(u, m_chain, w, m_ref, until);
+        m_end = w;
+    }
+    // From `w` to the first new vertices that are LEAD further, and all of VIF1's state and what may matter of VU1's memory on
+    // the way. False: a code that it does not know, or none come.
+    bool look_ahead(Unit &u, const uint32_t *&w)
+    {
+        const VifChain &c = m_chain;
+        while (w < c.end) {
+            const uint32_t code = *w++, op = code >> 24 & 0x7F, imm = code & 0xFFFF, num = code >> 16 & 0xFF, left = (uint32_t)(c.end - w);
+            if (!op)
+                continue;
+            while (m_ref < c.many && c.refs[m_ref].at <= (uint32_t)(w - 1 - c.begin))
+                m_ref++;
+            if ((op & 0x60) == 0x60) {
+                if (imm == NEW_VERTICES && w - 1 - m_from >= LEAD) {
+                    w--;
+                    return true;
+                }
+                // Not the vertices and what the strips are made of: the next ones bring their own.
+                enum { MODEL = NEW_VERTICES, MODEL_END = VuTrack::SCRATCH, LIST = 40 };
+                const bool passes = imm >> 15 ? (imm & 0x3FF) >= LIST : (imm & 0x3FF) >= MODEL && (imm & 0x3FF) < MODEL_END;
+                if (!passes)
+                    unpack(u, code, (const uint8_t *)w, (const uint8_t *)c.end);
+                w += std::min(unpack_words(u.vif, code >> 26 & 3, code >> 24 & 3, num ? num : 256), left);
+                continue;
+            }
+            if (set_vif(u.vif, op, imm, w, left))
+                continue;
+            if (op == 0x14 || op == 0x15) {
+                turn_buffers(u);
+                if (m_enough.load(std::memory_order_relaxed) || !vu1_replay(u, imm))
+                    return false;
+            } else if (op == 0x50 || op == 0x51) {
+                if (!(m_ref < c.many && c.refs[m_ref].picture >= 0 && c.refs[m_ref].at == (uint32_t)(w - c.begin)))
+                    w += std::min(4 * (imm ? imm : 65536), left);
+            } else {
+                return false;
+            }
+        }
+        return false;
+    }
+    static void after_all_others()
+    {
+#ifdef __vita__
+        SceKernelThreadInfo info = {};
+        info.size = sizeof info;
+        if (sceKernelGetThreadInfo(sceKernelGetThreadId(), &info) >= 0)
+            sceKernelChangeThreadPriority(sceKernelGetThreadId(), std::min(191, (int)info.currentPriority + 16));
+#endif
+    }
+
+    // ---- VU1's thread again
+    // Whether what the other one read that it had not written is so in the true memory.
+    bool holds() const
+    {
+        const Vif &a = m_cut_vif, &b = g_vu1.vif;
+        if (memcmp(&a, &b, offsetof(Vif, next_pc)))
+            return false;
+        const VuReg *const is = (const VuReg *)g_vu1_mem, *const was = (const VuReg *)m_guess;
+        for (uint32_t w = 0; w < 32; w++)
+            for (uint32_t bits = m_track.need[0][w] | m_track.need[1][w]; bits; bits &= bits - 1) {
+                const uint32_t bit = (uint32_t)__builtin_ctz(bits), q = 32 * w + bit;
+                if (own(q) || (m_track.need[0][w] >> bit & 1 && memcmp(is[q].u, was[q].u, 12)) || (m_track.need[1][w] >> bit & 1 && is[q].u[3] != was[q].u[3])) {
+                    static uint32_t told[32];
+                    if (!(told[w] >> bit & 1)) {
+                        told[w] |= 1u << bit;
+                        log("ahead: VU1's memory at %u was not as thought", q);
+                    }
+                    return false;
+                }
+            }
+        return true;
+    }
+    void write(uint8_t *to) const
+    {
+        const VuReg *const from = (const VuReg *)m_mem;
+        VuReg *const out = (VuReg *)to;
+        for (uint32_t w = 0; w < 32; w++) {
+            const uint32_t xyz = m_track.wrote[0][w], last = m_track.wrote[1][w];
+            for (uint32_t bits = xyz | last; bits; bits &= bits - 1) {
+                const uint32_t bit = (uint32_t)__builtin_ctz(bits), q = 32 * w + bit;
+                if (own(q))
+                    continue;
+                if (xyz & last & 1u << bit)
+                    out[q] = from[q];
+                else if (xyz >> bit & 1)
+                    memcpy(out[q].u, from[q].u, 12);
+                else
+                    out[q].u[3] = from[q].u[3];
+            }
+        }
+        for (uint32_t q = VuTrack::SCRATCH; q < VuTrack::KEPT_END; q == VuTrack::SCRATCH_END - 1 ? q = VuTrack::KEPT : q++)
+            for (int k = 0; k < 4; k++)
+                if (from[q].u[k] != VuTrack::NOTHING)
+                    out[q].u[k] = from[q].u[k];
+    }
+    bool take(const uint32_t *&w, size_t &ref)
+    {
+        m_enough = g_opt.ahead != 2;
+        if (m_state.load(std::memory_order_acquire) != DONE) {
+            const Spend time(SPENT_WAIT);
+            const uint32_t since = spent_now();
+            while (m_state.load(std::memory_order_acquire) != DONE && spent_now() - since < 30) {}      // it ends with the program that it is at
+            std::unique_lock<std::mutex> hold(m_lock);
+            wait_until(m_done, hold, [&] { return m_state == DONE; });
+        }
+        if (m_track.lost || !holds()) {
+            sent(m_track.lost ? SENT_AHEAD_UNKNOWN : SENT_AHEAD_CHANGED, 1);
+            forget();
+            return false;
+        }
+        sent(SENT_AHEAD_TAKEN, 1);
+        sent(SENT_AHEAD, m_unit.count[SENT_PROGRAMS]);
+        send_batch();
+        if (g_opt.ahead == 2) {             // do it all the same, and compare
+            memcpy(m_check, g_vu1_mem, sizeof m_check);
+            write(m_check);
+            m_check_end = m_end;
+            g_keep_batch = true;
+            return false;
+        }
+        write(g_vu1_mem);
+        g_vu1.vif = m_unit.vif;
+        g_vu1.next_pc = m_unit.next_pc;
+        g_vu1.kicks += m_unit.kicks;
+        g_programs += m_unit.count[SENT_PROGRAMS];
+        const struct { SentPart part; uint32_t many; } counts[] = {{SENT_PLACED, m_track.placed}, {SENT_LIT, m_track.lit}, {SENT_CORNERS, m_track.corners}, {SENT_CORNERS_SLOW, m_track.slow},
+            {SENT_CORNERS_NEAR, m_track.near_edge}, {SENT_CUT, m_track.cut}, {SENT_PROGRAMS, m_unit.count[SENT_PROGRAMS]},
+            {SENT_UNPACKED, m_unit.count[SENT_UNPACKED]}, {SENT_CORNERS_UNSEEN, m_unit.count[SENT_CORNERS_UNSEEN]}};
+        for (const auto &c : counts)
+            sent(c.part, c.many);
+        std::swap(g_batch, m_unit.batch);
+        send_batch();
+        w = m_end;
+        ref = m_ref;
+        forget();
+        return true;
+    }
+    // --ahead check: VU1's thread did the same itself.
+    void compare()
+    {
+        m_check_end = nullptr;
+        g_keep_batch = false;
+        const Job &a = g_batch, &b = m_unit.batch;
+        const char *what = memcmp(m_check, g_vu1_mem, sizeof m_check) ? "VU1's memory" : memcmp(&g_vu1.vif, &m_unit.vif, sizeof(Vif)) ? "VIF1's state"
+            : a.packets.size() != b.packets.size() ? "how many packets" : nullptr;
+        for (size_t k = 0; k < a.packets.size() && !what; k++)
+            if (!same(a, a.packets[k], b, b.packets[k]))
+                what = "a packet";
+        static uint32_t good, bad;
+        what ? bad++ : good++;
+        if (what && bad <= 20)
+            log("ahead: not the same: %s", what);
+        if ((good + bad) % 2000 == 0)
+            log("ahead: compared %u times, %u not the same", good + bad, bad);
+        send_batch();
+        forget();
+    }
+    static bool same(const Job &a, const Packet &p, const Job &b, const Packet &q)
+    {
+        if (p.path != q.path || p.qwords != q.qwords || p.corners != q.corners || (p.picture < 0) != (q.picture < 0))
+            return false;
+        if (p.picture >= 0)
+            return a.pictures[(size_t)p.picture] == b.pictures[(size_t)q.picture];
+        const uint32_t *x = a.data.data() + p.at, *y = b.data.data() + q.at;
+        const uint32_t each = x[1] >> 28, regs = x[2] & 0xFFFF;
+        // Nobody reads what lies beside a strip's fog, nor beside its texture place, and the program leaves there what was.
+        const bool strip = p.path == 1 && !p.corners && each == 4 && of_corners(regs, 4) && (regs & 15) == 0xA && p.qwords >= 1 + 4 * (x[0] & 0x7FFF);
+        for (uint32_t w = 0; w < (p.corners ? 4 + 8 * p.corners : 4 * p.qwords); w++) {
+            const uint32_t in = (w - 4) % 16;
+            if (x[w] != y[w] && !(strip && w >= 4 && w < 4 + 16 * (x[0] & 0x7FFF) && (in < 3 || in == 7)))
+                return false;
+        }
+        return true;
+    }
+};
+static Ahead &g_ahead = *new Ahead;     // never destroyed: its thread sleeps in it at the exit
+static void settle_ahead() { g_ahead.settle(); }
+static void restart_ahead() { g_ahead.restart(); }
+
+struct Alone {
+    bool vertices(const uint32_t *&, size_t &) { return false; }
+    bool ran(const uint32_t *, size_t) { return false; }
+};
+static void vif1(Unit &u, const Words &data, const std::vector<Packet> &refs, const std::vector<PictureRef> &pictures)
+{
+    const VifChain c = {data.data(), data.data() + data.size(), refs.data(), refs.size(), pictures.data()};
+    const uint32_t *w = c.begin;
+    size_t ref = 0;
+    Alone alone;
+    vif1(u, c, w, ref, alone);
+}
+static void vif1(Job &j)
+{
+    if (!g_ahead.wanted())
+        return vif1(g_vu1, j.data, j.packets, j.pictures);
+    const VifChain c = {j.data.data(), j.data.data() + j.data.size(), j.packets.data(), j.packets.size(), j.pictures.data()};
+    const uint32_t *w = c.begin;
+    size_t ref = 0;
+    g_ahead.begin(c);
+    vif1(g_vu1, c, w, ref, g_ahead);
+    g_ahead.end(j);
 }
 
 // ------------------------------------------------------------ DMA
@@ -1250,7 +1725,7 @@ void dma_chain(int channel, uint32_t tag, bool tte)
             g_smooth.whole = g_smooth.on;
             {
                 const Timed time(T_VIF);
-                vif1(j.data, j.packets, j.pictures);
+                vif1(j);
             }
             if (g_smooth.whole)
                 send_frame();
@@ -1288,7 +1763,7 @@ void gfx_report()
         std::this_thread::sleep_for(std::chrono::milliseconds(5));
     const bool idle = g_vif_stage.idle() && g_gs_stage.idle();
     log("GS: %llu pixels; VU1: %llu programs, %llu packets; GIF tags by path: %llu %llu %llu%s",
-        idle ? (unsigned long long)gs_pixels_drawn() : 0ull, (unsigned long long)g_programs, (unsigned long long)g_kicks,
+        idle ? (unsigned long long)gs_pixels_drawn() : 0ull, (unsigned long long)g_programs, (unsigned long long)g_vu1.kicks,
         (unsigned long long)g_gif_tags[1], (unsigned long long)g_gif_tags[2], (unsigned long long)g_gif_tags[3],
         idle ? "" : " (still at work)");
     if (getenv("ROR_PACE"))

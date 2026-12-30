@@ -46,7 +46,7 @@ enum SpentPart {
     SPENT_PIXELS,           // the software GS's threads, drawing
     SPENT_PARTS
 };
-enum SpentThread { SPENT_T_GAME, SPENT_T_VU, SPENT_T_BETWEEN, SPENT_T_GS, SPENT_T_FILM, SPENT_T_CARD, SPENT_T_PIXELS, SPENT_THREADS = SPENT_T_PIXELS + 16 };
+enum SpentThread { SPENT_T_GAME, SPENT_T_VU, SPENT_T_BETWEEN, SPENT_T_GS, SPENT_T_FILM, SPENT_T_CARD, SPENT_T_AHEAD, SPENT_T_PIXELS, SPENT_THREADS = SPENT_T_PIXELS + 16 };
 
 inline uint32_t spent_now()                 // microseconds
 {
@@ -117,6 +117,9 @@ enum SentPart {
     SENT_CORNERS_SLOW,      // and those that the quicker loops did not take
     SENT_CUT,               // triangles that were cut
     SENT_CORNERS_UNSEEN,    // of strips that draw nothing at all (gif.cpp: send_corners)
+    SENT_AHEAD,             // programs that another processor did before their turn (gif.cpp: Ahead)
+    SENT_AHEAD_GIVEN, SENT_AHEAD_TAKEN,     // how often it was asked, and its work was good; if not, because
+    SENT_AHEAD_CHANGED, SENT_AHEAD_LATE, SENT_AHEAD_UNKNOWN,    // VU1's memory was another, it came too late, or found what it does not know
     SENT_PARTS
 };
 inline std::atomic<uint32_t> g_sent[SENT_PARTS];

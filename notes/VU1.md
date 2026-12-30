@@ -42,6 +42,22 @@ packet sent later in the same program. It counts those kicks apart.
 | 3DC, 3DE strip | 424, 415 | 128, 121 |
 | 3DC in a strip with 1 corner in 12 outside | 2093 | 773 |
 
+## Two processors for one unit (`--ahead on`, off by default)
+
+VU1's programs come one after the other, and each finds in VU1's memory what those before it left. On a PS Vita they are the
+longest work of a vsync, and one thread's. With `--ahead on` a second thread, of the lowest priority, looks for a place some
+6000 words further in the chain where new vertices begin (an UNPACK to 476), and goes on from there with a memory of its own
+(`gif.cpp`: `Ahead`). That memory is VU1's when it was asked, with what the lists in between copy to its places
+(`vu1_replay`): mostly the matrices and the material. Nobody knows yet that it is the right one. So each routine says what it
+reads and writes (`VuTrack`), and when VU1's thread comes to that place, all that the other one read and had not written has to
+be in the true memory bit for bit. Then its packets and its writes are taken over; if not, VU1's thread does the programs itself.
+A routine that is not in `vu1.cpp`, or new program code, ends it.
+
+`arith` runs each routine again with all that it does not name made anything else. `--target ahead` sends made-up chains with
+and without, and `rorahead.vpk` does it on a Vita, with times. With the game, `--ahead check` does everything twice and says
+`ahead: compared N times, M not the same`: M has to be 0. In the log: `time: ahead of VU1 each vsync: ...`, and once for each place,
+`ahead: VU1's memory at Q was not as thought`, which costs time and nothing else.
+
 ## Its memory (addresses in quadwords)
 
 | Place | What |

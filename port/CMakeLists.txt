@@ -567,6 +567,23 @@ if(VITA)
         FILE ${ROR_GEN}/icon0.png sce_sys/icon0.png)
 endif()
 
+# `cmake --build DIR --target ahead && DIR/ahead`: VU1's programs done before their turn by another processor
+# (tests/ahead.cpp). On a Vita the target is rorahead.vpk, a package to install: it needs no disc.
+if(NOT WIN32)
+    add_executable(ahead EXCLUDE_FROM_ALL tests/ahead.cpp tests/no_gl.cpp src/host/vu.cpp src/host/vu1.cpp src/host/gs.cpp src/host/stage.cpp)
+    target_compile_features(ahead PRIVATE cxx_std_17)
+    target_include_directories(ahead PRIVATE ${ROR_ROOT}/include src src/host)
+    target_compile_definitions(ahead PRIVATE TARGET_PC)
+    target_compile_options(ahead PRIVATE -Wall -Wextra -Wno-unused-parameter ${ROR_ARM_OPTIONS} ${ROR_FLOAT_OPTIONS} -O2 -fno-math-errno -fno-trapping-math)
+    target_link_libraries(ahead PRIVATE Threads::Threads m)
+    if(VITA)
+        target_link_libraries(ahead PRIVATE -Wl,--whole-archive pthread -Wl,--no-whole-archive ScePower_stub)
+        vita_create_self(ahead.bin ahead)
+        vita_create_vpk(rorahead.vpk RORP00004 ahead.bin VERSION 01.00 NAME "Rule of Rose (port): VU1 test"
+            FILE ${ROR_GEN}/icon0.png sce_sys/icon0.png)
+    endif()
+endif()
+
 # `cmake --build DIR --target sent && DIR/sent`: the pictures that the game sends by
 # reference, drawn as if each had been copied (tests/sent.cpp).
 if(NOT WIN32 AND NOT VITA AND NOT ROR_MOVED)
