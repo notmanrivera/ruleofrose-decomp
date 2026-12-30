@@ -10,6 +10,7 @@
 #include "arith.h"
 #include "host/gsgl.h"
 
+#include <math.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <sys/stat.h>
@@ -400,8 +401,142 @@ static bool at_once(uint32_t seed)
     return !other && corners && shown;
 }
 
+// A vsync of a room full of people, by the numbers of the game's log for the one that a PS Vita takes longest for (its strips
+// not cut, each vsync): 3347 programs, 154164 quadwords unpacked, 17565 vertices, 10078 of them lit, 31681 corners, 4794 in strips
+// that may need cutting, 7910 of no triangle that shows, 188 triangles cut. Tubes, for limbs, so that what shows and what does
+// not lies together; each vertex belongs to nearly two corners, and most strips have one colour for all.
+struct Room : Made {
+    enum { ALONG = 5, ROUND = 8 };              // vertices of a piece
+    explicit Room(uint32_t seed) : Made(seed)
+    {
+        for (int k = 0; k < 440; k++) {
+            if (k % 48 == 0)
+                scene();
+            if (k % 7 == 0) {
+                registers();
+                surface();
+            }
+            piece(k % 7 < 4, k % 20 < 3, k);
+        }
+    }
+    void surface()
+    {
+        const size_t l = list(458);
+        q(0x168, 0x3F800000, 0, 0);
+        q(0x3DC, 0, 0, 0);
+        q(0, 4u << 28 | (4u | 1u << 3 | 1u << 4) << 15 | 1u << 14, 0, 0);
+        q(0, 0, 0, 0);
+        close(l);
+    }
+    void piece(bool has_light, bool near_edge, int k)
+    {
+        const float z = real(15), x = near_edge && r.below(5) < 2 ? 41 + z : real(20), size = 2 + real(1), turn = real(3);
+        size_t l = 0;
+        for (int times = 1 + k % 2; times--;) {     // the first may be another's
+            l = list(0x8000);
+            q(0x190, 978 + 12, 978, 0);
+            for (int m = 0; m < 3; m++) {
+                f(1, 0.01f, 0, 0), f(0, 1, 0.01f, 0), f(0.01f, 0, 1, 0);
+                if (m < 2)
+                    m ? f(-x, 0, -z, 1) : f(x, 0, z, 1);
+            }
+            f(1, 0, 0, 0);
+            if (times) {
+                q(0x190, 1016, 1012, 0);
+                rows(4, 1);
+                q(0x190, 990, 978, 0);
+                rows(12, 1);
+                q(0, 0, 0, 0);
+                close(l);
+                run();
+            }
+        }
+        q(0x190, 1015, 1012, 0);
+        q(0x8000, 4u << 28 | 0x3E << 14, 0x412A, 0);
+        f(0.5f + real(0.4f), 0.5f, 0.5f, 0.5f), f(real(30), real(30), real(30), 0);
+        q(0x190, 1016, 1015, 0);
+        f(real(1), real(1), real(1), real(1));
+        q(0x190, 1011, 1010, 0);
+        f(0, 0, 0, 9);
+        q(0, 0, 0, 0);
+        close(l);
+        run();
+        const uint32_t n = ALONG * ROUND;
+        const auto each = [&](uint32_t at, float by) {
+            // What the game's own functions bend comes as whole quadwords, the rest as it is in its files.
+            const bool bent = has_light && k % 2;
+            size_t from = 0;
+            if (bent) {
+                from = list(at);
+            } else {
+                rest(0x40404040, 0, 0, 0, at == 476);
+                code(0x78000000 | n << 16 | at);
+            }
+            for (uint32_t v = 0; v < n; v++) {
+                const float a = turn + 0.8f * (float)(v % ROUND);
+                const float at_xyz[3] = {by * cosf(a), at == 476 ? (float)(v / ROUND) * 1.5f : 0.1f, by * sinf(a)};
+                uint32_t u[3];
+                memcpy(u, at_xyz, 12);
+                code(u[0]), code(u[1]), code(u[2]);
+                if (bent)
+                    code(at == 476 ? 0x3F800000 : 0);
+            }
+            if (bent)
+                close(from);
+        };
+        each(476, size);
+        if (has_light)
+            each(556, 1);
+        l = list(0x8000);
+        q(0x190, 1012, 1011, 0);
+        q(0, near_edge ? 0x8000 : 0, 0, n);
+        q(0x015, 0, 0, 0);
+        q(0, 0, 0, 0);
+        close(l);
+        run();
+        if (has_light) {
+            l = list(0x8000);
+            q(0x039, 0, 0, 0);
+            rows(7, 1);
+            close(l);
+            run(8);
+        }
+        for (uint32_t row = 0; row + 1 < ALONG; row++)
+            band(row, 2 * ROUND, k % 4 == 3);
+        if (k % 2 || k % 8 == 0)
+            band(k / 2 % (ALONG - 1), 6 + r.below(2 * ROUND - 5), k % 4 == 3);
+    }
+    void band(uint32_t row, uint32_t n, bool both_sides)
+    {
+        const uint32_t whole = (n + 3) / 4 * 4;
+        to(3);
+        code(0x65008003 | whole << 16);
+        for (uint32_t j = 0; j < whole; j++)        // each second triangle turns the other way round
+            code(((row + j % 2) * ROUND + j / 2) | (j < 2 ? 0x18000 : both_sides ? 0xFF800000 : j % 2 ? 0x80000000 : 0));
+        rest(0x50505050, 0, 0, 1, 0);
+        few(2, 0x8000 | 23, n, 1);
+        if (r.below(8)) {
+            code(0x01000000 | n << 8);
+            rest(0x55555555, 200, 180, 160, 128);
+            code(0x7C008000 | 43 | n << 16);
+            code(0x01000101);
+        } else {
+            to(3);
+            code(0x6C008000 | 43 | n << 16);
+            for (uint32_t j = 0; j < n; j++)
+                f(200 + real(50), 200 + real(50), 200 + real(50), 128);
+        }
+        const size_t l = list(0x8000);
+        q(0x190, 1019, 1018, 0);
+        q(23, 43, 3, n);
+        q(0x00E, 458, 0, 0);
+        close(l);
+        run();
+    }
+};
+
 struct Seen { double ms; uint64_t sum; size_t corners; uint8_t mem[kVuMem]; Vif vif; uint32_t sent[SENT_PARTS]; };
-static void play(int ahead, int chains, uint32_t seed, Seen &out)
+static void play(int ahead, int chains, uint32_t seed, Seen &out, bool room = false)
 {
     g_opt.ahead = ahead;
     out.ms = 0;
@@ -418,9 +553,11 @@ static void play(int ahead, int chains, uint32_t seed, Seen &out)
         g_sent[k] = 0;
     for (int n = 0; n < chains; n++) {
         Made m(seed * 1000 + (uint32_t)n);
-        if (n % 5 == 0)
+        if (room)
+            m = Room(seed * 1000 + (uint32_t)n);
+        else if (n % 5 == 0)
             m.scene();
-        const uint32_t models = n % 7 == 3 ? 5 : 60 + m.r.below(100);
+        const uint32_t models = room ? 0 : n % 7 == 3 ? 5 : 60 + m.r.below(100);
         for (uint32_t k = 0; k < models; k++) {
             if (!k || m.r.below(4) == 0) {
                 m.registers();
@@ -655,18 +792,26 @@ int main(int argc, char **argv)
     gfx_reset();
     wrong += !at_once(seed);
     static Seen alone, other;
-    for (uint32_t s = seed; s < seed + 4; s++) {
-        play(0, chains, s, alone);
-        tell("       seed %u, alone: %.2f ms a chain of VU1's thread, %u programs\n", s, alone.ms, alone.sent[SENT_PROGRAMS] / (uint32_t)chains);
+    for (uint32_t s = seed; s < seed + 5; s++) {
+        const bool room = s == seed + 4;
+        const uint32_t many = room ? (uint32_t)std::max(1, chains / 4) : (uint32_t)chains;
+        play(0, (int)many, s, alone, room);
+        if (room) {
+            const uint32_t *const n = alone.sent;
+            tell("       a room full of people, alone: %.2f ms a chain of VU1's thread; %u programs, %u quadwords, %u vertices, %u lit, %u corners, %u near the edge, %u of no triangle that shows, %u cut\n", alone.ms,
+                 n[SENT_PROGRAMS] / many, n[SENT_UNPACKED] / many, n[SENT_PLACED] / many, n[SENT_LIT] / many, n[SENT_CORNERS] / many, n[SENT_CORNERS_NEAR] / many, n[SENT_CORNERS_UNSEEN] / many, n[SENT_CUT] / many);
+        } else {
+            tell("       seed %u, alone: %.2f ms a chain of VU1's thread, %u programs\n", s, alone.ms, alone.sent[SENT_PROGRAMS] / many);
+        }
         g_strips_at_once = false;
-        play(0, chains, s, other);
+        play(0, (int)many, s, other, room);
         g_strips_at_once = true;
         const bool as_packets = alone.sum == other.sum && alone.corners == other.corners && !memcmp(&alone.vif, &other.vif, sizeof alone.vif);
         tell("%s  seed %u, alone, all strips by way of VU1's memory: %.2f ms; %u corners\n", as_packets ? "ok   " : "WRONG", s, other.ms, (unsigned)other.corners);
         wrong += !as_packets;
         for (const int ahead : {0, 1, 2}) {
             g_told = 0;
-            play(ahead, chains, s, other);
+            play(ahead, (int)many, s, other, room);
             const bool drawn_same = alone.sum == other.sum && alone.corners == other.corners, memory = !memcmp(alone.mem, other.mem, sizeof alone.mem),
                        vif = !memcmp(&alone.vif, &other.vif, sizeof alone.vif), counted = !memcmp(alone.sent, other.sent, 4 * SENT_AHEAD);
             const bool good = drawn_same && memory && vif && counted && !g_told;
