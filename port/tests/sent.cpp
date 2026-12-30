@@ -665,6 +665,61 @@ static void walks(uint32_t seed, int chains)
     g_wrong += wrong != 0;
 }
 
+// Pictures by reference, many of them more than once in a chain, and the game's memory written between the chains, often one bit
+// alone: each must be what lies there when its chain is read; and what one chain sends again must not be looked at again.
+static void pictures(uint32_t seed, int chains)
+{
+    enum { PLACES = 40, EACH = 4 * 1024, TAGS = 1 << 14 };
+    alignas(16) static uint32_t memory[PLACES * EACH], tags[TAGS];
+    Random r(seed);
+    for (uint32_t &w : memory)
+        w = r.below(3) ? r.bits() : 0;
+    const auto address = [](const uint32_t *at) { return (uint32_t)(uintptr_t)at; };
+    int wrong = 0;
+    size_t all = 0, again = 0, missed = 0;
+    Job job;
+    for (int c = 0; c < chains; c++) {
+        struct Sent { uint32_t from, qwords; };
+        std::vector<Sent> want;
+        uint32_t at = 0, twice = 0;
+        const auto put = [&](std::initializer_list<uint32_t> words) { for (const uint32_t w : words) tags[at++] = w; };
+        for (uint32_t n = 1 + r.below(90); n--;) {
+            // A place has pictures of four sizes, and some begin inside it.
+            const Sent s{r.below(PLACES) * EACH + (r.below(4) ? 0 : 128 * r.below(4)), 32u << r.below(4)};
+            for (const Sent &o : want)
+                if (o.from == s.from && o.qwords == s.qwords) {
+                    twice++;
+                    break;
+                }
+            want.push_back(s);
+            // As i3dWriteImageTransfer has it.
+            put({0x10000001, 0, 0, 0x50000001, s.qwords | 0x8000, 0x08000000, 0, 0, 0x30000000 | s.qwords, address(memory + s.from), 0, 0x50000000 | s.qwords});
+            if (r.below(3) == 0)
+                put({0x10000001, 0, 0, 0x6C010000, r.bits(), r.bits(), r.bits(), r.bits()});
+        }
+        put({0x70000000, 0, 0, 0});
+        const uint32_t before = g_sent[SENT_TWICE];
+        job.data.clear();
+        job.packets.clear();
+        job.pictures.clear();
+        read_chain(job, 1, address(tags), true, c % 3 ? 3 : 0, false);
+        bool same = job.pictures.size() == want.size();
+        for (size_t k = 0; same && k < want.size(); k++)
+            same = job.pictures[k]->words.size() == 4 * want[k].qwords && std::equal(job.pictures[k]->words.begin(), job.pictures[k]->words.end(), memory + want[k].from);
+        for (size_t k = 0, n = 0; same && k < job.packets.size(); k++)
+            same = job.packets[k].picture < 0 || job.packets[k].picture == (int32_t)n++;
+        wrong += !same;
+        missed += twice - (g_sent[SENT_TWICE] - before);
+        all += want.size();
+        again += twice;
+        for (uint32_t n = r.below(4); n--;)
+            memory[r.below(PLACES) * EACH + r.below(4 * 700)] ^= 1u << r.below(32);
+    }
+    const bool good = !wrong && missed * 100 <= again && again > all / 10;
+    printf("%s  pictures: %d of %d chains with others than lay there; %zu pictures, %zu sent before by the same chain, %zu of them looked at again\n", good ? "ok   " : "WRONG", wrong, chains, all, again, missed);
+    g_wrong += !good;
+}
+
 // A PSMCT32 picture that comes whole against the same a quadword at a time.
 static void rectangles(uint32_t seed, int times)
 {
@@ -753,6 +808,7 @@ int main(int argc, char **argv)
     words();
     sums();
     walks(seed, 1000);
+    pictures(seed, 1000);
     rectangles(seed, 100);
     films(seed, frames);
     for (const bool smooth : {false, true})

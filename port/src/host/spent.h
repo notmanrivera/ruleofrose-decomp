@@ -108,6 +108,7 @@ enum SentPart {
     SENT_COPIED, SENT_PIECES,           // of the DMA's chains, and in how many pieces
     SENT_PICTURES, SENT_TEXELS,         // by reference (picture.h), and how much
     SENT_NEW, SENT_NEW_TEXELS,          // of those, not seen before
+    SENT_TWICE, SENT_TWICE_TEXELS,      // of those, sent already by the same chain: known without a look
     SENT_PUT,               // blocks of 256 bytes of them that did go into the GS's memory
     SENT_MOVED,             // blocks moved inside it
     SENT_UNPACKED, SENT_PROGRAMS,       // quadwords that VIF1 unpacks, and what it starts in VU1

@@ -58,6 +58,44 @@ static bool sends_film(const uint32_t *end, size_t n, uint32_t qwords)
 
 static Pictures g_pictures;                 // of the game's thread
 
+// Where the pictures of one chain lie. The game's cache of textures is smaller than what a room needs, so one chain can send a
+// picture, others in its place, and the same again. The game does nothing while its chain is read: what lies at the same place
+// is then still the same, and need not be read again. The next chain knows nothing of this, for in between the game may write.
+class SentNow {
+public:
+    void forget()
+    {
+        if (!++m_chain) {                       // after 2^32 chains
+            memset(m_place, 0, sizeof m_place);
+            m_chain = 1;
+        }
+    }
+    // Which of the chain's pictures these words are, or -1: then they will be number `next`.
+    int32_t of(const uint32_t *p, uint32_t qwords, int32_t next)
+    {
+        const uint32_t from = (uint32_t)(uintptr_t)p;
+        Place *to = nullptr;
+        for (uint32_t k = 0, at = (from >> 4) * 0x9E3779B1u >> 23; k < 8; k++, at++) {
+            Place &q = m_place[at % PLACES];
+            if (q.chain != m_chain) {
+                to = &q;
+                break;
+            }
+            if (q.from == from && q.qwords == qwords)
+                return q.picture;
+        }
+        if (to)                                 // if all are taken, it is looked at each time
+            *to = Place{from, qwords, m_chain, next};
+        return -1;
+    }
+
+private:
+    enum { PLACES = 512 };
+    struct Place { uint32_t from, qwords, chain; int32_t picture; } m_place[PLACES] = {};
+    uint32_t m_chain = 0;
+};
+static SentNow g_sent_now;                  // of the game's thread
+
 // The pieces of a chain, one after the other. They lie all over the memory, some hundreds of bytes each, and a Cortex-A9
 // fetches nothing by itself: one at a time, nearly every line was waited for. So each is asked for when the walk comes
 // to it, and copied a few pieces later. The GIF's chains go this way, and VIF1's with --chain 0.
@@ -358,6 +396,7 @@ template <class Kind> static void read_chain(Job &job, int channel, uint32_t tag
     const bool check = channel == 1 && checking();
     if (check)
         g_check.next();
+    g_sent_now.forget();
     int depth = 0;
     for (int n = 0; n < 1000000; n++) {
         const uint32_t *t = guest(tag);
@@ -413,9 +452,16 @@ template <class Kind> static void read_chain(Job &job, int channel, uint32_t tag
                 const Spend time{SPENT_LOOK};
                 if (check)
                     g_check.add(from, p, 4 * qwc, 3);
-                bool made;
-                job.packets.push_back(Packet{0, (uint32_t)pieces.size(), qwc, from, (int32_t)job.pictures.size()});
-                job.pictures.push_back(g_pictures.of(p, qwc, 4 * Stage::limit, made));
+                bool made = false;
+                const int32_t number = (int32_t)job.pictures.size(), before = g_sent_now.of(p, qwc, number);
+                job.packets.push_back(Packet{0, (uint32_t)pieces.size(), qwc, from, number});
+                if (before >= 0) {
+                    job.pictures.push_back(PictureRef(job.pictures[(size_t)before]));
+                    sent(SENT_TWICE, 1);
+                    sent(SENT_TWICE_TEXELS, qwc);
+                } else {
+                    job.pictures.push_back(g_pictures.of(p, qwc, 4 * Stage::limit, made));
+                }
                 job.more += made ? 16 * qwc : 0;
                 sent(SENT_PICTURES, 1);
                 sent(SENT_TEXELS, qwc);
