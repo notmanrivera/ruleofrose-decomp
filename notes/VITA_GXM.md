@@ -203,8 +203,9 @@ need of it are done there. What a strip leaves behind for the next one is kept a
 room: 8.2 million instructions a picture before, 5.0 after. Fans, triangles of one colour, a depth of more than 24 bits and `--improve corners` go the way before it (`hw_corners`).
 `batch`'s last shape has all of those mixed.
 
-A register that is written with the value it has does not end the draw any more (`gs_same`), so what the game draws in pieces with the same state is one draw for the chip. It
-does end it when the draw reads what is being drawn, and when another palette was loaded in between. `card again` is the test.
+A register that is written with the value it has does not end the draw any more (`gs_write`), so what the game draws in pieces with the same state is one draw for the chip. It
+does end it when the draw reads what is being drawn, and when another palette was loaded in between. `card again` is the test. Since task 48 a draw
+whose registers are all as the last draw had them, after others in between, is a draw of its own as before, but not worked out again (`hw_begin_if_new`). `batch`'s last shape does that.
 
 ## 7. What I trust least
 

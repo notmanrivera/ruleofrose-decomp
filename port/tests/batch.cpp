@@ -187,6 +187,7 @@ private:
         picture(g_palettes[(size_t)which], (uint32_t)(PALETTES + slot * 4), 1, 0, 16, 16);
     }
     uint64_t frame() const { return (uint64_t)m_frame * (FRAME_EACH >> 5) | 8ull << 16; }
+    static constexpr uint64_t kGlass = 1ull << 2 | 1ull << 6 | 128ull << 32;
     enum { ZBUF = (DEPTH >> 5) | 0xA << 24 };
     void begin_frame()
     {
@@ -226,10 +227,16 @@ private:
             const uint64_t clamp = r.below(4) ? 0 : 5, test = (leaves ? 1 | 6 << 1 | 64 << 4 : 1 | 6 << 1) | 1 << 16 | 2 << 17;
             const uint64_t zbuf = ZBUF | (uint64_t)(glass && !leaves) << 32;
             m_prim = (s.kinds && r.below(3) == 0 ? 5 : 4) | (s.kinds && r.below(4) == 0 ? 0 : 1 << 3) | 1 << 4 | 1 << 5 | (glass ? 1 << 6 : 0);
+            m_tex0 = tex0;
+            m_zbuf = zbuf;
             for (int again = r.below(3) == 0; again >= 0; again--)      // some things are sent in two parts, with all of it again
-                ad({{0x3F, 0}, {0x14, 0x60}, {0x06, tex0}, {0x34, 0}, {0x36, 0}, {0x08, clamp}, {0x42, 1ull << 2 | 1ull << 6 | 128ull << 32}, {0x47, test}, {0x4E, zbuf}, {0x3D, 0x604830}});
+                ad({{0x3F, 0}, {0x14, 0x60}, {0x06, tex0}, {0x34, 0}, {0x36, 0}, {0x08, clamp}, {0x42, kGlass}, {0x47, test}, {0x4E, zbuf}, {0x3D, 0x604830}});
         }
         while (corners) {
+            if (s.kinds && r.below(5) == 0) {   // something else for a moment, but nothing is drawn with it
+                const uint64_t other = m_tex0 ^ ((uint64_t)(1 + r.below(7)) * 256 | (uint64_t)(1 + r.below(7)) * 4 << 37 | (uint64_t)r.below(2) << 56);
+                ad({{0x06, other}, {0x4E, m_zbuf ^ 1ull << 32}, {0x42, 0x44}, {0x06, m_tex0}, {0x42, kGlass}, {0x4E, m_zbuf}});
+            }
             uint32_t n = s.strip ? (uint32_t)s.strip : r.below(4) ? 12 + r.below(7) : 3 + r.below(12);
             n = std::min(n, corners);
             if (corners - n < 3)
@@ -338,6 +345,7 @@ private:
     const Shape &s;
     Random r;
     uint32_t m_frame, m_prim = 0, m_fog = 0, m_register = 0;    // the last fog, and FOG's
+    uint64_t m_tex0 = 0, m_zbuf = 0;        // the draw's
     std::vector<GlVertex> m_last;           // what the next packet goes on from
     bool m_new = true;                      // but not after other registers
     std::vector<Packet> m_near;

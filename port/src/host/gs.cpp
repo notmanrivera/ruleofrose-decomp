@@ -227,9 +227,12 @@ struct Vertex {
     float c[4];             // r, g, b, a
     float fog;
 };
-static struct {
+struct Registers {          // what a draw goes by, apart from the palette's
     Context ctx[2];
-    uint64_t prim, prmode, prmodecont, rgbaq, st, uv, fog, texclut, texa, fogcol, dimx, dthe, colclamp, pabe;
+    uint64_t prim, prmode, prmodecont, texa, fogcol, colclamp, pabe;
+};
+static struct : Registers {
+    uint64_t rgbaq, st, uv, fog, texclut, dimx, dthe;
     uint64_t bitbltbuf, trxpos, trxreg, trxdir;
     float q;                // from the last packed ST
     Vertex v[3];
@@ -2404,11 +2407,30 @@ static uint64_t draw_rows(const Queue &q, Rows rows);
 static bool g_hw_solid;                     // the draw is part of the scene
 static bool g_hw_goes_on;                   // the same state again is the same draw: it reads nothing it draws
 static bool g_hw_strips;                    // a strip is only its corners: see strip_quickly
+// The registers as they were when the last draw began, and the palette. The game puts them back as they were behind each thing it
+// draws, and sets them again for the next: then all is as hw_begin has worked it out already. It is another draw all the same, for
+// the chip's side looks at a draw's corners together, and rounds as is right for them.
+static struct { Registers is; uint64_t tex0, texclut; } g_hw_registers;
+static bool g_registers_changed;            // since then, or since they were looked at: gs_write
+static void hw_begin();
+static inline void hw_begin_if_new()
+{
+    if (!g_state_changed) {
+        if (!g_registers_changed)
+            return;
+        g_registers_changed = false;
+        if (!memcmp(&g_hw_registers.is, (const Registers *)&g, sizeof(Registers)) && g_hw_registers.tex0 == g_clut_load.tex0 && g_hw_registers.texclut == g_clut_load.texclut) {
+            hw_flush();
+            return;
+        }
+    }
+    hw_begin();
+}
 
 static void hw_begin()
 {
     hw_flush();
-    g_state_changed = g_hw_goes_on = g_hw_strips = false;
+    g_state_changed = g_registers_changed = g_hw_goes_on = g_hw_strips = false;
     Draw &d = g_hw_draw;
     d = Draw{};
     setup(d);
@@ -2520,6 +2542,8 @@ static void hw_begin()
     const auto drawn = [&](Range r) { return overlap(r, frame) || (d.zwrite && overlap(r, depth)); };
     const bool reads = s.reads_picture();
     g_hw_goes_on = !reads && !drawn(texture) && !drawn(palette);
+    if (g_hw_goes_on)
+        g_hw_registers = {g, g_clut_load.tex0, g_clut_load.texclut};
     // Each corner of its own colour, and nobody asks how depth goes with distance (hw_scene_done).
     g_hw_strips = !reads && s.texture != s.target && d.iip && !(g_hw_solid && d.tme && g_enhance.corners != 0.0f);
 }
@@ -2527,8 +2551,7 @@ static void hw_begin()
 static void vertex(uint32_t xy, uint32_t z, uint32_t fog, bool kick);
 static void hw_enqueue(int type, const Vertex *v, int n)
 {
-    if (g_state_changed)
-        hw_begin();
+    hw_begin_if_new();
     const Draw &d = g_hw_draw;
     if (!d.fbw)
         return;
@@ -2790,8 +2813,7 @@ template <class From> static bool hw_corners(const From &from, uint32_t loops)
         leave();
         return true;
     }
-    if (g_state_changed)
-        hw_begin();
+    hw_begin_if_new();
     const Draw &d = g_hw_draw;
     if (!d.fbw || g_hw_soft || g_hw_state.texture == g_hw_state.target || g_hw_state.reads_picture())
         return false;
@@ -2895,8 +2917,7 @@ static bool strip_quickly(const SentCorner *p, uint32_t loops, bool fog_first, b
     while (begin < loops && p[begin].flags & 0x8000)
         begin++;
     if (begin != loops) {
-        if (g_state_changed)
-            hw_begin();
+        hw_begin_if_new();
         if (!g_hw_strips)
             return false;
         GlTriangles &t = g_hw_batch;
@@ -3441,46 +3462,44 @@ void gs_read_image(void *out, uint32_t size)
         }
 }
 
-// Whether the draw that the card is making goes on after this: the register has the value already, or no
-// draw goes by it. The game sends all of its state for each thing it draws, changed or not.
-static bool gs_same(int reg, uint64_t v)
+// The registers that are only kept for the draws to come. The others do something at once, or no draw goes by them.
+static uint64_t *const *kept_registers()
 {
-    if (!g_hw_scale || !g_hw_goes_on)
-        return false;
-    const Context &c = g.ctx[reg & 1];
-    switch (reg) {
-    case 0x06: case 0x07:       // with a palette: none is loaded, or the last one again
-        return c.tex0 == v && ((field(v, 20, 6) & 7) < 3 || !field(v, 61, 3) || (g_clut_load.tex0 == v && g_clut_load.texclut == g.texclut));
-    case 0x08: case 0x09: return c.clamp == v;
-    case 0x14: case 0x15: return c.tex1 == v;
-    case 0x18: case 0x19: return c.xyoffset == v;
-    case 0x1A: return g.prmodecont == v;
-    case 0x1B: return g.prmode == v;
-    case 0x1C: case 0x3F: return true;                  // TEXCLUT, which a TEX0 looks at; TEXFLUSH
-    case 0x34: case 0x35: return c.miptbp1 == v;
-    case 0x36: case 0x37: return c.miptbp2 == v;
-    case 0x3B: return g.texa == v;
-    case 0x3D: return g.fogcol == v;
-    case 0x40: case 0x41: return c.scissor == v;
-    case 0x42: case 0x43: return c.alpha == v;
-    case 0x46: return g.colclamp == v;
-    case 0x47: case 0x48: return g.ctx[reg - 0x47].test == v;
-    case 0x49: return g.pabe == v;
-    case 0x4A: case 0x4B: return c.fba == v;
-    case 0x4C: case 0x4D: return c.frame == v;
-    case 0x4E: case 0x4F: return c.zbuf == v;
+    static uint64_t *at[0x50];
+    for (int k = 0; k < 2; k++) {
+        Context &c = g.ctx[k];
+        at[0x08 + k] = &c.clamp, at[0x14 + k] = &c.tex1, at[0x18 + k] = &c.xyoffset, at[0x34 + k] = &c.miptbp1, at[0x36 + k] = &c.miptbp2, at[0x40 + k] = &c.scissor;
+        at[0x42 + k] = &c.alpha, at[0x47 + k] = &c.test, at[0x4A + k] = &c.fba, at[0x4C + k] = &c.frame, at[0x4E + k] = &c.zbuf;
     }
-    return false;
+    at[0x1A] = &g.prmodecont, at[0x1B] = &g.prmode, at[0x3B] = &g.texa, at[0x3D] = &g.fogcol, at[0x46] = &g.colclamp, at[0x49] = &g.pabe;
+    return at;
 }
+static uint64_t *const *const g_kept_registers = kept_registers();
 
+static void write_other(int reg, uint64_t v, bool goes_on);
 void gs_write(int reg, uint64_t v)
 {
+    // The game sends all of its state for each thing it draws, changed or not. While the card makes a draw that `goes_on`, a value that
+    // the register has already is nothing new, and another only something to look at when the next corner comes (hw_begin_if_new).
+    const bool goes_on = g_hw_scale && g_hw_goes_on;
+    if (uint64_t *const kept = (unsigned)reg < 0x50 ? g_kept_registers[reg] : nullptr) {
+        if (!goes_on)
+            g_state_changed = true;
+        else if (*kept != v)
+            g_registers_changed = true;
+        *kept = v;
+        return;
+    }
+    write_other(reg, v, goes_on);
+}
+// A function of its own: what it needs to begin with, the others don't.
+__attribute__((noinline)) static void write_other(int reg, uint64_t v, bool goes_on)
+{
     Context *c = g.ctx;
-    if (reg > 0x05 && reg != 0x0A && reg != 0x0C && reg != 0x0D && reg < 0x50)
-        g_state_changed |= !gs_same(reg, v);
     switch (reg) {
     case 0x00:
-        g_state_changed |= g.prim != (v & 0x7FF);
+        if (g.prim != (v & 0x7FF))
+            (goes_on ? g_registers_changed : g_state_changed) = true;
         g.prim = v & 0x7FF;
         g.count = 0;
         break;
@@ -3489,34 +3508,29 @@ void gs_write(int reg, uint64_t v)
     case 0x03: g.uv = v; break;
     case 0x04: case 0x0C: vertex((uint32_t)v, field(v, 32, 24), field(v, 56, 8), reg == 0x04); break;
     case 0x05: case 0x0D: vertex((uint32_t)v, (uint32_t)(v >> 32), field(g.fog, 56, 8), reg == 0x05); break;
-    case 0x06: case 0x07: c[reg - 0x06].tex0 = v; load_clut(v); break;
-    case 0x08: case 0x09: c[reg - 0x08].clamp = v; break;
+    case 0x06: case 0x07:
+        // The same palette again, if it was the last one: unless somebody has written to memory since.
+        if (goes_on && !g_state_changed && c[reg - 0x06].tex0 == v && ((field(v, 20, 6) & 7) < 3 || !field(v, 61, 3) || (g_clut_load.tex0 == v && g_clut_load.texclut == g.texclut)))
+            break;
+        (goes_on ? g_registers_changed : g_state_changed) = true;
+        c[reg - 0x06].tex0 = v;
+        load_clut(v);
+        break;
     case 0x0A: g.fog = v; break;
-    case 0x14: case 0x15: c[reg - 0x14].tex1 = v; break;
     case 0x16: case 0x17: {                             // TEX2: TEX0's format and palette
         const uint64_t mask = 0xFFFFFFE003F00000ull;
+        g_state_changed = true;
         c[reg - 0x16].tex0 = (c[reg - 0x16].tex0 & ~mask) | (v & mask);
         load_clut(c[reg - 0x16].tex0);
         break;
     }
-    case 0x18: case 0x19: c[reg - 0x18].xyoffset = v; break;
-    case 0x1A: g.prmodecont = v; break;
-    case 0x1B: g.prmode = v; break;
-    case 0x1C: g.texclut = v; break;
-    case 0x34: case 0x35: c[reg - 0x34].miptbp1 = v; break;
-    case 0x36: case 0x37: c[reg - 0x36].miptbp2 = v; break;
-    case 0x3B: g.texa = v; break;
-    case 0x3D: g.fogcol = v; break;
-    case 0x40: case 0x41: c[reg - 0x40].scissor = v; break;
-    case 0x42: case 0x43: c[reg - 0x42].alpha = v; break;
-    case 0x44: g.dimx = v; break;
-    case 0x45: g.dthe = v; break;
-    case 0x46: g.colclamp = v; break;
-    case 0x47: case 0x48: c[reg - 0x47].test = v; break;
-    case 0x49: g.pabe = v; break;
-    case 0x4A: case 0x4B: c[reg - 0x4A].fba = v; break;
-    case 0x4C: case 0x4D: c[reg - 0x4C].frame = v; break;
-    case 0x4E: case 0x4F: c[reg - 0x4E].zbuf = v; break;
+    case 0x1C:                                          // a TEX0 looks at it
+        g_state_changed |= !goes_on;
+        g.texclut = v;
+        break;
+    case 0x3F: g_state_changed |= !goes_on; break;      // TEXFLUSH
+    case 0x44: g_state_changed = true; g.dimx = v; break;
+    case 0x45: g_state_changed = true; g.dthe = v; break;
     case 0x50: g.bitbltbuf = v; break;
     case 0x51: g.trxpos = v; break;
     case 0x52: g.trxreg = v; break;
@@ -3535,7 +3549,7 @@ void gs_write(int reg, uint64_t v)
         break;
     case 0x54: gs_image(&v, 1); break;
     case GS_GRAIN: hw_grain(v); break;
-    default: break;         // SIGNAL, FINISH, LABEL, TEXFLUSH, SCANMSK
+    default: break;         // SIGNAL, FINISH, LABEL, SCANMSK
     }
 }
 
