@@ -480,6 +480,9 @@ static int run()
                 Took all;
                 bool right = true;
                 const ChipSeen before = chip_seen();
+                uint32_t counted[SENT_PARTS];
+                for (int k = 0; k < SENT_PARTS; k++)
+                    counted[k] = g_sent[k];
                 for (int n = -4; n < g_rounds; n++) {    // the first ones are for the memory and the textures to be there
 #ifdef __vita__
                     g_chip_apart = apart && n >= 0;
@@ -502,6 +505,19 @@ static int run()
                 const double by = 1.0 / g_rounds;
                 tell("%s %6.2f %6.2f %6.2f %6.2f  %s\n", right ? "ok   " : "WRONG", all.gs * by, all.card * by, all.images * by, all.chip * by,
                      apart ? "with the system's functions for a draw left out" : "");
+                for (int k = 0; k < SENT_PARTS; k++)
+                    counted[k] = g_sent[k] - counted[k];
+                tell("      %u of %u corners the quick way; %u draws worked out, %u had the last one's registers\n", counted[SENT_GS_CORNERS_QUICK], counted[SENT_GS_CORNERS], counted[SENT_GS_BEGUN],
+                     counted[SENT_GS_AGAIN]);
+                // The quick ways are there to be taken, and the shape of all kinds has what is not for them too.
+                bool taken = shape.kinds == (counted[SENT_GS_AGAIN] > counted[SENT_GS_BEGUN] / 10);
+#ifdef __ARM_NEON
+                taken &= shape.kinds ? counted[SENT_GS_CORNERS_QUICK] > counted[SENT_GS_CORNERS] / 10 && counted[SENT_GS_CORNERS_QUICK] < counted[SENT_GS_CORNERS] :
+                    counted[SENT_GS_CORNERS_QUICK] == counted[SENT_GS_CORNERS];
+#endif
+                if (!taken)
+                    tell("WRONG that is not how often the quick ways should be taken\n");
+                wrong += !taken;
                 const ChipSeen after = chip_seen();
                 if (after.draws != before.draws) {
                     const double pictures = g_rounds + 4;

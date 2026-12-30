@@ -121,6 +121,8 @@ enum SentPart {
     SENT_AHEAD,             // programs that another processor did before their turn (gif.cpp: Ahead)
     SENT_AHEAD_GIVEN, SENT_AHEAD_TAKEN,     // how often it was asked, and its work was good; if not, because
     SENT_AHEAD_CHANGED, SENT_AHEAD_LATE, SENT_AHEAD_UNKNOWN,    // VU1's memory was another, it came too late, or found what it does not know
+    SENT_GS_CORNERS, SENT_GS_CORNERS_QUICK,     // of strips and fans, on the GS's thread with the card; and those that strip_made took (gs.cpp)
+    SENT_GS_BEGUN, SENT_GS_AGAIN,       // draws whose registers were gone through, and those that had the last one's
     SENT_PARTS
 };
 inline std::atomic<uint32_t> g_sent[SENT_PARTS];

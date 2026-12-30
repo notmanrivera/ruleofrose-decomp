@@ -2420,6 +2420,7 @@ static inline void hw_begin_if_new()
             return;
         g_registers_changed = false;
         if (!memcmp(&g_hw_registers.is, (const Registers *)&g, sizeof(Registers)) && g_hw_registers.tex0 == g_clut_load.tex0 && g_hw_registers.texclut == g_clut_load.texclut) {
+            sent(SENT_GS_AGAIN, 1);
             hw_flush();
             return;
         }
@@ -2429,6 +2430,7 @@ static inline void hw_begin_if_new()
 
 static void hw_begin()
 {
+    sent(SENT_GS_BEGUN, 1);
     hw_flush();
     g_state_changed = g_registers_changed = g_hw_goes_on = g_hw_strips = false;
     Draw &d = g_hw_draw;
@@ -2903,6 +2905,7 @@ template <class From> static bool hw_corners(const From &from, uint32_t loops)
 }
 bool gs_corners(const uint32_t *p, uint32_t loops, uint32_t each, bool fog_first, bool xyzf)
 {
+    sent(SENT_GS_CORNERS, g_hw_scale ? loops : 0);
     return hw_corners(PackedCorners{p, each, fog_first, xyzf}, loops);
 }
 #ifdef __ARM_NEON
@@ -2926,8 +2929,7 @@ static bool strip_quickly(const SentCorner *p, uint32_t loops, bool fog_first, b
         const size_t old = t.corners.size(), old_index = t.index.size();
         if (!old)
             t.bounds = GlBounds();
-        else if (!t.bounded)
-            return false;
+        const bool bounded = !old || t.bounded;     // else they are looked for when all corners are there
         t.corners.resize(old + loops);
         t.index.resize(old_index + 3 * (size_t)(loops - 2));
         uint16_t *to = t.index.data() + old_index;
@@ -2938,7 +2940,7 @@ static bool strip_quickly(const SentCorner *p, uint32_t loops, bool fog_first, b
         t.index.resize(made ? (size_t)(to - t.index.data()) : old_index);
         if (!made)
             return false;
-        t.bounded = true;
+        t.bounded = bounded;
         g_hw_frame->dirty = true;
         if (g_hw_depth && g_hw_draw.zwrite)
             g_hw_depth->dirty = true;
@@ -2947,12 +2949,14 @@ static bool strip_quickly(const SentCorner *p, uint32_t loops, bool fog_first, b
         if (t.index.size() > 60000)
             hw_flush();
     }
+    sent(SENT_GS_CORNERS_QUICK, loops);
     left_behind(p[loops - 2], p[loops - 1], fog_first, xyzf, offset);
     return true;
 }
 #endif
 bool gs_corners(const SentCorner *p, uint32_t loops, bool fog_first, bool xyzf)
 {
+    sent(SENT_GS_CORNERS, g_hw_scale ? loops : 0);
 #ifdef __ARM_NEON
     if (strip_quickly(p, loops, fog_first, xyzf))
         return true;

@@ -665,6 +665,9 @@ static void spent_report(long vsyncs)
             "%.0f corners the slower way, %.1f routines interpreted",
             n[SENT_PROGRAMS], n[SENT_UNPACKED], n[SENT_UNPACKED_SLOWLY], n[SENT_PLACED], n[SENT_LIT], n[SENT_CORNERS], n[SENT_CORNERS_NEAR], n[SENT_CORNERS_UNSEEN], n[SENT_CUT], n[SENT_CORNERS_SLOW],
             n[SENT_INTERPRETED]);
+        if (n[SENT_GS_BEGUN] > 0)
+            log("time: GS each vsync: %.0f corners of strips, %.0f of them the quick way; %.0f draws worked out, and %.0f that had the last one's registers", n[SENT_GS_CORNERS], n[SENT_GS_CORNERS_QUICK],
+                n[SENT_GS_BEGUN], n[SENT_GS_AGAIN]);
         if (n[SENT_AHEAD_GIVEN] > 0)
             log("time: ahead of VU1 each vsync: %.0f programs of those; asked %.1f times, %.1f of them good; else the memory was another %.1f, too late %.1f, not known %.1f",
                 n[SENT_AHEAD], n[SENT_AHEAD_GIVEN], n[SENT_AHEAD_TAKEN], n[SENT_AHEAD_CHANGED], n[SENT_AHEAD_LATE], n[SENT_AHEAD_UNKNOWN]);
