@@ -1077,6 +1077,7 @@ template <class Step> static void vif1(Unit &u, const VifChain &c, const uint32_
             chain_ahead((const uint8_t *)w + 192);
             uint32_t size = unpack_plain(u, code, num ? num : 256, w, left);
             if (!size) {
+                sent(u, SENT_UNPACKED_SLOWLY, num ? num : 256);
                 size = unpack_words(u.vif, code >> 26 & 3, code >> 24 & 3, num ? num : 256);
                 unpack(u, code, (const uint8_t *)w, (const uint8_t *)end);
             }
@@ -1478,7 +1479,7 @@ private:
         g_programs += m_unit.count[SENT_PROGRAMS];
         const struct { SentPart part; uint32_t many; } counts[] = {{SENT_PLACED, m_track.placed}, {SENT_LIT, m_track.lit}, {SENT_CORNERS, m_track.corners}, {SENT_CORNERS_SLOW, m_track.slow},
             {SENT_CORNERS_NEAR, m_track.near_edge}, {SENT_CUT, m_track.cut}, {SENT_PROGRAMS, m_unit.count[SENT_PROGRAMS]},
-            {SENT_UNPACKED, m_unit.count[SENT_UNPACKED]}, {SENT_CORNERS_UNSEEN, m_unit.count[SENT_CORNERS_UNSEEN]}};
+            {SENT_UNPACKED, m_unit.count[SENT_UNPACKED]}, {SENT_UNPACKED_SLOWLY, m_unit.count[SENT_UNPACKED_SLOWLY]}, {SENT_CORNERS_UNSEEN, m_unit.count[SENT_CORNERS_UNSEEN]}};
         for (const auto &c : counts)
             sent(c.part, c.many);
         std::swap(g_batch, m_unit.batch);

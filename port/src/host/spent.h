@@ -111,6 +111,7 @@ enum SentPart {
     SENT_PUT,               // blocks of 256 bytes of them that did go into the GS's memory
     SENT_MOVED,             // blocks moved inside it
     SENT_UNPACKED, SENT_PROGRAMS,       // quadwords that VIF1 unpacks, and what it starts in VU1
+    SENT_UNPACKED_SLOWLY,   // and those that did not go the short way (gif.cpp: unpack_plain)
     SENT_INTERPRETED,       // routines that vu1.cpp has not
     SENT_PLACED, SENT_LIT,  // vertices, and once more for each light
     SENT_CORNERS, SENT_CORNERS_NEAR,    // of strips; of those, in strips that may need cutting
