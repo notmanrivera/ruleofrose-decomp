@@ -150,7 +150,7 @@ for the Vita's own library.
 | Films | our MPEG-2 decoder, on the game's thread | plain C++, it runs; speed unknown. The console's own decoder wants another format (G), so converting would be the player's step. Measure first, then give it a thread |
 | Files | `std::filesystem` in the disc, card, launcher and gallery code | SDL gives `app0:/` and `ux0:/data/`. Whether vitasdk's `filesystem` is whole is not known; the uses are few |
 | Saves | a folder of ordinary files | the same, in `ux0:/data/` |
-| Controls | SDL's gamepad | done: SDL maps the pad. **No L2, R2, L3, R3 and no vibration** but on a PS TV (G). The camera is on R2 and L2, `skip` on R3, `weapons` on L3: they are on the touch panels, which SDL reports as two devices, one direct (front) and one not (behind); its mouse events from touch are off (`--touch-buttons`, `touch_press` in `input.cpp`) |
+| Controls | SDL's gamepad | done: SDL maps the pad. **No L2, R2, L3, R3 and no vibration** but on a PS TV (G). The camera is on R2 and L2, `skip` on R3, `weapons` on L3: they are on the touch panels, which SDL reports as two devices, one direct (front) and one not (behind); its mouse events from touch are off. **Only the one in front from 2026-12-30 on**: in each of the owner's runs the hands had touched all four quarters behind, and the camera changed without sense; with `front` it no longer does (`--touch-buttons`, `touch_press` in `input.cpp`) |
 | First screen | asks for the disc with the system's window | SDL has no such window there, nor `SDL_CreateProcess`: list the `.iso` files of one folder |
 
 **Compiler traps for vitasdk** (g++ 15.2, tried):

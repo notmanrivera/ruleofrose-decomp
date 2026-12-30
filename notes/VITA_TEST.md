@@ -61,13 +61,13 @@ To leave, press the **PS** button and close the bubble's page. Nothing on the co
 
 As on the PS2. The Vita lacks four of them, and they are places to touch:
 
-| | On the screen, in a corner | On the panel behind |
+| | On the screen, in a corner | On the panel behind, with `both` |
 |---|---|---|
 | **L2**, **R2** (the camera) | above, left and right | upper half, left and right |
 | **L3**, **R3** (not used unless you turn on improvements) | below, left and right | lower half, left and right |
 
-Hold the finger there as you would hold the button. If the camera changes by itself, a finger is resting on the panel behind:
-put `--touch-buttons front` in `options.txt` (see below), and only the screen has them.
+Hold the finger there as you would hold the button. The panel behind has them only with `--touch-buttons both` in `options.txt`
+(see below): the hands that hold the console touch it all the time, and the camera then changes by itself.
 Both lower corners of the screen, touched at the same moment, open the menu of the improvements.
 
 ## If something else happens
@@ -104,7 +104,7 @@ Make a text file called **`options.txt`** in `ruleofrose`, with one of these in 
 | In `options.txt` | When |
 |---|---|
 | `--no-gl` | The steps go by and then the screen stays black. It shows the picture another way, even slower |
-| `--touch-buttons front` | The camera changes by itself |
+| `--touch-buttons both` | You want L2, R2, L3 and R3 on the panel behind, too |
 | `--draw-threads 1` | It breaks after the first pictures. It uses less of the console at once |
 | `--sample`, or `--sample=vu1,gs` | Never by itself, only to help: every minute `messages.txt` says which 30 of the game's functions took the most time (`sampler:`) |
 
