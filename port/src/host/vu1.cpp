@@ -481,31 +481,38 @@ inline void reads_corners(List &l, uint32_t indices, uint32_t n, bool light, boo
 }
 
 // 168: marks the triangles of the strip that show their back (or their front,
-// by the sign of the entry's second number).
+// by the sign of the entry's second number). The program also reads the two
+// quadwords after the strip's corners, for it marks a corner with what it found
+// two before: what it makes of them marks nobody. They hold anything (in a full
+// strip, its first texture places), so they are left alone here.
 bool turned_away(List &l)
 {
     const uint32_t n = l.whole(STRIP, 3), strip = l.whole(STRIP, 2) + l.v.top;
     if (!n)
         return false;
     l.reads(STRIP, 1);
-    reads_corners(l, strip, n + 2, false, false);
+    reads_corners(l, strip, n, false, false);
     l.writes(strip, n);
     const float side = ps2_float(l.mem(l.at - 1).f[1]);
-    if (ONE_BY_ONE && strip + n + 2 <= 1024 && l.v.mem_mask == 1023 && (strip >= PLACED + 80 || strip + n + 2 <= PLACED)) {
+    if (ONE_BY_ONE && n >= 2 && strip + n <= 1024 && l.v.mem_mask == 1023 && (strip >= PLACED + 80 || strip + n <= PLACED)) {
         VuReg *const index = &l.mem(strip);
         const VuReg *const placed = &l.mem(PLACED);
         uint32_t last = 0;
-        for (uint32_t j = 0; j < n + 2; j++)
+        for (uint32_t j = 0; j < n; j++)
             last = std::max(last, index[j].u[0] & 1023);
         if (last < 80 && numbers(top_of(no_top(), placed, last + 1))) {
             const VuReg *a = placed + (index[0].u[0] & 1023), *b = placed + (index[1].u[0] & 1023);
             float ax = a->f[0], ay = a->f[1], aw = a->f[3], bx = b->f[0], by = b->f[1], bw = b->f[3];
             uint32_t away = 0, after = 0;           // as below
             for (uint32_t j = 0; j < n; j++) {
-                const VuReg &c = placed[index[j + 2].u[0] & 1023];
-                const float cx = c.f[0], cy = c.f[1], cw = c.f[3];
                 const uint32_t mark = (0x7FFF + away + (index[j].u[1] & 0xFFFF)) & 0x8000;
                 away = after;
+                if (j + 2 >= n) {
+                    index[j].u[0] = (index[j].u[0] & 0xFFFF) | mark;
+                    continue;
+                }
+                const VuReg &c = placed[index[j + 2].u[0] & 1023];
+                const float cx = c.f[0], cy = c.f[1], cw = c.f[3];
                 VuReg s;
                 s.f[0] = ((ay * bw - by * aw) * cx + (aw * bx - bw * ax) * cy + (ax * by - bx * ay) * cw) * side;
                 after = s.u[0] >> 31 << 7;
@@ -522,13 +529,17 @@ bool turned_away(List &l)
     };
     const auto turn = [](__m128 v) { return _mm_shuffle_ps(v, v, _MM_SHUFFLE(3, 0, 2, 1)); };
     const auto turn2 = [](__m128 v) { return _mm_shuffle_ps(v, v, _MM_SHUFFLE(3, 1, 0, 2)); };
-    __m128 a = corner(0), b = corner(1);
+    __m128 a = corner(0), b = n > 1 ? corner(1) : a;
     uint32_t away[2] = {0, 0};                      // the triangles that end at this vertex and the next
     for (uint32_t j = 0; j < n; j++) {
         VuReg &index = l.mem(strip + j);
-        const __m128 c = corner(j + 2);
         const uint32_t mark = (0x7FFF + away[0] + (index.u[1] & 0xFFFF)) & 0x8000;
         away[0] = away[1];
+        if (j + 2 >= n) {
+            index.u[0] = (index.u[0] & 0xFFFF) | mark;
+            continue;
+        }
+        const __m128 c = corner(j + 2);
         const __m128 cross = _mm_sub_ps(mul(turn(a), turn2(b)), mul(turn(b), turn2(a)));
         away[1] = signbit(sum(mul(cross, c)) * side) ? 0x80 : 0;
         index.u[0] = (index.u[0] & 0xFFFF) | mark;
