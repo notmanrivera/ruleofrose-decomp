@@ -42,7 +42,7 @@ static void tell(const char *fmt, ...)
 }
 void log(const char *fmt, ...)
 {
-    const bool compared = !strncmp(fmt, "ahead: compared", 15);
+    const bool compared = !strncmp(fmt, "ahead: compared", 15) || !strncmp(fmt, "ahead: not as", 13);
     if (!strncmp(fmt, "ahead: VU1's memory", 19) || compared)
         return;
     if (strncmp(fmt, "drawing", 7))
@@ -117,7 +117,7 @@ struct Made {
         for (int k = 0; k < n; k++)
             f(real(most), real(most), real(most), k % 4 == 3);
     }
-    void run() { code(0x14000001); }
+    void run(uint32_t from = 1) { code(0x14000000 | from); }     // 8: the list's first routine alone
     // An UNPACK of whole quadwords; the number is put in when they are there.
     size_t list(uint32_t at)
     {
@@ -157,6 +157,16 @@ struct Made {
         q(0x8001, 1u << 28, 0xE, 0);
         q(511u << 16 | (r.below(200)), 400u << 16 | r.below(200), 0x40, 0);     // SCISSOR_1
         refs.push_back(Packet{0, at, 2, 0x100000 + at});
+        if (r.below(2)) {                       // others go by VU1, in their turn among its strips
+            const size_t l = list(0x8000);
+            q(0x011, 2, 0, 0);
+            q(0x8001, 1u << 28, 0xE, 0);
+            q(r.bits() & 0xFFFFFF, 0, 0x3D, 0);                                 // FOGCOL
+            q(0x00A, 0, 0, 0);
+            q(0, 0, 0, 0);
+            close(l);
+            run();
+        }
     }
     // What the strips of a material begin with: it stays until the next one.
     void material()
@@ -206,49 +216,73 @@ struct Made {
             q(0x190, 1012, 1011, 0);
             q(0, cuts ? 0x8000 : 0, 0, v);
             q(0x015, 0, 0, 0);
-            if (lit) {
-                if (r.below(2)) {
-                    q(r.below(3) ? 0x039 : 0x066, 0, 0, 0);
-                    rows(7, 1);
-                }
-                if (r.below(4) == 0) {
-                    q(0x0C8, 0, 0, 0);
-                    rows(2, 20);
-                }
-                if (r.below(4) == 0) {
-                    q(0x19A, 0, 0, 0);
-                    rows(3, 20);
-                    f(0.5f, 2, 0.25f, 0.5f);
-                }
-            }
-            if (r.below(12))                    // else a strip may use what an older model left
-                q(0x321, 978, 0, 0);
             q(0, 0, 0, 0);
             close(l);
             run();
+            if (lit)
+                lights();
+            if (r.below(12)) {                  // else a strip may use what an older model left
+                l = list(0x8000);
+                q(0x321, 978, 0, 0), q(0, 0, 0, 0);
+                close(l);
+                run();
+            }
             for (uint32_t strips = 1 + r.below(6); strips--;)
                 strip(v);
         }
     }
+    // A list for each kind, and one routine for each four lights that shine from everywhere.
+    void lights()
+    {
+        size_t l;
+        if (r.below(2)) {
+            l = list(0x8000);
+            q(r.below(3) ? 0x039 : 0x066, 0, 0, 0);
+            rows(7, 1);
+            close(l);
+            run(8);
+        }
+        for (const uint32_t kind : {0x0C8u, 0x19Au}) {
+            if (r.below(4))
+                continue;
+            l = list(0x8000);
+            const uint32_t many = 1 + r.below(3), each = kind == 0x0C8 ? 3 : 5;
+            for (uint32_t k = 0; k < many; k++) {
+                q(kind, 0, 0, 0);
+                rows((int)each - 1 - (each == 5), 20);
+                if (each == 5)
+                    f(0.5f, 2, 0.25f, 0.5f);
+            }
+            close(l);
+            to(2);
+            code(0x60018000 | many * each);     // the list's end
+            code(0);
+            run();
+        }
+    }
+    // As i3d lays one out: a list of 3 quadwords, the corners from the fourth on, in fours, the texture places from 23 on,
+    // the colours from 43 on. In a full strip the places come right after the corners.
     void strip(uint32_t v)
     {
-        const uint32_t n = 3 + r.below(16), whole = (n + 5) / 4 * 4;
+        const uint32_t n = r.below(3) ? 3 + r.below(18) : 20, whole = (n + 3) / 4 * 4;
         to(3);
-        code(0x6E00C000 | 40 | n << 16);
-        for (uint32_t k = 0; k < n; k++)
-            code(r.bits() | 0x80000000);
+        code(0x65008003 | whole << 16);
+        const bool none = r.below(8) == 0;
+        for (uint32_t k = 0; k < whole; k++) {
+            const bool hidden = k < 2 || none || r.below(9) == 0;
+            code(r.below(v) | (hidden ? 0x18000 : r.below(2) ? 0 : 0xFF800000));     // the second half is what 168 adds to
+        }
         to(3);
-        code(0x6C000000 | 0x8000 | 60 | n << 16);
+        code(0x6C008000 | 23 | n << 16);
         for (uint32_t k = 0; k < n; k++)
             f(real(1), real(1), 1, 0);
         to(3);
-        code(0x66000000 | 0x8000 | 80 | whole << 16);
-        const bool none = r.below(8) == 0;
-        for (uint32_t k = 0; k < whole; k++)
-            code(r.below(v) | (k < 2 || none || r.below(9) == 0 ? 0x8000 : 0));
+        code(0x6E00C000 | 43 | n << 16);
+        for (uint32_t k = 0; k < n; k++)
+            code(r.bits() | 0x80000000);
         const size_t l = list(0x8000);
         q(0x190, 1019, 1018, 0);
-        q(60, 40, 80, n);
+        q(23, 43, 3, n);
         q(0x00E, 458, 0, 0);
         close(l);
         run();

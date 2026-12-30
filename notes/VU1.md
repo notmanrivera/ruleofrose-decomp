@@ -55,7 +55,7 @@ A routine that is not in `vu1.cpp`, or new program code, ends it.
 
 `arith` runs each routine again with all that it does not name made anything else. `--target ahead` sends made-up chains with
 and without, and `rorahead.vpk` does it on a Vita, with times. With the game, `--ahead check` does everything twice and says
-`ahead: compared N times, M not the same`: M has to be 0. In the log: `time: ahead of VU1 each vsync: ...`, and once for each place,
+`ahead: compared N times, M not the same`: M has to be 0; the line after it says which places spoiled most guesses, in quadwords. In the log: `time: ahead of VU1 each vsync: ...`, and once for each place,
 `ahead: VU1's memory at Q was not as thought`, which costs time and nothing else.
 
 ## Its memory (addresses in quadwords)
@@ -147,7 +147,7 @@ With 1011.y below zero 636 holds the clipping space's position, and the place is
 | 34D | texture places `(0.5 + 0.5 N.D, 0.5 + 0.5 N.L)`, `L` to a point |
 | 3CA | moves positions along the normal, scaled per axis |
 | 62C, 654 | shadow volumes: pushes the vertices that face away from a direction (62C) or a point (654) |
-| 168 | marks the strip's triangles that face away, not to be drawn |
+| 168 | marks the strip's triangles that face away, not to be drawn. It also reads the two quadwords after the corners, whatever they hold, and nothing comes of it |
 | 690 | the same on the screen, and writes the result in the strip's colours (?: shadow volumes, front and back) |
 | 712, 780 | one quad with its corners from a matrix (712: effects) or given (780) |
 | 190 | copies values to VU1's memory: how the CPU sets the places above |

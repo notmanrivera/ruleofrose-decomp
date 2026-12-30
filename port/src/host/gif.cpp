@@ -1055,6 +1055,8 @@ template <class Step> static void vif1(Unit &u, const VifChain &c, const uint32_
 }
 
 // ---- another processor goes ahead
+static uint32_t g_ahead_first[1024];        // --ahead check: how often each place was the first that was not as thought
+
 //
 // VU1's programs are the longest work of a vsync on a PS Vita, and all of one thread, for each finds in VU1's memory what
 // those before it left. What it finds is nearly always what came with the same model, though. So a thread of the lowest
@@ -1304,6 +1306,8 @@ private:
             for (uint32_t bits = m_track.need[0][w] | m_track.need[1][w]; bits; bits &= bits - 1) {
                 const uint32_t bit = (uint32_t)__builtin_ctz(bits), q = 32 * w + bit;
                 if (own(q) || (m_track.need[0][w] >> bit & 1 && memcmp(is[q].u, was[q].u, 12)) || (m_track.need[1][w] >> bit & 1 && is[q].u[3] != was[q].u[3])) {
+                    if (g_opt.ahead == 2)
+                        g_ahead_first[q]++;
                     static uint32_t told[32];
                     if (!(told[w] >> bit & 1)) {
                         told[w] |= 1u << bit;
@@ -1394,8 +1398,20 @@ private:
         what ? bad++ : good++;
         if (what && bad <= 20)
             log("ahead: not the same: %s", what);
-        if ((good + bad) % 2000 == 0)
+        if ((good + bad) % 2000 == 0) {
             log("ahead: compared %u times, %u not the same", good + bad, bad);
+            char line[200] = "";
+            for (int k = 0, at = 0; k < 10; k++) {
+                uint32_t *const most = std::max_element(g_ahead_first, g_ahead_first + 1024);
+                if (!*most)
+                    break;
+                at += snprintf(line + at, sizeof line - (size_t)at, " %u:%u", (unsigned)(most - g_ahead_first), (unsigned)*most);
+                *most = 0;
+            }
+            if (*line)
+                log("ahead: not as thought, the first place each time:%s", line);
+            memset(g_ahead_first, 0, sizeof g_ahead_first);
+        }
         send_batch();
         forget();
     }
