@@ -87,6 +87,8 @@ static const char kUsage[] =
     "  --queue MB          less memory for drawing that waits for its thread (4 on a PS\n"
     "                      Vita; the game waits sooner)\n"
     "  --touch-buttons W   L2, R2, L3 and R3 on touch panels: front, back, both or off\n"
+    "  --tour              the game goes by itself through all rooms and measures each\n"
+    "                      (tour.txt); it has a memory card of its own, tour-card\n"
     "  --draw-threads N    how many threads draw the pixels (default: by the machine)\n"
     "  --ahead W           a processor with nothing to do does some of VU1's programs before\n"
     "                      their turn: off, on, or check (does them twice and compares)\n"
@@ -302,6 +304,8 @@ static void parse_args(int argc, char **argv)
             if (v != "0" && v != "3")
                 g_arg_error = "--chain: 0 or 3";
             g_opt.chain = v == "0" ? 0 : 3;
+        } else if (a == "--tour") {
+            g_opt.tour = true;
         } else if (a == "--draw-threads") {
             g_opt.draw_threads = std::min(8, std::max(1, atoi(value("--draw-threads"))));
         } else if (a == "--sample") {
@@ -502,6 +506,8 @@ static void play()
     start_step(STEP_WINDOW);
     sound_init();
     start_step(STEP_SOUND);
+    if (g_opt.tour)                     // it must not write over anybody's saves
+        g_opt.card = "tour-card";
     start_pulse();
     watchdog_start();
 

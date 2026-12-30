@@ -106,6 +106,7 @@ Make a text file called **`options.txt`** in `ruleofrose`, with one of these in 
 | `--no-gl` | The steps go by and then the screen stays black. It shows the picture another way, even slower |
 | `--touch-buttons both` | You want L2, R2, L3 and R3 on the panel behind, too |
 | `--draw-threads 1` | It breaks after the first pictures. It uses less of the console at once |
+| `--tour` | You want the console to go through the rooms alone and measure each (`tour.txt`). It does not touch your saves. Take the line out to play |
 | `--sample`, or `--sample=vu1,gs` | Never by itself, only to help: every minute `messages.txt` says which 30 of the game's functions took the most time (`sampler:`) |
 
 Delete `options.txt` afterwards.

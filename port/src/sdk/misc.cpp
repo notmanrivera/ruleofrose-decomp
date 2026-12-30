@@ -41,6 +41,7 @@ int scePrintf(const char *fmt, ...)
     while (len && buf[len - 1] == '\n')
         buf[--len] = 0;
     log("scePrintf: %s", buf);
+    tour_told(buf);
     return n;
 }
 

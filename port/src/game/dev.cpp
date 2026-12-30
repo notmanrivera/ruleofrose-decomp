@@ -153,6 +153,7 @@ void ror_enhance_dev(EmyManager *foes)
         s_told = info.m_maxFree / 0x100000;
     }
     arrive();
+    ror_tour(g_gamMan.m_chapter, g_gamMan.m_mapNo, g_gamMan.m_sysFlg2 & CHANGING);
     while (ror_dev_asked(&kind, &value)) {
         const int her = g_gamMan.m_pc->getOID();
         switch (kind) {

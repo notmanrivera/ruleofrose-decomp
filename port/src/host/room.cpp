@@ -297,6 +297,12 @@ void room_look()
     g_heap_most = std::max(g_heap_most, taken);
 }
 
+void room_heap(size_t &used, size_t &taken)
+{
+    unsigned pieces;
+    heap_now(used, taken, pieces);
+}
+
 void room_report()
 {
     if (!g_opt.folder)

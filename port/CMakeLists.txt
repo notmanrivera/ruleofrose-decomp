@@ -276,6 +276,7 @@ add_library(ror_runtime OBJECT
     src/host/sampler.cpp
     src/host/stage.cpp
     src/host/start.cpp
+    src/host/tour.cpp
     src/host/guest_memory.cpp
     src/host/keep.cpp
     src/host/main.cpp

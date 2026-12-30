@@ -709,7 +709,7 @@ void video_frame(const char *who)
         }
         photo(now);
     }
-    g_hurry = input_hurry(pad_buttons());
+    g_hurry = input_hurry(pad_buttons()) || tour_hurries();
     if (g_renderer && (!g_hurry || g_vsyncs % HURRY_SHOWS == 0)) {
         // The threads draw while the game goes on. The window shows the last
         // picture that is ready: usually the vsync before's. The game waits
@@ -752,7 +752,7 @@ void video_frame(const char *who)
 
 uint16_t pad_buttons()
 {
-    uint16_t bits = g_buttons | gamepad_bits() | touch_buttons();
+    uint16_t bits = g_buttons | gamepad_bits() | touch_buttons() | (uint16_t)tour_buttons();
     for (const auto &p : g_opt.presses)
         if (g_vsyncs >= p.from && g_vsyncs < p.to && (!p.every || (g_vsyncs - p.from) % p.every < 6))
             bits |= (uint16_t)p.bit;

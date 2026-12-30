@@ -76,6 +76,7 @@ struct Options {
 #else
     int touch_buttons = 0;
 #endif
+    bool tour = false;          // --tour: by itself through all rooms, each measured (tour.cpp)
     bool folder = false;        // --folder: everything in the current folder; what goes wrong is told on a screen
     bool from_launcher = false; // --play: what goes wrong is told in a window
     std::vector<std::string> game_args;  // after `--`: the game's argv[1...]
@@ -328,6 +329,11 @@ enum {      // of a start, in order (kSteps)
 };
 void start_step(int step, const char *fmt = nullptr, ...) __attribute__((format(ROR_PRINTF_FORMAT, 2, 3)));
 void start_pulse();
+
+// ---- tour.cpp
+bool tour_hurries();
+void tour_told(const char *text);           // what the game prints
+unsigned tour_buttons();                    // --tour: what it presses now
 void start_failed(const char *why);            // says it on the screen and waits for a button
 
 // language.cpp
@@ -413,6 +419,7 @@ void gfx_restart_threads();
 void room_thread(const char *name, void *base = nullptr, size_t size = 0);     // first thing in a thread: its stack will be in the report
 void room_look();                              // keeps how large the heap gets
 void room_report();
+void room_heap(size_t &used, size_t &taken);    // bytes
 size_t room_refused();                         // how much was asked for when there was no memory
 int drawing_threads();
 

@@ -178,6 +178,8 @@ void ror_enhance_dev(EmyManager *foes);         // each frame at play
 int ror_dev_next(int kind, int now, int by);    // below 0: none
 const char *ror_dev_name(int kind, int which);
 int ror_dev_step();
+// port/src/host/tour.cpp
+void ror_tour(int chapter, int room, int changing);     // each frame at play
 // port/src/host/options.cpp
 int ror_dev_asked(int *kind, int *value);       // one thing to do, once
 int ror_file_exists(const char *path);          // on the disc
