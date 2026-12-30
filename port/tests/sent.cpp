@@ -331,7 +331,8 @@ static Seen play(bool ref, int frames, uint32_t seed, bool smooth)
 // A film as the game shows one: each picture is put in one of two places of the game's memory and sent twice, once into
 // each of two frames, in columns (movieDraw in snd/rxmpeg.cpp). `ref`: the port knows it for what it is; else it is
 // copied. Then all sorts of things that want it, or a part of it, in the GS's memory, or write there; the game does few.
-static Seen show_film(bool ref, int frames, uint32_t seed, bool smooth)
+// `steady`: none of these, nor a frame that is cleared, but something that moves: so there is a picture halfway for `smooth`.
+static Seen show_film(bool ref, int frames, uint32_t seed, bool smooth, bool steady)
 {
     enum { ACROSS = 32, MOST = 448, SECOND = 0xE00 };
     alignas(64) static uint32_t places[2][ACROSS * 16 * MOST];
@@ -373,7 +374,7 @@ static Seen show_film(bool ref, int frames, uint32_t seed, bool smooth)
     for (int frame = 0; frame < frames; frame++) {
         if (frame % 2 == 0) {
             place ^= 1;
-            if (r.below(12) == 0)
+            if (!steady && r.below(12) == 0)
                 high = r.below(2) ? (uint32_t)MOST : 16 * (1 + r.below(MOST / 16));      // all of the frame, or any
             // Any that nobody has; in the game's memory in any case.
             std::shared_ptr<FilmPicture> film;
@@ -390,7 +391,7 @@ static Seen show_film(bool ref, int frames, uint32_t seed, bool smooth)
                 film->pixels[k] = 0x80000000 | ((uint32_t)k * 2654435761u ^ tint) >> 8;
             memcpy(places[place], film->pixels.data(), film->pixels.size() * 4);
             g_films_there.put(places[place], ref ? film : nullptr, film->pixels.size() * 4);
-            if (r.below(10) == 0)                               // the game does not do that
+            if (!steady && r.below(10) == 0)                    // the game does not do that
                 places[place][r.below(ACROSS * 16 * high)] ^= 1u << r.below(32);
         }
         base = frame & 1 ? SECOND : 0;
@@ -403,12 +404,20 @@ static Seen show_film(bool ref, int frames, uint32_t seed, bool smooth)
                          {0x05, (1024 + x) * 16 | (1024 + y) * 16 << 16}, {0x03, (w * 16 + 8) | (h * 16 + 8) << 16}, {0x05, (1024 + x + w) * 16 | (1024 + y + h) * 16 << 16}});
         };
         const uint64_t itself = base | 8ull << 14 | 9ull << 26 | 9ull << 30 | 1ull << 34 | 1ull << 35;
-        if (r.below(3))
+        if (steady) {                                           // as VU1 sends it
+            c.put(0x10000000 | 10, (uint64_t)(0x50000000 | 10) << 32);
+            c.put(9 | 0x8000 | 1ull << 46 | 3ull << 47 | 1ull << 60, 0x5);
+            for (uint32_t k = 0; k < 9; k++) {
+                const uint32_t x = 1024 + 40 + 150 * (k / 3) + 3 * (uint32_t)frame, y = 1024 + 10 + 200 * (k / 3) + (uint32_t)frame;
+                c.put((uint64_t)((x + (k % 3 == 1 ? 20 : 0)) * 16) | (uint64_t)((y + (k % 3 == 2 ? 20 : 0)) * 16) << 32, 8);
+            }
+        } else if (r.below(3)) {
             draw(0, 0, 0, 512, 448);                            // the frame cleared
+        }
         // The film: over all of the frame's width, further down by its place in memory, or by the transfer's as well.
-        const uint32_t down = high > 384 || !r.below(4) ? 0 : 64, more = r.below(4) || down + high > 440 ? 0 : 8;
-        const int gone = r.below(15) ? -1 : (int)r.below(ACROSS);   // a column that does not come
-        const uint32_t other = r.below(15) ? 0 : r.below(ACROSS);   // two that change places
+        const uint32_t down = high > 384 || (!steady && !r.below(4)) ? 0 : 64, more = steady || r.below(4) || down + high > 440 ? 0 : 8;
+        const int gone = steady || r.below(15) ? -1 : (int)r.below(ACROSS);   // a column that does not come
+        const uint32_t other = steady || r.below(15) ? 0 : r.below(ACROSS);   // two that change places
         c.registers({{0x50, (uint64_t)(base + down * 8) << 32 | 8ull << 48}, {0x52, (uint64_t)high << 32 | 16}});
         for (uint32_t k = 0; k < ACROSS; k++) {
             if ((int)k == gone)
@@ -418,15 +427,15 @@ static Seen show_film(bool ref, int frames, uint32_t seed, bool smooth)
             c.put(1ull << 60 | 0x8000 | 2, 0xE);
             c.put((uint64_t)((k == 0 ? other : k == other ? 0 : k) * 16) << 32 | (uint64_t)more << 48, 0x51);
             c.put(0, 0x53);
-            c.put(qwc | 0x8000 | 1ull << 59, r.bits());
+            c.put(qwc | 0x8000 | 1ull << 59, steady ? 0 : r.bits());
             c.put((uint64_t)(uint32_t)(uintptr_t)(places[place] + k * 16 * high) << 32 | 0x30000000 | qwc, (uint64_t)(0x50000000 | qwc) << 32);
-            if (r.below(200) == 0)
+            if (!steady && r.below(200) == 0)
                 draw(0, r.below(500), r.below(400), 8, 8);      // between two columns
         }
-        const bool first = r.below(3);
+        const bool first = steady || r.below(3);
         if (first)
             draw(itself, 0, 0, 512, 448);
-        for (uint32_t n = r.below(2) ? 0 : 1 + r.below(4); n; n--) {
+        for (uint32_t n = steady || r.below(2) ? 0 : 1 + r.below(4); n; n--) {
             const uint32_t at = base + down * 8 + 32 * r.below(r.below(2) ? 60 : 3);
             switch (r.below(9)) {
             case 0:                                             // a part of it as a texture, not from where the frame begins
@@ -503,16 +512,20 @@ static Seen show_film(bool ref, int frames, uint32_t seed, bool smooth)
 }
 static void films(uint32_t seed, int frames)
 {
-    for (const bool smooth : {false, true})
-        for (uint32_t s = seed; s < seed + 4; s++) {
+    unsigned once = 0;
+    for (const int kind : {0, 1, 2, 3})
+        for (uint32_t s = seed; s < seed + (kind < 2 ? 4 : 1); s++) {
+            const bool smooth = kind & 1, steady = kind & 2;
             const unsigned before = g_film_loads;
             const uint32_t copied = g_sent[SENT_COPIED];
-            const Seen a = show_film(false, frames, s, smooth);
+            const Seen a = show_film(false, frames, s, smooth, steady);
             const uint32_t half = g_sent[SENT_COPIED];
-            const Seen b = show_film(true, frames, s, smooth);
-            const bool good = a.drawn == b.drawn && a.memory == b.memory && a.pictures == b.pictures;
+            const Seen b = show_film(true, frames, s, smooth, steady);
+            const bool halfway = kind < 3 || a.drawn.size() > once * 3 / 2;       // or it tries nothing
+            once = (unsigned)a.drawn.size();
+            const bool good = a.drawn == b.drawn && a.memory == b.memory && a.pictures == b.pictures && halfway;
             printf("%s  a film%s, seed %u: %zu triangles, %zu words read back; KB copied %u, and %u by reference; %u of %d pictures straight to the card", good ? "ok   " : "WRONG",
-                   smooth ? ", drawn twice" : "", s, a.drawn.size(), a.memory.size(), (half - copied) / 64, (g_sent[SENT_COPIED] - half) / 64, g_film_loads - before, frames);
+                   kind == 3 ? " and what moves, with pictures halfway" : steady ? " and what moves" : smooth ? ", drawn twice" : "", s, a.drawn.size(), a.memory.size(), (half - copied) / 64, (g_sent[SENT_COPIED] - half) / 64, g_film_loads - before, frames);
             if (!good) {
                 size_t at = 0;
                 while (at < std::min(a.drawn.size(), b.drawn.size()) && a.drawn[at] == b.drawn[at])

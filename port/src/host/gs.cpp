@@ -1723,9 +1723,12 @@ static void settle(Range r, bool stays = false)
     bool saved = false;
     for (uint32_t b = r.lo; b < r.hi && b < 16384; b++)
         if (const uint16_t who = g_owner[b]) {
-            if (!saved)
+            // A film's blocks were saved when they came (film_put). To save all of `r` now, a frame that is being tried, would
+            // bring back what it had halfway, and not at the end, as when the film goes into memory at once.
+            if (!saved && !g_later[who].from->film) {
                 try_save(r);
-            saved = true;
+                saved = true;
+            }
             later_write(b, g_later[who]);
             sent(SENT_PUT, 1);
             if (!stays)
