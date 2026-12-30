@@ -3,23 +3,13 @@
 #include "dog/dogmotionblend.h"
 #include "sdk/libdma.h"
 #include "sdk/libgraph.h"
+#include "i3dskin.h"
 #include <math.h>
-#ifdef __ARM_NEON
-#include <arm_neon.h>
-#endif
-#ifndef __arm__
-#include <xmmintrin.h>     // the unit's rounding mode only
-#endif
 #include <string.h>
 
 // Match the bridge's VU registers. Each FMAC product and sum is truncated
 // separately. A double holds a full product without depending on the host's
 // rounding mode or on whether it supports fused multiply-add.
-union I3dFloat {
-    float value;
-    unsigned int bits;
-};
-
 static float vuInput(float value)
 {
     I3dFloat x;
@@ -72,67 +62,9 @@ static float vuDot(const I3dMatrix matrix, const I3dVector vector, int lane)
     return sum;
 }
 
-// The host's unit as the PS2's: it truncates, and denormals are zero. An
-// overflow gives the greatest number, so only what comes from memory can be
-// infinite. What runs in it is a function of its own, so that no operation
-// moves out.
-struct VuFloatMode {
-#ifdef __arm__
-    unsigned int old;
-    VuFloatMode() : old(__builtin_arm_get_fpscr()) { __builtin_arm_set_fpscr((old & ~0x02C00000u) | 0x01C00000u); }
-    ~VuFloatMode() { __builtin_arm_set_fpscr(old); }
-#else
-    unsigned int old;
-    VuFloatMode() : old(_mm_getcsr()) { _mm_setcsr(0xFFC0); }
-    ~VuFloatMode() { _mm_setcsr(old); }
-#endif
-};
-
-static inline float vuFinite(float value)
-{
-    I3dFloat x;
-    x.value = value;
-    if ((x.bits & 0x7F800000u) == 0x7F800000u)
-        x.bits = (x.bits & 0x80000000u) | 0x7F7FFFFFu;
-    return x.value;
-}
-
-// The same of so many vectors at once. As whole numbers: to look at one float after
-// the other takes each out of the ARM's float unit and back, longer than the sums do.
-static inline void vuFiniteVectors(I3dVector *out, const I3dVector *in, unsigned int count)
-{
-#ifdef __ARM_NEON
-    const uint32x4_t infinite = vdupq_n_u32(0x7F800000u), sign = vdupq_n_u32(0x80000000u);
-    const uint32x4_t greatest = vdupq_n_u32(0x7F7FFFFFu);
-    for (unsigned int i = 0; i < count; ++i) {
-        const uint32x4_t x = vreinterpretq_u32_f32(vld1q_f32(in[i]));
-        const uint32x4_t over = vceqq_u32(vandq_u32(x, infinite), infinite);
-        vst1q_f32(out[i], vreinterpretq_f32_u32(vbslq_u32(over, vbslq_u32(sign, x, greatest), x)));
-    }
-#else
-    for (unsigned int i = 0; i < count; ++i)
-        for (int lane = 0; lane < 4; ++lane)
-            out[i][lane] = vuFinite(in[i][lane]);
-#endif
-}
-
 // vuMul and vuAdd in VuFloatMode, where the unit itself does what they do by hand.
 static inline float mulInMode(float a, float b) { return vuFinite(a) * vuFinite(b); }
 static inline float addInMode(float a, float b) { return vuFinite(a) + vuFinite(b); }
-
-// In VuFloatMode. The sums are in the unit's order.
-static __attribute__((noinline)) void productInMode(I3dMatrix out, const I3dMatrix first, const I3dMatrix second)
-{
-    I3dMatrix a, b, result;
-    vuFiniteVectors(a, first, 4);
-    vuFiniteVectors(b, second, 4);
-    for (int row = 0; row < 4; ++row) {
-        float x = b[row][0], y = b[row][1], z = b[row][2], w = b[row][3];
-        for (int lane = 0; lane < 4; ++lane)
-            result[row][lane] = a[0][lane] * x + a[1][lane] * y + a[2][lane] * z + a[3][lane] * w;
-    }
-    memcpy(out, result, sizeof result);
-}
 
 static __attribute__((noinline)) void transformInMode(I3dVector out, const I3dMatrix matrix, const I3dVector vector)
 {
@@ -1044,97 +976,9 @@ void i3dTransformRay(I3dVector *out, const I3dMatrix matrix, const float *ray)
     ray312A0.run(out, matrix, ray);
 }
 
-// Skinning. The program keeps its vertices in the scratchpad, and three of them
-// in the unit's registers: a vertex's sum is read before the one two places
-// back is written, so a vertex that comes again too soon loses an addition.
-struct SkinPad {
-    I3dVector positions[128], normals[128], skinnedPositions[128], skinnedNormals[128];
-};
-
-struct SkinInfluence {
-    unsigned int offset;            // of the vertex, in bytes
-    float weight;
-};
-
-struct SkinPart {
-    const SkinInfluence *influences;
-    unsigned short matrix;
-    unsigned char count;            // with two more at the end that only fill the registers
-};
-
-// Whether a vertex comes again before its sum is written: one or two places later.
-static inline bool skinComesAgain(const SkinInfluence *influence, int count)
+static const SkinInfluence *skinInfluences(const SkinPart &part)
 {
-    unsigned int before = ~0u, last = ~0u, again = 0;
-    for (int i = 0; i < count; ++i) {
-        unsigned int now = influence[i].offset / sizeof(I3dVector);
-        again |= (now == last) | (now == before);
-        before = last;
-        last = now;
-    }
-    return again;
-}
-
-// In VuFloatMode. `finite`: nothing in the pad's two sources is infinite.
-static __attribute__((noinline)) void skinPart(SkinPad *pad, const SkinPart &part, const I3dMatrix position,
-                                               const I3dMatrix normal, bool finite)
-{
-    const SkinInfluence *influence = (const SkinInfluence *)i3dAddress((unsigned int)part.influences);
-    struct Sum {
-        float *position, *normal;
-        I3dVector newPosition, newNormal;
-    } sums[2];
-    I3dMatrix p, n;
-    int count = part.count - 2;
-
-    vuFiniteVectors(p, position, 4);
-    vuFiniteVectors(n, normal, 4);
-    if (finite && !skinComesAgain(influence, count)) {
-        // Each sum can go to its place at once.
-        for (int i = 0; i < count; ++i, ++influence) {
-            unsigned int vertex = influence->offset / sizeof(I3dVector);
-            float weight = vuFinite(influence->weight);
-            const float *in = pad->positions[vertex];
-            float x = in[0] * weight, y = in[1] * weight, z = in[2] * weight, w = in[3] * weight;
-            in = pad->normals[vertex];
-            float nx = in[0] * weight, ny = in[1] * weight, nz = in[2] * weight;
-            float *toPosition = pad->skinnedPositions[vertex], *toNormal = pad->skinnedNormals[vertex];
-            for (int lane = 0; lane < 4; ++lane) {
-                toPosition[lane] = p[0][lane] * x + p[1][lane] * y + p[2][lane] * z + p[3][lane] * w + toPosition[lane];
-                toNormal[lane] = n[0][lane] * nx + n[1][lane] * ny + n[2][lane] * nz + toNormal[lane];
-            }
-        }
-        return;
-    }
-    for (int i = 0; i < count; ++i, ++influence) {
-        unsigned int vertex = influence->offset / sizeof(I3dVector);
-        float weight = vuFinite(influence->weight);
-        const float *in = pad->positions[vertex];
-        float x = vuFinite(in[0]) * weight, y = vuFinite(in[1]) * weight;
-        float z = vuFinite(in[2]) * weight, w = vuFinite(in[3]) * weight;
-        in = pad->normals[vertex];
-        float nx = vuFinite(in[0]) * weight, ny = vuFinite(in[1]) * weight, nz = vuFinite(in[2]) * weight;
-        float *toPosition = pad->skinnedPositions[vertex], *toNormal = pad->skinnedNormals[vertex];
-        I3dVector newPosition, newNormal;
-
-        for (int lane = 0; lane < 4; ++lane) {
-            newPosition[lane] = p[0][lane] * x + p[1][lane] * y + p[2][lane] * z + p[3][lane] * w + toPosition[lane];
-            newNormal[lane] = n[0][lane] * nx + n[1][lane] * ny + n[2][lane] * nz + toNormal[lane];
-        }
-        Sum &sum = sums[i & 1];
-        if (i >= 2) {
-            memcpy(sum.position, sum.newPosition, sizeof(I3dVector));
-            memcpy(sum.normal, sum.newNormal, sizeof(I3dVector));
-        }
-        sum.position = toPosition;
-        sum.normal = toNormal;
-        memcpy(sum.newPosition, newPosition, sizeof(I3dVector));
-        memcpy(sum.newNormal, newNormal, sizeof(I3dVector));
-    }
-    for (int i = count < 2 ? 0 : count - 2; i < count; ++i) {
-        memcpy(sums[i & 1].position, sums[i & 1].newPosition, sizeof(I3dVector));
-        memcpy(sums[i & 1].normal, sums[i & 1].newNormal, sizeof(I3dVector));
-    }
+    return (const SkinInfluence *)i3dAddress((unsigned int)part.influences);
 }
 
 extern unsigned int i3dDmaBufferBindVertexScratch(I3dDmaBuffer *theBuffer, unsigned int theAddress);
@@ -1231,7 +1075,7 @@ static unsigned int skinWithMatrices(const unsigned int *args)
         VuFloatMode mode;
         for (unsigned int i = 0; i < count; ++i) {
             const SkinPart &part = *(const SkinPart *)i3dAddress(entry[i].m_unk0);
-            skinPart(pad, part, positions[part.matrix], normals[part.matrix], finite);
+            skinPart(pad, skinInfluences(part), part.count - 2, positions[part.matrix], normals[part.matrix], finite);
         }
     }
     return skinEnd(args, pad);
@@ -1323,7 +1167,7 @@ static __attribute__((noinline)) void skinBone(SkinPad *pad, const SkinPart &par
         normal[row][3] = bone[row][3];
     }
     memset(normal[3], 0, sizeof normal[3]);     // not used
-    skinPart(pad, part, position, normal, finite);
+    skinPart(pad, skinInfluences(part), part.count - 2, position, normal, finite);
 }
 
 static unsigned int skinWithBones(const unsigned int *args)
