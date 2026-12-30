@@ -1440,9 +1440,9 @@ private:
                     return true;
                 }
                 // Not the vertices and what the strips are made of: the next ones bring their own.
-                // What comes as two numbers each are a strip's corners and their texture places, never a list.
+                // (A list comes as two numbers each, too, as a strip's corners do: only the place tells them apart.)
                 enum { MODEL = NEW_VERTICES, MODEL_END = VuTrack::SCRATCH, LIST = 40 };
-                const bool passes = imm >> 15 ? (imm & 0x3FF) >= LIST || (code >> 26 & 3) == 1 : (imm & 0x3FF) >= MODEL && (imm & 0x3FF) < MODEL_END;
+                const bool passes = imm >> 15 ? (imm & 0x3FF) >= LIST : (imm & 0x3FF) >= MODEL && (imm & 0x3FF) < MODEL_END;
                 w += std::min(passes ? unpack_words(u.vif, code >> 26 & 3, code >> 24 & 3, num ? num : 256) : unpack_any<false>(u, code, w, left), left);
                 continue;
             }
