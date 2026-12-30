@@ -74,6 +74,30 @@ static inline void vuFiniteVectors(I3dVector *out, const I3dVector *in, unsigned
 
 #if defined(__arm__) && defined(__ARM_NEON)
 #define ROR_I3D_VFP
+// result = a times each row of b. The products and sums of the loop below, in its order, two rows at a time: see skinPairs().
+static inline void productPairs(I3dMatrix result, const I3dMatrix a, const I3dMatrix b)
+{
+    int count = 4;
+    __asm__ volatile(
+        ".syntax unified\n"
+        "vldmia %[a], {d0-d7}\n"
+        "1:\n"
+        "vldmia %[b]!, {d8-d11}\n"
+        "subs %[count], %[count], #2\n"
+        "vmul.f32 s24, s0, s16\nvmul.f32 s25, s1, s16\nvmul.f32 s26, s2, s16\nvmul.f32 s27, s3, s16\n"
+        "vmul.f32 s28, s0, s20\nvmul.f32 s29, s1, s20\nvmul.f32 s30, s2, s20\nvmul.f32 s31, s3, s20\n"
+        "vmla.f32 s24, s4, s17\nvmla.f32 s25, s5, s17\nvmla.f32 s26, s6, s17\nvmla.f32 s27, s7, s17\n"
+        "vmla.f32 s28, s4, s21\nvmla.f32 s29, s5, s21\nvmla.f32 s30, s6, s21\nvmla.f32 s31, s7, s21\n"
+        "vmla.f32 s24, s8, s18\nvmla.f32 s25, s9, s18\nvmla.f32 s26, s10, s18\nvmla.f32 s27, s11, s18\n"
+        "vmla.f32 s28, s8, s22\nvmla.f32 s29, s9, s22\nvmla.f32 s30, s10, s22\nvmla.f32 s31, s11, s22\n"
+        "vmla.f32 s24, s12, s19\nvmla.f32 s25, s13, s19\nvmla.f32 s26, s14, s19\nvmla.f32 s27, s15, s19\n"
+        "vmla.f32 s28, s12, s23\nvmla.f32 s29, s13, s23\nvmla.f32 s30, s14, s23\nvmla.f32 s31, s15, s23\n"
+        "vstmia %[result]!, {d12-d15}\n"
+        "bne 1b\n"
+        : [result] "+r"(result), [b] "+r"(b), [count] "+r"(count)
+        : [a] "r"(a)
+        : "cc", "memory", "d0", "d1", "d2", "d3", "d4", "d5", "d6", "d7", "d8", "d9", "d10", "d11", "d12", "d13", "d14", "d15");
+}
 #endif
 
 // In VuFloatMode. The sums are in the unit's order.
@@ -82,11 +106,15 @@ static __attribute__((noinline)) void productInMode(I3dMatrix out, const I3dMatr
     I3dMatrix a, b, result;
     vuFiniteVectors(a, first, 4);
     vuFiniteVectors(b, second, 4);
+#ifdef ROR_I3D_VFP
+    productPairs(result, a, b);
+#else
     for (int row = 0; row < 4; ++row) {
         float x = b[row][0], y = b[row][1], z = b[row][2], w = b[row][3];
         for (int lane = 0; lane < 4; ++lane)
             result[row][lane] = a[0][lane] * x + a[1][lane] * y + a[2][lane] * z + a[3][lane] * w;
     }
+#endif
     memcpy(out, result, sizeof result);
 }
 
