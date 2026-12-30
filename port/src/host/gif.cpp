@@ -814,31 +814,34 @@ template <int BYTES, bool SIGNED, int COUNT> inline __m128i unpacked(const uint8
 
 // `take`, `given`, `keep` for each cycle: whose bits go to memory; without a mask, all are the data's.
 struct UnpackMask { __m128i take[4], given[4], keep[4]; };
+
+// One after the other: most of them.
+template <int BYTES, bool SIGNED, int COUNT> static void unpack_row(__m128i *out, const uint8_t *p, uint32_t n)
+{
+    enum { STEP = BYTES * COUNT };
+    for (; n >= 4; n -= 4, p += 4 * STEP, out += 4) {
+#ifdef __arm__
+        __builtin_prefetch(p + 192);        // the game's data comes from far away, a Cortex-A9 fetches nothing ahead by itself
+        if (STEP > 8)
+            __builtin_prefetch(p + 224);
+#endif
+        const __m128i v0 = unpacked<BYTES, SIGNED, COUNT>(p), v1 = unpacked<BYTES, SIGNED, COUNT>(p + STEP),
+                      v2 = unpacked<BYTES, SIGNED, COUNT>(p + 2 * STEP), v3 = unpacked<BYTES, SIGNED, COUNT>(p + 3 * STEP);
+        _mm_store_si128(out, v0);
+        _mm_store_si128(out + 1, v1);
+        _mm_store_si128(out + 2, v2);
+        _mm_store_si128(out + 3, v3);
+    }
+    for (; n; n--, p += STEP)
+        _mm_store_si128(out++, unpacked<BYTES, SIGNED, COUNT>(p));
+}
 template <int BYTES, bool SIGNED, int COUNT>
 static void unpack_vectors(uint8_t *memory, const uint8_t *p, uint32_t num, uint32_t to, uint32_t cl, uint32_t wl, const UnpackMask *mask)
 {
     enum { STEP = BYTES * COUNT };
     __m128i *const mem = (__m128i *)memory;
-    if (!mask && (cl == wl || num <= wl) && (to & 0x3FF) + num <= 1024) {   // one after the other: most of them
-        __m128i *out = mem + (to & 0x3FF);
-        uint32_t n = num;
-        for (; n >= 4; n -= 4, p += 4 * STEP, out += 4) {
-#ifdef __arm__
-            __builtin_prefetch(p + 192);        // the game's data comes from far away, a Cortex-A9 fetches nothing ahead by itself
-            if (STEP > 8)
-                __builtin_prefetch(p + 224);
-#endif
-            const __m128i v0 = unpacked<BYTES, SIGNED, COUNT>(p), v1 = unpacked<BYTES, SIGNED, COUNT>(p + STEP),
-                          v2 = unpacked<BYTES, SIGNED, COUNT>(p + 2 * STEP), v3 = unpacked<BYTES, SIGNED, COUNT>(p + 3 * STEP);
-            _mm_store_si128(out, v0);
-            _mm_store_si128(out + 1, v1);
-            _mm_store_si128(out + 2, v2);
-            _mm_store_si128(out + 3, v3);
-        }
-        for (; n; n--, p += STEP)
-            _mm_store_si128(out++, unpacked<BYTES, SIGNED, COUNT>(p));
-        return;
-    }
+    if (!mask && (cl == wl || num <= wl) && (to & 0x3FF) + num <= 1024)
+        return unpack_row<BYTES, SIGNED, COUNT>(mem + (to & 0x3FF), p, num);
     for (uint32_t n = 0; n < num; to += cl) {
         const uint32_t row = std::min(num - n, wl);
         n += row;
@@ -859,6 +862,23 @@ static void unpack_vectors(uint8_t *memory, const uint8_t *p, uint32_t num, uint
 }
 template <int BYTES, bool SIGNED> static constexpr decltype(&unpack_vectors<4, false, 4>) kUnpack[4] = {
     unpack_vectors<BYTES, SIGNED, 1>, unpack_vectors<BYTES, SIGNED, 2>, unpack_vectors<BYTES, SIGNED, 3>, unpack_vectors<BYTES, SIGNED, 4>};
+
+// Nearly all that the game sends: whole vectors, one after the other, nothing masked or added. How many words they are; 0: not
+// one of these.
+static inline uint32_t unpack_plain(Unit &u, uint32_t code, uint32_t num, const uint32_t *w, uint32_t left)
+{
+#define ROW(bytes, is_signed) unpack_row<bytes, is_signed, 1>, unpack_row<bytes, is_signed, 2>, unpack_row<bytes, is_signed, 3>, unpack_row<bytes, is_signed, 4>
+    static constexpr struct { decltype(&unpack_row<4, false, 4>) row[4]; } kRow[2][3] = {{{ROW(4, false)}, {ROW(2, true)}, {ROW(1, true)}}, {{ROW(4, false)}, {ROW(2, false)}, {ROW(1, false)}}};
+#undef ROW
+    const uint32_t vn = code >> 26 & 3, vl = code >> 24 & 3, imm = code & 0xFFFF, cl = u.vif.cl, wl = u.vif.wl;
+    if (vl == 3 || code >> 28 & 1 || u.vif.mode || !wl || (cl != wl && (cl < wl || num > wl)))
+        return 0;
+    const uint32_t words = (num * ((4 * (vn + 1)) >> vl) + 3) / 4, to = (imm + (imm >> 15 ? u.vif.tops : 0)) & 0x3FF;
+    if (to + num > 1024 || words + 4 > left)        // it reads up to three words more
+        return 0;
+    kRow[imm >> 14 & 1][vl].row[vn]((__m128i *)u.mem + to, (const uint8_t *)w, num);
+    return words;
+}
 
 // The common ones, a vector at a time: nothing added to them, none made up.
 // False: not one of these.
@@ -1054,10 +1074,13 @@ template <class Step> static void vif1(Unit &u, const VifChain &c, const uint32_
             }
             if (u.track)
                 mark_unpack(u, code);
-            const uint32_t size = unpack_words(u.vif, code >> 26 & 3, code >> 24 & 3, num ? num : 256);
             sent(u, SENT_UNPACKED, num ? num : 256);
             chain_ahead((const uint8_t *)w + 192);
-            unpack(u, code, (const uint8_t *)w, (const uint8_t *)end);
+            uint32_t size = unpack_plain(u, code, num ? num : 256, w, left);
+            if (!size) {
+                size = unpack_words(u.vif, code >> 26 & 3, code >> 24 & 3, num ? num : 256);
+                unpack(u, code, (const uint8_t *)w, (const uint8_t *)end);
+            }
             if (g_trace)                            // what it wrote, as floats and words
                 for (uint32_t i = 0, to = (imm & 0x3FF) + (imm >> 15 ? u.vif.tops : 0); i < std::min(num, 20u); i++, to++) {
                     uint32_t q[4];

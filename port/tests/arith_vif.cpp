@@ -45,8 +45,12 @@ void test_unpack()
                 }
                 const uint32_t num = 1 + r.below(40), at = 4 * r.below(16);
                 const uint32_t to = r.below(4096), masked = r.below(2), left = r.below(8);
-                unpack(g_vu1, 3u << 29 | masked << 28 | vn << 26 | vl << 24 | num << 16 | (to & 3) << 14 | to >> 2,
-                       data + at, data + at + 4 * unpack_words(g_vif, vn, vl, num) + 4 * left);
+                const uint32_t code = 3u << 29 | masked << 28 | vn << 26 | vl << 24 | num << 16 | (to & 3) << 14 | to >> 2;
+                const uint32_t words = unpack_words(g_vif, vn, vl, num), took = unpack_plain(g_vu1, code, num, (const uint32_t *)(data + at), words + left);
+                if (!took)
+                    unpack(g_vu1, code, data + at, data + at + 4 * words + 4 * left);
+                else if (took != words)
+                    log("an UNPACK of %u words, not %u", (unsigned)took, (unsigned)words);
                 uint32_t sum = 2166136261u;
                 for (uint32_t k = 0; k < 4096; k++) {
                     uint32_t v;
