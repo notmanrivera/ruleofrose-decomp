@@ -316,10 +316,18 @@ bool news(void *has, bool &there, const void *is, size_t bytes)
 unsigned microseconds() { return (unsigned)sceKernelGetSystemTimeWide(); }
 struct Took {                               // the time until the end of a block, added to one of them
     unsigned &to;
-    unsigned from = microseconds();
-    const Spend time;
-    explicit Took(unsigned &t, int part = SPENT_CARD) : to(t), time(part) {}
-    ~Took() { to += microseconds() - from; }
+    Spent *const on = g_spent_here;         // it looks at the clock for its own sake: that is enough
+    const int was;
+    const unsigned from;
+    explicit Took(unsigned &t, int part = SPENT_CARD) : to(t), was(on ? on->turn(part) : 0), from(on ? on->since : microseconds()) {}
+    ~Took()
+    {
+        if (on)
+            on->turn(was);
+        to += (on ? on->since : microseconds()) - from;
+    }
+    Took(const Took &) = delete;
+    Took &operator=(const Took &) = delete;
 };
 
 bool begin_scene(void *colour, int stride, int w, int h, int depth)
