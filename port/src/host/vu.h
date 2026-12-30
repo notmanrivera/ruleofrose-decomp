@@ -56,6 +56,35 @@ private:
     }
 };
 
+// What a strip has worked out of its model's vertices, for itself and those after it: a vertex belongs to some two corners, and
+// nearly all of a corner is its vertex's (vu1.cpp: show_vertices). Good until somebody writes to where the vertices are, or to
+// the values that it is made with: whoever writes to VU1's memory says so here.
+struct VuShown {
+    enum { VERTICES = 80 };
+    enum { PLACED = 636, LIGHT_END = 796, VALUES = 1002, VALUES_END = 1017 };      // in VU1's memory
+    struct Vertex { uint32_t z, xy, fog, rgba; float q; uint32_t outside, unused[2]; };     // in the order of a SentCorner
+    bool stale;                         // nothing of this is good
+    bool cuts;                          // for strips that may need cutting
+    bool numbers;                       // the next vertex is all numbers, or not yet looked at
+    bool lit;                           // `rgba` is there, of all vertices with this one colour
+    uint32_t known;                     // so many vertices, from the first on
+    uint32_t colour[4], wanted[4];      // the last one, where it was another
+    alignas(32) Vertex vertex[VERTICES];
+    void begin()
+    {
+        if (!stale)
+            return;
+        stale = lit = false;
+        numbers = true;
+        known = 0;
+    }
+    void written(uint32_t q, uint32_t n)
+    {
+        if ((q < LIGHT_END && q + n > PLACED) || (q < VALUES_END && q + n > VALUES) || q + n > 1024)
+            stale = true;
+    }
+};
+
 struct Vu {
     VuReg vf[32];
     VuReg acc;
@@ -74,6 +103,7 @@ struct Vu {
     // was nothing.
     SentCorner *(*strip)(Vu &, const uint32_t *tag, uint32_t n, uint32_t unseen);
     VuTrack *track;         // null: nobody wants to know
+    VuShown shown;
 
     void reset();
     void new_code() { m_new_code = true; }  // the micro memory was written

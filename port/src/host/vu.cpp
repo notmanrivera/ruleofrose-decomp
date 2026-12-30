@@ -102,6 +102,7 @@ void Vu::reset()
     m_out.reg = -1;
     m_micro = false;
     m_new_code = true;
+    shown.stale = true;
 }
 
 void Vu::result(int reg, uint32_t mask, const VuReg &v)

@@ -93,6 +93,7 @@ struct Made {
     std::vector<Packet> refs;
     Random r;
     bool lit = false, small = false;
+    float colour[3] = {200, 180, 160};          // of the last strip that had one for all
     uint32_t odd = 0;                           // one number in so many is one that a float of a PC's cannot be, or nearly
     explicit Made(uint32_t seed) : r(seed) {}
 
@@ -264,8 +265,11 @@ struct Made {
                 close(l);
                 run();
             }
-            for (uint32_t strips = 1 + r.below(6); strips--;)
+            for (uint32_t strips = 1 + r.below(6); strips--;) {
                 strip(v);
+                if (lit && r.below(9) == 0)     // what the strips before have worked out is no longer so
+                    lights();
+            }
         }
     }
     // A list for each kind, and one routine for each four lights that shine from everywhere.
@@ -321,7 +325,10 @@ struct Made {
         // A colour for each corner, or one for all: then no data comes, only the mask's (CL 0).
         if (r.below(4)) {
             code(0x01000000 | n << 8);
-            rest(0x55555555, 200 + real(100), 200 + real(100), 200 + real(100), 128);
+            if (r.below(3) == 0)
+                for (float &c : colour)
+                    c = 200 + real(100);
+            rest(0x55555555, colour[0], colour[1], colour[2], 128);
             code(0x7C008000 | 43 | n << 16);
             code(0x01000101);
         } else {
@@ -363,6 +370,7 @@ static bool at_once(uint32_t seed)
         g_card_draws = g_keep_batch = true;
         for (const int on : {0, 1}) {
             memset(g_vu1_mem, 0, sizeof g_vu1_mem);
+            g_vu1.shown.stale = true;
             g_vif = Vif();
             vu1_trust();
             g_strips_at_once = on;
@@ -384,7 +392,9 @@ static bool at_once(uint32_t seed)
                 bool shows = k + 2 >= a.corners;
                 for (uint32_t j = std::max(k, 2u); j < std::min(k + 3, a.corners); j++)
                     shows |= !(c[j].flags & 0x8000);
-                if (shows ? memcmp(c + k, d + k, sizeof *c) != 0 : (c[k].flags & d[k].flags & 0x8000) == 0)
+                SentCorner one = c[k], two = d[k];
+                one.none = two.none = 0;                // nobody reads it
+                if (shows ? memcmp(&one, &two, sizeof one) != 0 : (one.flags & two.flags & 0x8000) == 0)
                     return false;
                 (shows ? shown : corners)++;
             }

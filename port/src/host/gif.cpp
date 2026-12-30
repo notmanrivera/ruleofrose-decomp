@@ -907,6 +907,7 @@ static inline bool unpack_plain(Unit &u, uint32_t code, uint32_t num, const uint
     const bool masked = code >> 28 & 1;
     if (vl == 3 || u.vif.mode || !wl || to + num > 1024)
         return false;
+    u.shown.written(to, num);
     __m128i *out = (__m128i *)u.mem + to;
     // Whether each cycle has the same; COL is another in each.
     const bool same = wl == 1 || (mask == (mask & 255) * 0x01010101 && !(mask >> 1 & ~mask & 0x55));
@@ -956,6 +957,7 @@ static bool unpack_fast(Unit &u, uint32_t code, const uint8_t *p, const uint8_t 
 
 static void unpack(Unit &u, uint32_t code, const uint8_t *p, const uint8_t *end)
 {
+    u.shown.stale = true;
     if (unpack_fast(u, code, p, end))
         return;
     const uint32_t vn = code >> 26 & 3, vl = code >> 24 & 3, imm = code & 0xFFFF;
@@ -1408,6 +1410,7 @@ private:
         u.batch.packets.clear();
         u.batch.pictures.clear();
         u.kicks = 0;
+        u.shown.stale = true;
         u.mem = m_mem;
         u.track = &m_track;
         m_cut.store(w, std::memory_order_release);
@@ -1544,6 +1547,7 @@ private:
             return false;
         }
         write(g_vu1_mem);
+        g_vu1.shown.stale = true;
         g_vu1.vif = m_unit.vif;
         g_vu1.next_pc = m_unit.next_pc;
         g_vu1.kicks += m_unit.kicks;

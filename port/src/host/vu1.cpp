@@ -267,6 +267,7 @@ bool copy(List &l)                      // 190: values to VU1's memory, up to en
             l.writes(to + k, 1);
         }
     }
+    l.v.shown.written(to & 1023, ((l.entry_y - to - 1) & 0xFFFF) + 1);
     do
         l.mem(to) = l.mem(l.at++);
     while ((to = (to + 1) & 0xFFFF) != l.entry_y);
@@ -285,6 +286,7 @@ bool positions(List &l)                 // 015
     l.reads(POSITION + i0, n);
     l.writes(LIGHT + i0, n);
     l.writes(PLACED + i0, n);
+    l.v.shown.stale = true;
     const Columns view(&l.mem(l.mem(VERTICES).u[1] & 0x8000 ? TO_CLIP : TO_SCREEN));
     const VuReg *const world = &l.mem(TO_WORLD);
     Columns m(world, 0);
@@ -308,6 +310,7 @@ bool no_light(List &l)                  // 15E: one more than there are
 {
     l.reads(VERTICES, 1);
     l.writes(LIGHT + l.first(), l.count() + 1);
+    l.v.shown.stale = true;
     for (uint32_t i = 0; i <= l.count(); i++)
         put(l.mem(LIGHT + l.first() + i), _mm_setzero_ps());
     return true;
@@ -325,6 +328,7 @@ inline void lit(List &l, uint32_t n, uint32_t values, bool places)
     if (places)
         l.reads(POSITION + l.first(), n);
     l.adds(LIGHT + l.first(), n);
+    l.v.shown.stale = true;
 }
 inline void add_light(VuReg &to, __m128 light) { put(to, add(get(to), light)); }
 
@@ -520,6 +524,7 @@ bool texture_from_position(List &l)     // 321
     l.reads(TO_WORLD, 4);
     l.reads(POSITION + i0, n);
     l.writes(TEXTURE + i0, n, VuTrack::XYZ);
+    l.v.shown.written((TEXTURE + i0) & 1023, n);
     const Columns texture(&l.mem(l.entry_y));
     Columns m(nullptr, 0);
     for (int k = 0; k < 4; k++)
@@ -541,6 +546,7 @@ bool texture_by_matrix(List &l)         // 389: the strip's own places
     l.reads(STRIP, 1);
     l.reads(l.at, 4);
     l.adds(places, n);
+    l.v.shown.written(places & 1023, n);
     const Columns m(&l.mem(l.at));
     l.at += 4;
     if (ONE_BY_ONE && (places & 1023) + n <= 1024 && l.v.mem_mask == 1023 && numbers(top_of(no_top(), &l.mem(places), n))) {
@@ -584,6 +590,7 @@ bool turned_away(List &l)
     l.reads(STRIP, 1);
     reads_corners(l, strip, n, false, false);
     l.writes(strip, n);
+    l.v.shown.written(strip & 1023, n);
     const float side = ps2_float(l.mem(l.at - 1).f[1]);
     if (ONE_BY_ONE && n >= 2 && strip + n <= 1024 && l.v.mem_mask == 1023 && (strip >= PLACED + 80 || strip + n <= PLACED)) {
         VuReg *const index = &l.mem(strip);
@@ -1014,6 +1021,168 @@ bool strip_cut_one_by_one(List &l, Cutter &cutter, const Corners &corner, uint32
 }
 #endif
 
+// From whole numbers: a place with the fog beside it, and a colour.
+inline void put_place(VuShown::Vertex &to, __m128i place)
+{
+#ifdef __ARM_NEON
+    const uint32x4_t p = (uint32x4_t)place;
+    vst1_u32(&to.z, vtrn_u32(vget_high_u32(p), vreinterpret_u32_u16(vmovn_u32(p))).val[0]);
+    vst1q_lane_u32(&to.fog, p, 3);
+#else
+    VuReg p;
+    _mm_storeu_si128((__m128i *)p.u, place);
+    to.z = p.u[2];
+    to.xy = (p.u[0] & 0xFFFF) | p.u[1] << 16;
+    to.fog = p.u[3];
+#endif
+}
+inline void put_colour(uint32_t *to, __m128i rgba)
+{
+#ifdef __ARM_NEON
+    const uint16x4_t narrow = vmovn_u32((uint32x4_t)rgba);
+    vst1_lane_u32(to, vreinterpret_u32_u8(vmovn_u16(vcombine_u16(narrow, narrow))), 0);
+#else
+    VuReg c;
+    _mm_storeu_si128((__m128i *)c.u, rgba);
+    *to = (c.u[0] & 255) | (c.u[1] & 255) << 8 | (c.u[2] & 255) << 16 | c.u[3] << 24;
+#endif
+}
+inline void unseen(SentCorner &c)
+{
+#ifdef __ARM_NEON
+    const uint32x4_t none = vdupq_n_u32(0);
+    vst1q_u32((uint32_t *)c.stq, none);
+    vst1q_u32((uint32_t *)&c.x, vsetq_lane_u32(0x80000000, none, 1));
+#else
+    c = SentCorner{{0, 0, 0}, 0, 0, 0, 0, 0x8000, 0, 0};
+#endif
+}
+// Whether some are not as one.
+#ifdef __ARM_NEON
+typedef uint32x4_t Other;
+inline Other no_other() { return vdupq_n_u32(0); }
+inline Other other_than(Other o, const VuReg &a, const VuReg &b) { return vorrq_u32(o, veorq_u32(vld1q_u32(a.u), vld1q_u32(b.u))); }
+inline bool others(Other o) { return vget_lane_u64(vreinterpret_u64_u32(vqmovn_u64(vreinterpretq_u64_u32(o))), 0) != 0; }
+#else
+typedef uint32_t Other;
+inline Other no_other() { return 0; }
+inline Other other_than(Other o, const VuReg &a, const VuReg &b)
+{
+    for (int k = 0; k < 4; k++)
+        o |= a.u[k] ^ b.u[k];
+    return o;
+}
+inline bool others(Other o) { return o != 0; }
+#endif
+
+// The colour of a corner before it is a whole number: its vertex's light and its own colour.
+template <bool CUTS> struct Lit {
+    float by[4], added[4];
+    explicit Lit(List &l)
+    {
+        const __m128 factor = get(l.mem(COLOUR_FACTOR)), more = get(l.mem(LIGHT_ADDED));
+        _mm_storeu_ps(by, factor);
+        _mm_storeu_ps(added, CUTS ? more : mul(more, factor));
+    }
+    void make(VuReg *to, const VuReg *s, const VuReg &c) const          // of two vertices
+    {
+        const Two c0(c.f[0]), c1(c.f[1]), c2(c.f[2]), c3(c.f[3]), s0(s, 0), s1(s, 1), s2(s, 2), s3(s, 3);
+        Two r = s0, g = s1, b = s2, a = s3;
+        if (CUTS) {
+            const Two o0 = c0 * Two(by[0]), o1 = c1 * Two(by[1]), o2 = c2 * Two(by[2]), o3 = c3 * Two(by[3]);
+            r = Two(added[0]) * o0 + s0 * o0, g = Two(added[1]) * o1 + s1 * o1, b = Two(added[2]) * o2 + s2 * o2, a = Two(added[3]) * o3 + s3 * o3;
+        } else {
+            r = s0 * Two(by[0]) + Two(added[0]), g = s1 * Two(by[1]) + Two(added[1]), b = s2 * Two(by[2]) + Two(added[2]), a = s3 * Two(by[3]) + Two(added[3]);
+            r = r * c0, g = g * c1, b = b * c2, a = a * c3;
+        }
+        r.to(to, 0), g.to(to, 1), b.to(to, 2), a.to(to, 3);
+    }
+    void make(float *to, const VuReg &s, const VuReg &c) const
+    {
+        const float s0 = s.f[0], s1 = s.f[1], s2 = s.f[2], s3 = s.f[3], c0 = c.f[0], c1 = c.f[1], c2 = c.f[2], c3 = c.f[3];
+        float r, g, b, a;
+        if (CUTS) {
+            const float o0 = c0 * by[0], o1 = c1 * by[1], o2 = c2 * by[2], o3 = c3 * by[3];
+            r = added[0] * o0 + s0 * o0, g = added[1] * o1 + s1 * o1, b = added[2] * o2 + s2 * o2, a = added[3] * o3 + s3 * o3;
+        } else {
+            r = s0 * by[0] + added[0], g = s1 * by[1] + added[1], b = s2 * by[2] + added[2], a = s3 * by[3] + added[3];
+            r = r * c0, g = g * c1, b = b * c2, a = a * c3;
+        }
+        to[0] = r, to[1] = g, to[2] = b, to[3] = a;
+    }
+};
+
+// Works out the model's vertices up to `end`, or to the first that is not all numbers: 1 / w, the place on the screen, the fog.
+template <bool CUTS> void show_vertices(List &l, VuShown &shown, uint32_t end)
+{
+    enum { MANY = 16 };
+    const VuReg *const placed = &l.mem(PLACED), *const light = &l.mem(LIGHT);
+    alignas(16) float scale[4] = {}, offset[4] = {};
+    alignas(16) VuReg made[MANY];
+    if (CUTS) {
+        _mm_store_ps(scale, get(l.mem(TO_CLIP + 4)));
+        _mm_store_ps(offset, get(l.mem(TO_CLIP + 5)));
+    }
+    const float fog = ps2_float(l.mem(FOG).f[2]), fog_by = ps2_float(l.mem(FOG).f[3]);
+    const float sx = scale[0], sy = scale[1], sz = scale[2], sw = scale[3], ox = offset[0], oy = offset[1], oz = offset[2], ow = offset[3];
+    // One that is not a number makes what comes of it none either: the unit rounds towards zero, so nothing else does.
+    Top top = top_of(top_of(no_top(), placed + shown.known, end - shown.known), light + shown.known, end - shown.known);
+    if (!numbers(top)) {
+        shown.numbers = false;
+        for (end = shown.known; numbers(top_of(top_of(no_top(), placed[end]), light[end]));)
+            end++;
+    }
+    const Limits limits;
+    while (shown.known < end) {
+        const uint32_t some = std::min(end - shown.known, (uint32_t)MANY);
+        const VuReg *const at = placed + shown.known;
+        VuShown::Vertex *const to = shown.vertex + shown.known;
+        // A division takes as long as the rest: two begin while the two vertices before them are made.
+        const auto one_by_w = [&](const VuReg *v) {
+            const Two w(v, 3), by = CUTS ? Two(sw) * w + Two(ow) * w : w;
+            return Two(one_by(by.a), one_by(by.b));
+        };
+        Two next = one_by_w(at);
+        for (uint32_t k = 0; k < some; k += 2) {    // after an odd one whatever comes, for nobody
+            const Two q = next, x(at + k, 0), y(at + k, 1), z(at + k, 2);
+            if (k + 2 < some)
+                next = one_by_w(at + k + 2);
+            Two x1 = x, y1 = y, z1 = z;
+            if (CUTS) {
+                const Two w(at + k, 3);
+                x1 = Two(sx) * x + Two(ox) * w, y1 = Two(sy) * y + Two(oy) * w, z1 = Two(sz) * z + Two(oz) * w;
+            }
+            (x1 * q).to(made + k, 0), (y1 * q).to(made + k, 1), (z1 * q).to(made + k, 2);
+            (Two(fog_by) * q + Two(fog)).to(made + k, 3);
+            to[k].q = q.a, to[k + 1].q = q.b;
+        }
+        for (uint32_t k = 0; k < some; k++) {
+            put_place(to[k], ror_whole_within(_mm_load_ps(made[k].f), limits.low, limits.high, 4));
+            if (CUTS)
+                to[k].outside = outside_bits(at[k]);
+        }
+        shown.known += some;
+    }
+    shown.lit = false;
+}
+template <bool CUTS> void light_vertices(List &l, VuShown &shown, const VuReg &colour)
+{
+    enum { MANY = 16 };
+    const VuReg *const light = &l.mem(LIGHT);
+    const Lit<CUTS> lit(l);
+    memcpy(shown.colour, colour.u, 16);
+    shown.lit = true;
+    const Limits limits;
+    alignas(16) VuReg made[MANY];
+    for (uint32_t i = 0; i < shown.known; i += MANY) {
+        const uint32_t some = std::min(shown.known - i, (uint32_t)MANY);
+        for (uint32_t k = 0; k < some; k += 2)      // after an odd one whatever comes, for nobody
+            lit.make(made + k, light + i + k, colour);
+        for (uint32_t k = 0; k < some; k++)
+            put_colour(&shown.vertex[i + k].rgba, ror_whole_within(_mm_load_ps(made[k].f), limits.none, limits.full, 0));
+    }
+}
+
 // A strip that goes to the GS's thread at once, its packet not made in memory: strip_one_by_one() and strip_cut_one_by_one(),
 // and what gif.cpp takes of the packet. Only the corners of triangles that show are made; the others of a model's back, or
 // beside the view, are marked and no more. CUTS: with corners outside the view, but no triangle to cut. False: not this one.
@@ -1026,26 +1195,56 @@ template <bool MADE, bool CUTS> bool strip_sent(List &l, uint32_t n, uint32_t to
         || colours + n > 1024 || indices + n > 1024 || !apart(PLACED, 80) || !apart(LIGHT, 80) || !apart(places, n) || !apart(colours, n)
         || !apart(indices, n) || (MADE && !apart(TEXTURE, 80)))
         return false;
-    const VuReg *const index = &l.mem(indices), *const placed = &l.mem(PLACED), *const light = &l.mem(LIGHT), *const colour = &l.mem(colours),
+    const VuReg *const index = &l.mem(indices), *const light = &l.mem(LIGHT), *const colour = &l.mem(colours),
                 *const texture = &l.mem(MADE ? (uint32_t)TEXTURE : places);
-    uint8_t out[MOST];
+    // Are all of them numbers? And have all corners one colour, as nearly all of a model's do? The answers are for later: they
+    // take a while from NEON.
+    Top top = no_top();
+    Other other = no_other();
+    for (uint32_t j = 0; j < n; j++) {
+        other = other_than(other, colour[j], colour[0]);
+        if (!MADE)
+            top = top_of(top, texture[j]);
+    }
     uint32_t most = 0, shows = 0;                   // the triangles that do, each by its last corner
-    for (uint32_t j = 0; j < n; j++)
-        most = std::max(most, index[j].u[0] & 1023);    // the flag above is another's
+    for (uint32_t j = 0; j < n; j++) {
+        const uint32_t word = index[j].u[0];
+        most = std::max(most, word & 1023);         // the flag above is another's
+        shows |= (~word >> 15 & 1) << j;
+    }
+    const uint32_t first = shows & 3;               // the first two corners end none, but may be marked
+    shows &= ~3u;
     if (most >= 80)
         return false;
-    if (CUTS)
-        for (uint32_t j = 0; j < n; j++)
-            out[j] = (uint8_t)outside_bits(placed[index[j].u[0] & 1023]);
-    for (uint32_t j = 2; j < n; j++) {
-        uint32_t back = index[j].u[0] >> 15 & 1;
-        if (CUTS && !back && (out[j] | out[j - 1] | out[j - 2])) {
-            if (!(out[j] & out[j - 1] & out[j - 2]))
-                return false;                       // to be cut
-            back = 1;
-        }
-        shows |= (back ^ 1) << j;
+    VuShown &shown = l.v.shown;
+    shown.begin();
+    if (shown.cuts != CUTS) {
+        shown.cuts = CUTS;
+        shown.lit = false;
+        shown.numbers = true;
+        shown.known = 0;
     }
+    if (most >= shown.known) {
+        if (shown.numbers)
+            show_vertices<CUTS>(l, shown, std::max(most + 1, std::min(l.count(), 80u)));
+        if (most >= shown.known)
+            return false;
+    }
+    if (CUTS)
+        for (uint32_t left = shows; left; left &= left - 1) {
+            const uint32_t j = (uint32_t)__builtin_ctz(left);
+            const uint32_t a = shown.vertex[index[j].u[0] & 1023].outside, b = shown.vertex[index[j - 1].u[0] & 1023].outside,
+                           c = shown.vertex[index[j - 2].u[0] & 1023].outside;
+            if (a | b | c) {
+                if (!(a & b & c))
+                    return false;                   // to be cut
+                shows &= ~(1u << j);
+            }
+        }
+    const bool one_colour = !others(other);
+    top = one_colour ? top_of(top, colour[0]) : top_of(top, colour, n);
+    if (!numbers(MADE ? top_of(top, texture, most + 1) : top))
+        return false;
     uint32_t tag[4];
     memcpy(tag, l.mem(TAG).u, 16);
     tag[0] = (uint32_t)(int32_t)(int16_t)(n + 0x8000);
@@ -1060,98 +1259,51 @@ template <bool MADE, bool CUTS> bool strip_sent(List &l, uint32_t n, uint32_t to
     SentCorner *const sent = l.v.strip(l.v, tag, n - from, n - (uint32_t)__builtin_popcount(need));
     if (!sent)
         return false;
-    alignas(16) float by[4], added[4], scale[4] = {}, offset[4] = {}, made[MOST][8];
-    _mm_store_ps(by, get(l.mem(COLOUR_FACTOR)));
-    _mm_store_ps(added, CUTS ? get(l.mem(LIGHT_ADDED)) : mul(get(l.mem(LIGHT_ADDED)), get(l.mem(COLOUR_FACTOR))));
-    if (CUTS) {
-        _mm_store_ps(scale, get(l.mem(TO_CLIP + 4)));
-        _mm_store_ps(offset, get(l.mem(TO_CLIP + 5)));
-    }
-    const float fog = ps2_float(l.mem(FOG).f[2]), fog_by = ps2_float(l.mem(FOG).f[3]);
-    const float by0 = by[0], by1 = by[1], by2 = by[2], by3 = by[3], a0 = added[0], a1 = added[1], a2 = added[2], a3 = added[3];
-    // A division takes as long as the rest of a corner: each begins while the corner before it is made.
-    const auto w_of = [&](uint32_t j) {
-        const float w = placed[index[j].u[0] & 1023].f[3];
-        return CUTS ? scale[3] * w + offset[3] * w : w;
-    };
-    for (uint32_t left = all & ~need & ~0u << from; left; left &= left - 1)     // of no triangle that shows
-        sent[(uint32_t)__builtin_ctz(left) - from] = SentCorner{{0, 0, 0}, 0, 0, 0, 0, 0x8000, 0, 0};
-    uint32_t next = (uint32_t)__builtin_ctz(need);
-    float w_next = w_of(next), q_next = one_by(w_next);
-    for (uint32_t left = need; left;) {
-        const uint32_t j = next;
-        left &= left - 1;
-        const uint32_t i = index[j].u[0] & 1023;
-        const VuReg *const at = placed + i, *const s = light + i, *const c = colour + j, *const map = texture + (MADE ? i : j);
-        SentCorner &o = sent[j - from];
-        float *const m = made[j];
-        const float q = q_next, divided = w_next;
-        if (left) {
-            next = (uint32_t)__builtin_ctz(left);
-            q_next = one_by(w_next = w_of(next));
+    // The vertices' colours with the one that all corners have. If it changes from strip to strip, only what each strip needs.
+    bool lit = one_colour && shown.lit && !memcmp(shown.colour, colour[0].u, 16);
+    if (one_colour && !lit) {
+        if (!shown.lit || !memcmp(shown.wanted, colour[0].u, 16)) {
+            light_vertices<CUTS>(l, shown, colour[0]);
+            lit = true;
         }
-        const float s0 = s->f[0], s1 = s->f[1], s2 = s->f[2], s3 = s->f[3], c0 = c->f[0], c1 = c->f[1], c2 = c->f[2], c3 = c->f[3];
-        const float t0 = map->f[0], t1 = map->f[1], t2 = map->f[2], x = at->f[0], y = at->f[1], z = at->f[2];
-        float r, g, b, a, x1, y1, z1;
-        if (CUTS) {
-            const float w = at->f[3], o0 = c0 * by0, o1 = c1 * by1, o2 = c2 * by2, o3 = c3 * by3;
-            r = a0 * o0 + s0 * o0, g = a1 * o1 + s1 * o1, b = a2 * o2 + s2 * o2, a = a3 * o3 + s3 * o3;
-            x1 = (scale[0] * x + offset[0] * w) * q, y1 = (scale[1] * y + offset[1] * w) * q, z1 = (scale[2] * z + offset[2] * w) * q;
-        } else {
-            r = (s0 * by0 + a0) * c0, g = (s1 * by1 + a1) * c1, b = (s2 * by2 + a2) * c2, a = (s3 * by3 + a3) * c3;
-            x1 = x * q, y1 = y * q, z1 = z * q;
-        }
-        const float u = t0 * q, v = t1 * q, k = t2 * q, f = fog_by * q + fog;
-        o.stq[0] = u, o.stq[1] = v, o.stq[2] = k;
-        memcpy(&o.z, &divided, 4);                  // until it is looked at below: 1 / infinity is a number
-        m[0] = r, m[1] = g, m[2] = b, m[3] = a;
-        m[4] = x1, m[5] = y1, m[6] = z1, m[7] = f;
+        memcpy(shown.wanted, colour[0].u, 16);
     }
-    // Were all of them numbers? One that is not makes what comes of it none either: the unit rounds towards zero, so
-    // nothing else does.
-    const Limits limits;
-    Top top = no_top();
-#ifdef __ARM_NEON
-    const uint32x4_t flag = vsetq_lane_u32(0x8000, vdupq_n_u32(0), 3);
-    const uint32x2_t first = vset_lane_u32(~0u, vdup_n_u32(0), 0);
-#endif
     for (uint32_t left = need; left; left &= left - 1) {
-        const uint32_t j = (uint32_t)__builtin_ctz(left);
+        const uint32_t j = (uint32_t)__builtin_ctz(left), word = index[j].u[0];
+        const VuShown::Vertex &v = shown.vertex[word & 1023];
+        const VuReg &map = texture[MADE ? word & 1023 : j];
         SentCorner &o = sent[j - from];
-        fetch_to_write(&o + 20);                    // the next strip goes there
-        const __m128 lit = _mm_load_ps(made[j]), at = _mm_load_ps(made[j] + 4);
-        const bool hidden = CUTS && ((index[j].u[0] & 0x8000) || (j >= 2 && (out[j] | out[j - 1] | out[j - 2])));
-        const __m128i rgba = ror_whole_within(lit, limits.none, limits.full, 0), place = ror_whole_within(at, limits.low, limits.high, 4);
-#ifdef __ARM_NEON
-        const uint32x4_t st = vld1q_u32((const uint32_t *)&o), where = vaddq_u32((uint32x4_t)place, hidden ? flag : vdupq_n_u32(0));
-        top = vmaxq_u32(vmaxq_u32(top, vshlq_n_u32(st, 1)), vmaxq_u32(vshlq_n_u32((uint32x4_t)lit, 1), vshlq_n_u32((uint32x4_t)at, 1)));
-        const uint16x4_t narrow = vmovn_u32((uint32x4_t)rgba), low = vmovn_u32(CUTS ? where : vld1q_lane_u32(&index[j].u[0], where, 3));
-        const uint32x2_t bytes = vreinterpret_u32_u8(vmovn_u16(vcombine_u16(narrow, narrow)));
-        vst1q_lane_u32(&o.z, where, 2);
-        vst1q_u32((uint32_t *)&o.x, vcombine_u32(vreinterpret_u32_u16(low), vbsl_u32(first, bytes, vget_high_u32(where))));
-#else
-        VuReg c, p, three[3];
-        _mm_storeu_si128((__m128i *)c.u, rgba);
-        _mm_storeu_si128((__m128i *)p.u, place);
-        memcpy(three[0].f, &o, 16);
-        _mm_storeu_ps(three[1].f, lit);
-        _mm_storeu_ps(three[2].f, at);
-        top = top_of(top, three, 3);
-        const uint32_t last = p.u[3] + (hidden ? 0x8000 : 0);
-        o.z = p.u[2];
-        o.x = (uint16_t)p.u[0];
-        o.y = (uint16_t)p.u[1];
-        o.none = 0;
-        o.flags = (uint16_t)(CUTS ? last : index[j].u[0]);
-        o.rgba = (c.u[0] & 255) | (c.u[1] & 255) << 8 | (c.u[2] & 255) << 16 | c.u[3] << 24;
+        const float q = v.q, s = map.f[0] * q, t = map.f[1] * q, k = map.f[2] * q;
+        const uint32_t z = v.z, xy = v.xy, rgba = v.rgba;
+        uint32_t last = v.fog, flags = word;
+        if (CUTS)
+            flags = last += (shows | first) >> j & 1 ? 0 : 0x8000;
+        o.stq[0] = s, o.stq[1] = t, o.stq[2] = k;
+        o.z = z;
+        o.x = (uint16_t)xy, o.y = (uint16_t)(xy >> 16);
+        o.none = 0, o.flags = (uint16_t)flags;
+        o.rgba = rgba;
         o.fog = last;
-#endif
     }
+    if (!lit) {
+        const Lit<CUTS> light_of(l);
+        const Limits limits;
+        alignas(16) float made[MOST][4];
+        for (uint32_t left = need; left; left &= left - 1) {
+            const uint32_t j = (uint32_t)__builtin_ctz(left);
+            light_of.make(made[j], light[index[j].u[0] & 1023], colour[j]);
+        }
+        for (uint32_t left = need; left; left &= left - 1) {
+            const uint32_t j = (uint32_t)__builtin_ctz(left);
+            put_colour(&sent[j - from].rgba, ror_whole_within(_mm_load_ps(made[j]), limits.none, limits.full, 0));
+        }
+    }
+    for (uint32_t left = all & ~need & ~0u << from; left; left &= left - 1)     // of no triangle that shows
+        unseen(sent[(uint32_t)__builtin_ctz(left) - from]);
+    for (uint32_t k = 0; k < n; k++)                // the next strip goes there
+        fetch_to_write(sent + n + k);
     FloatMode::again();
-    if (numbers(top))
-        return true;
-    l.v.strip(l.v, tag, 0, 0);
-    return false;
+    return true;
 }
 
 // All that a strip reads, and its packet: of the first quadword of a corner it writes w alone unless it cuts, of the
@@ -1206,6 +1358,7 @@ template <bool MADE> bool strip_cut(List &l, uint32_t back)
         return true;
     }
     strip_reads<MADE>(l, n, to, places, colours, indices, true);
+    l.v.shown.written(to & 1023, 1 + 4 * n);
     const __m128 zero = _mm_setzero_ps(), full = all(255.0f), factor = get(l.mem(COLOUR_FACTOR)), added = get(l.mem(LIGHT_ADDED));
     VuReg tag = l.mem(TAG);
     tag.u[0] = (uint32_t)(int32_t)(int16_t)(n + 0x8000);
@@ -1320,6 +1473,7 @@ template <bool MADE> bool strip(List &l, uint32_t back)
         return true;
     }
     strip_reads<MADE>(l, n, to, places, colours, indices, false);
+    l.v.shown.written(to & 1023, 1 + 4 * n);
     const __m128 zero = _mm_setzero_ps(), full = all(255.0f), factor = get(l.mem(COLOUR_FACTOR)),
                  added = mul(get(l.mem(LIGHT_ADDED)), factor);
     const float fog = ps2_float(l.mem(FOG).f[2]), fog_by = ps2_float(l.mem(FOG).f[3]);
@@ -1435,6 +1589,7 @@ bool run_routines(Vu &v, uint32_t pc)
             v.vi[12] = v.top;
             v.vi[13] = (uint16_t)before;
             v.vi[15] = (uint16_t)back;
+            v.shown.stale = true;
             return v.run(place);
         }
         l.at &= 0xFFFF;
@@ -1486,7 +1641,7 @@ bool run_list(Vu &v, uint32_t pc)
         return !v.track->lost && run_routines(v, pc);
     }
     if ((pc != 1 && pc != 8) || !known(v))
-        return v.run(pc);
+        return v.shown.stale = true, v.run(pc);
     return run_routines(v, pc);
 }
 
@@ -1501,7 +1656,7 @@ void vu1_trust()                            // for tests, which have not the pro
 }
 bool vu1_replay(Vu &v, uint32_t pc) { return (pc == 1 || pc == 8) && replay(v, pc); }
 #ifdef ROR_VU_CHECK
-bool vu1_routines(Vu &v, uint32_t pc) { return run_routines(v, pc); }       // tests/arith_vu1.cpp
+bool vu1_routines(Vu &v, uint32_t pc) { return v.shown.stale = true, run_routines(v, pc); }       // tests/arith_vu1.cpp
 #endif
 
 #if !defined(ROR_VU_CHECK) && !defined(ROR_VU1_CHECK)
@@ -1577,6 +1732,7 @@ bool vu1_run(Vu &v, uint32_t pc)
     static decltype(v.xgkick) then;
     mine = v;
     mine.mem = mem;
+    mine.shown.stale = true;
     mine.xgkick = kicked;
     memcpy(mem, v.mem, sizeof mem);
     memcpy(before, v.mem, sizeof before);
