@@ -1431,6 +1431,7 @@ private:
             const uint32_t code = *w++, op = code >> 24 & 0x7F, imm = code & 0xFFFF, num = code >> 16 & 0xFF, left = (uint32_t)(c.end - w);
             if (!op)
                 continue;
+            chain_ahead((const uint8_t *)w + 320);  // all of it comes from another processor's cache, or from far away
             while (m_ref < c.many && c.refs[m_ref].at <= (uint32_t)(w - 1 - c.begin))
                 m_ref++;
             if ((op & 0x60) == 0x60) {
@@ -1439,8 +1440,9 @@ private:
                     return true;
                 }
                 // Not the vertices and what the strips are made of: the next ones bring their own.
+                // What comes as two numbers each are a strip's corners and their texture places, never a list.
                 enum { MODEL = NEW_VERTICES, MODEL_END = VuTrack::SCRATCH, LIST = 40 };
-                const bool passes = imm >> 15 ? (imm & 0x3FF) >= LIST : (imm & 0x3FF) >= MODEL && (imm & 0x3FF) < MODEL_END;
+                const bool passes = imm >> 15 ? (imm & 0x3FF) >= LIST || (code >> 26 & 3) == 1 : (imm & 0x3FF) >= MODEL && (imm & 0x3FF) < MODEL_END;
                 w += std::min(passes ? unpack_words(u.vif, code >> 26 & 3, code >> 24 & 3, num ? num : 256) : unpack_any<false>(u, code, w, left), left);
                 continue;
             }
