@@ -1112,6 +1112,85 @@ template <bool CUTS> struct Lit {
     }
 };
 
+#ifdef ROR_VFP
+// light_vertices() for `n` vertices, an even number: more + light * by, times `with` if there is one, as bytes.
+inline void light_pairs(uint32_t *rgba, const VuReg *light, uint32_t n, const float *by, const float *more, const float *with)
+{
+    const uint32_t step = sizeof(VuShown::Vertex);
+    __asm__ volatile(
+        ".syntax unified\n"
+        "vldmia %[by], {d0-d1}\n"
+        "vldmia %[more], {d2-d3}\n"
+        "cmp %[with], #0\n"
+        "it ne\n"
+        "vldmiane %[with], {d4-d5}\n"
+        "vmov.i32 q8, #0\n"
+        "vmov.i32 q9, #0x43000000\n"
+        "vorr.i32 q9, #0x007F0000\n"               // 255.0f
+        "1:\n"
+        "vldmia %[light]!, {d6-d9}\n"
+        "vorr q5, q1, q1\n"
+        "vorr q6, q1, q1\n"
+        "vmla.f32 s20, s0, s12\nvmla.f32 s21, s1, s13\nvmla.f32 s22, s2, s14\nvmla.f32 s23, s3, s15\n"
+        "vmla.f32 s24, s0, s16\nvmla.f32 s25, s1, s17\nvmla.f32 s26, s2, s18\nvmla.f32 s27, s3, s19\n"
+        "beq 2f\n"
+        "vmul.f32 s20, s20, s8\nvmul.f32 s21, s21, s9\nvmul.f32 s22, s22, s10\nvmul.f32 s23, s23, s11\n"
+        "vmul.f32 s24, s24, s8\nvmul.f32 s25, s25, s9\nvmul.f32 s26, s26, s10\nvmul.f32 s27, s27, s11\n"
+        "2:\n"
+        "vmax.f32 q10, q5, q8\nvmax.f32 q11, q6, q8\n"
+        "sub %[n], %[n], #2\n"
+        "vmin.f32 q10, q10, q9\nvmin.f32 q11, q11, q9\n"
+        "teq %[n], #0\n"
+        "vcvt.s32.f32 q10, q10\nvcvt.s32.f32 q11, q11\n"
+        "vmovn.i32 d20, q10\nvmovn.i32 d21, q11\n"
+        "vmovn.i16 d20, q10\n"
+        "vst1.32 {d20[0]}, [%[rgba]], %[step]\n"
+        "vst1.32 {d20[1]}, [%[rgba]], %[step]\n"
+        "beq 3f\n"
+        "cmp %[with], #0\n"
+        "b 1b\n"
+        "3:\n"
+        : [rgba] "+r"(rgba), [light] "+r"(light), [n] "+r"(n)
+        : [by] "r"(by), [more] "r"(more), [with] "r"(with), [step] "r"(step)
+        : "cc", "memory", "d0", "d1", "d2", "d3", "d4", "d5", "d6", "d7", "d8", "d9", "d10", "d11", "d12", "d13", "q8", "q9", "q10", "q11");
+}
+// show_vertices() without CUTS for `n` vertices, an even number. It reads two more. 1 / 0 is infinity here, and the unit's most.
+inline void show_pairs(VuShown::Vertex *to, const VuReg *at, uint32_t n, const float *fog, const Limits &limits)
+{
+    float *q = &to->q;
+    __asm__ volatile(
+        ".syntax unified\n"
+        "vldmia %[fog], {d0-d1}\n"                 // fog, by, 1
+        "vldmia %[low], {d16-d17}\nvldmia %[high], {d18-d19}\n"
+        "vldmia %[least], {d26-d27}\nvldmia %[most], {d28-d29}\n"
+        "vldmia %[at]!, {d4-d7}\n"
+        "vdiv.f32 s16, s2, s11\nvdiv.f32 s17, s2, s15\n"
+        "1:\n"
+        "vldmia %[at]!, {d12-d15}\n"
+        "vdiv.f32 s18, s2, s27\nvdiv.f32 s19, s2, s31\n"      // while the two before are made
+        "vmax.f32 d8, d8, d26\n"
+        "subs %[n], %[n], #2\n"
+        "vmin.f32 d8, d8, d28\n"
+        "vmov.f32 s11, s0\nvmov.f32 s15, s0\n"
+        "vmul.f32 s8, s8, s16\nvmul.f32 s9, s9, s16\nvmul.f32 s10, s10, s16\nvmla.f32 s11, s1, s16\n"
+        "vmul.f32 s12, s12, s17\nvmul.f32 s13, s13, s17\nvmul.f32 s14, s14, s17\nvmla.f32 s15, s1, s17\n"
+        "vst1.32 {d8[0]}, [%[q]]\nadd %[q], %[q], #32\n"
+        "vst1.32 {d8[1]}, [%[q]]\nadd %[q], %[q], #32\n"
+        "vmax.f32 q10, q2, q8\nvmax.f32 q11, q3, q8\n"
+        "vmin.f32 q10, q10, q9\nvmin.f32 q11, q11, q9\n"
+        "vcvt.s32.f32 q10, q10, #4\nvcvt.s32.f32 q11, q11, #4\n"
+        "vorr q2, q6, q6\nvorr q3, q7, q7\nvorr d8, d9, d9\n"
+        "vmovn.i32 d24, q10\nvmovn.i32 d25, q11\n"            // x with y, z with fog
+        "vtrn.32 d21, d24\nvtrn.32 d23, d25\n"                // z, x with y; fog
+        "vst1.32 {d21}, [%[to]]!\nvst1.32 {d24[0]}, [%[to]]\nadd %[to], %[to], #24\n"
+        "vst1.32 {d23}, [%[to]]!\nvst1.32 {d25[0]}, [%[to]]\nadd %[to], %[to], #24\n"
+        "bne 1b\n"
+        : [to] "+r"(to), [at] "+r"(at), [n] "+r"(n), [q] "+r"(q)
+        : [fog] "r"(fog), [low] "r"(&limits.low), [high] "r"(&limits.high), [least] "r"(&limits.least), [most] "r"(&limits.most)
+        : "cc", "memory", "d0", "d1", "d4", "d5", "d6", "d7", "d8", "d9", "d12", "d13", "d14", "d15", "q8", "q9", "q10", "q11", "q12", "q13", "q14");
+}
+#endif
+
 // Works out the model's vertices up to `end`, or to the first that is not all numbers: 1 / w, the place on the screen, the fog.
 template <bool CUTS> void show_vertices(List &l, VuShown &shown, uint32_t end)
 {
@@ -1133,6 +1212,13 @@ template <bool CUTS> void show_vertices(List &l, VuShown &shown, uint32_t end)
             end++;
     }
     const Limits limits;
+#ifdef ROR_VFP
+    if (!CUTS && shown.known < end) {
+        const float values[4] = {fog, fog_by, 1, 0};
+        show_pairs(shown.vertex + shown.known, placed + shown.known, (end - shown.known + 1) & ~1u, values, limits);
+        shown.known = end;
+    }
+#endif
     while (shown.known < end) {
         const uint32_t some = std::min(end - shown.known, (uint32_t)MANY);
         const VuReg *const at = placed + shown.known;
@@ -1172,6 +1258,16 @@ template <bool CUTS> void light_vertices(List &l, VuShown &shown, const VuReg &c
     const Lit<CUTS> lit(l);
     memcpy(shown.colour, colour.u, 16);
     shown.lit = true;
+    if (!shown.known)
+        return;
+#ifdef ROR_VFP
+    float with[4], more[4];
+    for (int k = 0; k < 4; k++) {
+        with[k] = CUTS ? colour.f[k] * lit.by[k] : colour.f[k];
+        more[k] = CUTS ? lit.added[k] * with[k] : lit.added[k];
+    }
+    return light_pairs(&shown.vertex->rgba, light, (shown.known + 1) & ~1u, CUTS ? with : lit.by, more, CUTS ? nullptr : with);
+#endif
     const Limits limits;
     alignas(16) VuReg made[MANY];
     for (uint32_t i = 0; i < shown.known; i += MANY) {
