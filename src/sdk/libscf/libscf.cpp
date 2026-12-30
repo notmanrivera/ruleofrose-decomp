@@ -91,8 +91,6 @@ int sceScfGetTimeZone(void) {
     return result;
 }
 
-// NON_MATCHING: registers ($v0/$v1), 2 words.
-#ifdef NON_MATCHING
 int sceScfGetDateNotation(void) {
     OsdConfigParam param;
     OsdConfigParam2 param2;
@@ -111,12 +109,7 @@ int sceScfGetDateNotation(void) {
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/sdk/libscf/libscf", sceScfGetDateNotation);
-#endif
 
-// NON_MATCHING: registers ($v0/$v1), 3 words.
-#ifdef NON_MATCHING
 int sceScfGetSummerTime(void) {
     OsdConfigParam param;
     OsdConfigParam2 param2;
@@ -135,12 +128,7 @@ int sceScfGetSummerTime(void) {
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/sdk/libscf/libscf", sceScfGetSummerTime);
-#endif
 
-// NON_MATCHING: registers ($v0/$v1), 3 words.
-#ifdef NON_MATCHING
 int sceScfGetTimeNotation(void) {
     OsdConfigParam param;
     OsdConfigParam2 param2;
@@ -159,9 +147,6 @@ int sceScfGetTimeNotation(void) {
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/sdk/libscf/libscf", sceScfGetTimeNotation);
-#endif
 
 unsigned char tobcd(unsigned char value) {
     return value / 10u * 6 + value;

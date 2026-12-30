@@ -274,8 +274,6 @@ int sceMcRead(int fd, void *buff, int size) {
     return 0;
 }
 
-// NON_MATCHING: registers ($a2/$a3) and the order of three stores, 7 words.
-#ifdef NON_MATCHING
 int sceMcWrite(int fd, const void *buff, int size) {
     const unsigned char *from = (const unsigned char *)buff;
     int head;
@@ -288,10 +286,11 @@ int sceMcWrite(int fd, const void *buff, int size) {
         s_mcParam.m_size = 0;
         s_mcParam.m_buffer = 0;
     } else {
-        head = (unsigned char *)((unsigned int)(from - 1) & 0xFFFFFFF0) - (from - 0x10);
+        const unsigned char *before = from - 0x10;
+        head = (unsigned char *)((unsigned int)(from - 1) & 0xFFFFFFF0) - before;
         s_mcParam.m_origin = head;
-        s_mcParam.m_buffer = (void *)(from + head);
         s_mcParam.m_size = size - head;
+        s_mcParam.m_buffer = (void *)(from + head);
     }
     for (i = 0; (unsigned int)i < (unsigned int)s_mcParam.m_origin; i++) {
         s_mcParam.m_data[i] = from[i];
@@ -301,9 +300,6 @@ int sceMcWrite(int fd, const void *buff, int size) {
     s_mcCommand = 6;
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/sdk/libmc/libmc", sceMcWrite);
-#endif
 
 int sceMcSync(int mode, int *cmd, int *result) {
     int done;

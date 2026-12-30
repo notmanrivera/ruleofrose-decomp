@@ -71,7 +71,7 @@ extern "C" {
 #endif
 
 void GetOsdConfigParam(OsdConfigParam *param);
-void GetOsdConfigParam2(void *param, int size, int offset);
+int GetOsdConfigParam2(void *param, int size, int offset);
 void SyncDCache(void *start, void *end);
 int CreateThread(struct ThreadParam *thread);
 int StartThread(int thread_id, void *arg);
