@@ -195,6 +195,9 @@ struct Image {
     unsigned drawn = 0;                     // the last scene that drew in it
     int with = -1;                          // the depth last used with this colour
     AlphaSet alphas;                        // of a texture; a target may have any
+    struct Look { int how = -1; const void *of = nullptr; SceGxmTexture is; };
+    mutable Look looks[2];                  // as texture_of made it last, and before that in another way
+    mutable bool look = false;              // which of the two was the last
 };
 std::vector<Image> g_images;
 int g_scale = 1;
@@ -203,6 +206,13 @@ bool g_repeats;                             // the chip repeats a picture that i
 // `opaque`: read as if its alpha were 1.
 void texture_of(const Image &i, SceGxmTexture &t, bool filter, bool repeat_u, bool repeat_v, bool opaque = false)
 {
+    // Nearly always as the last time: seven calls of the library less.
+    const int how = filter | repeat_u << 1 | repeat_v << 2 | opaque << 3;
+    for (const bool k : {i.look, !i.look})
+        if (i.looks[k].how == how && i.looks[k].of == i.data && !g_chip_all_again) {
+            t = i.looks[i.look = k].is;
+            return;
+        }
     const SceGxmTextureFormat colours = opaque ? SCE_GXM_TEXTURE_FORMAT_X8U8U8U8_1BGR : SCE_GXM_TEXTURE_FORMAT_U8U8U8U8_ABGR;
     const int n = i.target ? g_scale : 1;
     if (i.at) {
@@ -219,6 +229,8 @@ void texture_of(const Image &i, SceGxmTexture &t, bool filter, bool repeat_u, bo
     t.generic.min_filter = t.generic.mag_filter = (uint32_t)f;      // one of the two calls may not take (G)
     sceGxmTextureSetUAddrMode(&t, repeat_u ? SCE_GXM_TEXTURE_ADDR_REPEAT : SCE_GXM_TEXTURE_ADDR_CLAMP);
     sceGxmTextureSetVAddrMode(&t, repeat_v ? SCE_GXM_TEXTURE_ADDR_REPEAT : SCE_GXM_TEXTURE_ADDR_CLAMP);
+    i.look = !i.look;
+    i.looks[i.look] = {how, i.data, t};
 }
 
 int keep(const Image &i)
@@ -265,6 +277,41 @@ struct {
     int depth = -1, w = 0, h = 0;           // in the target's own pixels
 } g_now;
 GlCounts g_counts;
+// What the chip has been told in this scene. The library keeps each setting until another comes or the scene ends, the numbers of
+// a program as long as it is the program: so it is told only what is new. (SDL's renderer for this console, which has run on
+// many, goes by the same for the programs, the texture, the viewport, the clip and the vertices' numbers.)
+struct Told {
+    const void *vertex = nullptr, *fragment = nullptr;
+    int func = -1, z = -1, clip = -1;
+    uint16_t box[4];
+    bool viewed = false, textured[2] = {}, numbered[2] = {};
+    SceGxmTexture texture[2];               // the unit is the place in it
+    float numbers[2][72];
+} g_told;
+void forget_told()
+{
+    Told &t = g_told;
+    t.vertex = t.fragment = nullptr;
+    t.func = t.z = t.clip = -1;
+    t.viewed = t.textured[0] = t.textured[1] = t.numbered[0] = t.numbered[1] = false;
+}
+// Is it news? Then the chip is told, and it is no more.
+template <class T> bool news(T &has, T is)
+{
+    const bool same = has == is && !g_chip_all_again;
+    (same ? g_counts.known : g_counts.told)++;
+    has = is;
+    return !same;
+}
+bool news(void *has, bool &there, const void *is, size_t bytes)
+{
+    const bool same = there && !g_chip_all_again && !memcmp(has, is, bytes);
+    (same ? g_counts.known : g_counts.told)++;
+    if (!same)
+        memcpy(has, is, bytes);
+    there = true;
+    return !same;
+}
 
 unsigned microseconds() { return (unsigned)sceKernelGetSystemTimeWide(); }
 struct Took {                               // the time until the end of a block, added to one of them
@@ -294,6 +341,7 @@ bool begin_scene(void *colour, int stride, int w, int h, int depth)
     SceGxmRenderTarget *const t = render_target(w, h);
     if (!t || failed("beginning a scene", sceGxmBeginScene(g_context, 0, t, nullptr, nullptr, nullptr, &surface, depth >= 0 ? &z : nullptr)))
         return false;
+    forget_told();
     g_now.open = true;
     g_now.colour = colour;
     g_now.depth = depth;
@@ -363,7 +411,7 @@ Place place_of(const SceGxmProgram *code, const char *name, int many)
     static const float some[4] = {1, 2, 3, 4};
     static float seen[256];
     memset(seen, 0, sizeof seen);
-    if (p.at < 0 || p.at + many > 128) {
+    if (p.at < 0 || p.at + many > 72) {
         log("graphics chip: %s is at %d", name, p.at);
         p.is = nullptr;
         return p;
@@ -588,6 +636,7 @@ void paste(const Image &from, bool filter, const Flat &a, const Flat &b, const N
     }
     sceGxmSetVertexStream(g_context, 0, v);
     failed("drawing", sceGxmDraw(g_context, SCE_GXM_PRIMITIVE_TRIANGLES, SCE_GXM_INDEX_FORMAT_U16, g_indices, 6));
+    forget_told();
 }
 
 // What a draw reads of its own target: a copy, made again only when something
@@ -1541,14 +1590,22 @@ void issue(const Order &o)
         target.with = z;
     }
     target.drawn = g_scene + 1;
+    Told &told = g_told;
     sceGxmSetVertexStream(g_context, 0, o.vertices);
-    sceGxmSetCullMode(g_context, SCE_GXM_CULL_NONE);
-    const float vw = (float)(target.w * g_scale) / 2, vh = (float)(target.h * g_scale) / 2;
-    sceGxmSetViewport(g_context, vw, vw, vh, vh, 0, 1);
-    if (o.inside)
-        sceGxmSetRegionClip(g_context, SCE_GXM_REGION_CLIP_NONE, 0, 0, 0, 0);
-    else
-        sceGxmSetRegionClip(g_context, SCE_GXM_REGION_CLIP_OUTSIDE, o.clip[0], o.clip[1], o.clip[2], o.clip[3]);
+    if (news(told.viewed, true)) {
+        sceGxmSetCullMode(g_context, SCE_GXM_CULL_NONE);
+        const float vw = (float)(target.w * g_scale) / 2, vh = (float)(target.h * g_scale) / 2;
+        sceGxmSetViewport(g_context, vw, vw, vh, vh, 0, 1);
+    }
+    if (o.inside) {
+        if (news(told.clip, 0))
+            sceGxmSetRegionClip(g_context, SCE_GXM_REGION_CLIP_NONE, 0, 0, 0, 0);
+    } else {
+        bool same = told.clip == 1;
+        told.clip = 1;
+        if (news(told.box, same, o.clip, sizeof o.clip))
+            sceGxmSetRegionClip(g_context, SCE_GXM_REGION_CLIP_OUTSIDE, o.clip[0], o.clip[1], o.clip[2], o.clip[3]);
+    }
     const Ready *r = (const Ready *)(const void *)(g_ready.data() + o.ready);
     for (int k = 0; k < o.passes; k++, r = r->next()) {
         if (r->alone && o.alpha.twice) {
@@ -1560,33 +1617,46 @@ void issue(const Order &o)
         }
         const Vertices &corners = *r->corners;
         const Pixel &shader = *r->shader;
-        sceGxmSetVertexProgram(g_context, corners.program);
-        sceGxmSetFragmentProgram(g_context, r->program);
-        if (shader.texture >= 0)
-            sceGxmSetFragmentTexture(g_context, (unsigned)shader.texture, &texture);
-        if (shader.picture >= 0)
-            sceGxmSetFragmentTexture(g_context, (unsigned)shader.picture, &picture);
-        sceGxmSetFrontDepthFunc(g_context, r->func);
-        sceGxmSetFrontDepthWriteEnable(g_context, r->z ? SCE_GXM_DEPTH_WRITE_ENABLED : SCE_GXM_DEPTH_WRITE_DISABLED);
-        void *vu = nullptr, *fu = nullptr;
+        if (news(told.vertex, (const void *)corners.program)) {
+            sceGxmSetVertexProgram(g_context, corners.program);
+            told.numbered[0] = false;
+        }
+        if (news(told.fragment, (const void *)r->program)) {
+            sceGxmSetFragmentProgram(g_context, r->program);
+            told.numbered[1] = false;
+        }
+        const auto reads = [&](int unit, const SceGxmTexture &t) {
+            if (unit >= 0 && (unit > 1 || news(&told.texture[unit], told.textured[unit], &t, sizeof t)))
+                sceGxmSetFragmentTexture(g_context, (unsigned)unit, &t);
+        };
+        reads(shader.texture, texture);
+        reads(shader.picture, picture);
+        if (news(told.func, (int)r->func))
+            sceGxmSetFrontDepthFunc(g_context, r->func);
+        if (news(told.z, (int)r->z))
+            sceGxmSetFrontDepthWriteEnable(g_context, r->z ? SCE_GXM_DEPTH_WRITE_ENABLED : SCE_GXM_DEPTH_WRITE_DISABLED);
         const float *const v = r->numbers(), *const f = v + corners.words;
-        if (failed("room for a shader's numbers", sceGxmReserveVertexDefaultUniformBuffer(g_context, &vu)))
-            return;
-        if (g_as_they_lie)
-            memcpy(vu, v, 4 * (size_t)corners.words);
-        else
-            for (const Place *p : {&corners.view, &corners.depth, &corners.place, &corners.more, &corners.fogged})
-                if (p->is)
-                    sceGxmSetUniformDataF(vu, p->is, 0, (unsigned)p->many, v + p->at);
-        if (shader.words) {
-            if (failed("room for a shader's numbers", sceGxmReserveFragmentDefaultUniformBuffer(g_context, &fu)))
+        if (news(told.numbers[0], told.numbered[0], v, 4 * (size_t)corners.words)) {
+            void *to = nullptr;
+            if (failed("room for a shader's numbers", sceGxmReserveVertexDefaultUniformBuffer(g_context, &to)))
                 return;
             if (g_as_they_lie)
-                memcpy(fu, f, 4 * (size_t)shader.words);
+                memcpy(to, v, 4 * (size_t)corners.words);
+            else
+                for (const Place *p : {&corners.view, &corners.depth, &corners.place, &corners.more, &corners.fogged})
+                    if (p->is)
+                        sceGxmSetUniformDataF(to, p->is, 0, (unsigned)p->many, v + p->at);
+        }
+        if (shader.words && news(told.numbers[1], told.numbered[1], f, 4 * (size_t)shader.words)) {
+            void *to = nullptr;
+            if (failed("room for a shader's numbers", sceGxmReserveFragmentDefaultUniformBuffer(g_context, &to)))
+                return;
+            if (g_as_they_lie)
+                memcpy(to, f, 4 * (size_t)shader.words);
             else
                 for (const Place &p : shader.at)
                     if (p.is)
-                        sceGxmSetUniformDataF(fu, p.is, 0, (unsigned)p.many, f + p.at);
+                        sceGxmSetUniformDataF(to, p.is, 0, (unsigned)p.many, f + p.at);
         }
         failed("drawing", sceGxmDraw(g_context, SCE_GXM_PRIMITIVE_TRIANGLES, SCE_GXM_INDEX_FORMAT_U16, o.index, o.some));
         g_counts.passes++;

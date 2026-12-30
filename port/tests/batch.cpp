@@ -483,6 +483,9 @@ static int run()
                 uint32_t counted[SENT_PARTS];
                 for (int k = 0; k < SENT_PARTS; k++)
                     counted[k] = g_sent[k];
+#ifdef ROR_BATCH_CHIP
+                const GlCounts card = gl_counts();
+#endif
                 for (int n = -4; n < g_rounds; n++) {    // the first ones are for the memory and the textures to be there
 #ifdef __vita__
                     g_chip_apart = apart && n >= 0;
@@ -514,6 +517,12 @@ static int run()
 #ifdef __ARM_NEON
                 taken &= shape.kinds ? counted[SENT_GS_CORNERS_QUICK] > counted[SENT_GS_CORNERS] / 10 && counted[SENT_GS_CORNERS_QUICK] < counted[SENT_GS_CORNERS] :
                     counted[SENT_GS_CORNERS_QUICK] == counted[SENT_GS_CORNERS];
+#endif
+#ifdef ROR_BATCH_CHIP
+                const GlCounts now = gl_counts();
+                const unsigned told = now.told - card.told, known = now.known - card.known;
+                tell("      the chip was told %u settings, and had %u already\n", told, known);
+                taken &= known > told || !shape.registers;
 #endif
                 if (!taken)
                     tell("WRONG that is not how often the quick ways should be taken\n");

@@ -207,6 +207,17 @@ A register that is written with the value it has does not end the draw any more 
 does end it when the draw reads what is being drawn, and when another palette was loaded in between. `card again` is the test. Since task 48 a draw
 whose registers are all as the last draw had them, after others in between, is a draw of its own as before, but not worked out again (`hw_begin_if_new`). `batch`'s last shape does that.
 
+### What the chip is told
+
+**Task 48.** An order (`Order` in `gsgxm.cpp`) waits until something looks at the picture, and there are hundreds. It has what the chip gets and no more: the texture as the library
+packs it, the corners' place, and for each pass (`Ready`) its two programs, the depth's test, and the programs' numbers as they lie in the buffers that the library gives for them.
+Where each number lies is its resource index, in words; `place_of` asks `sceGxmSetUniformDataF` once whether that is so, and if not, all numbers go through it one by one.
+
+**The chip is told only what is new** (`news`). GXM keeps a setting until another comes or the scene ends, and a program's numbers as long as no other program is set: SDL's renderer
+for this console, which has run on many, goes by that for the programs, the texture, the viewport, the clip and the vertices' numbers. That the depth's test, the sides and a fragment program's
+numbers stay too is how the library is made, but it has not been seen on a console **(G)**. `rorcard.vpk` asks: it draws each list a second time with everything told again (`g_chip_all_again`), and any pixel that is another is
+wrong. In `batch`'s room a draw takes 4 calls of the library, where it took 23. A line of each minute says it for the game: `card: 900 settings in each for the chip, and 5000 that it had already` (made-up numbers).
+
 ## 7. What I trust least
 
 1. The depth without whole steps, on the real chip: Vita3K computes it like a PC.
@@ -214,6 +225,7 @@ whose registers are all as the last draw had them, after others in between, is a
 3. vcg's code for what its author has not run on a console: our mix of `discard`, several reads and long programs.
 4. All times. And the driver's memory, which Vita3K does not have.
 5. Anything about waiting: Vita3K forgives a missing wait.
+6. That each setting of the chip stays until the scene ends (above).
 
 ## 8. How close it comes, in Vita3K
 

@@ -1478,6 +1478,20 @@ int main(int argc, char **argv)
             }
             slot = (slot + 1) % 4;
 #endif
+            // A PS Vita's chip is told only what is new to it (gsgxm.cpp). Told everything for each draw it must draw the same, to the bit.
+            if (after.memory_most) {
+                static Result told;
+                g_chip_all_again = true;
+                run(l, told);
+                g_chip_all_again = false;
+                int other = 0;
+                for (size_t k = 0; k < W * H; k++)
+                    other += told.frame[k] != hard.frame[k] || told.depth[k] != hard.depth[k];
+                if (other) {
+                    tell("%s: %d pixels are others when the chip is told everything again", l.name, other);
+                    wrong++;
+                }
+            }
             int any = 0, two = 0, eight = 0, most = 0, alpha = 0, depth = 0;
             for (size_t k = 0; k < W * H; k++) {
                 const uint32_t a = soft.frame[k], b = hard.frame[k];
@@ -1513,6 +1527,13 @@ int main(int argc, char **argv)
     if (n.memory_most)
         tell("ms: orders %u, textures and loads %u, stores and reads %u, of these %u waiting; memory %u of %u MB", n.drawing / 1000, n.loading / 1000, n.storing / 1000,
              n.waited / 1000, n.memory >> 10, n.memory_most >> 10);
+    if (n.memory_most) {                        // half of them it was told on purpose
+        tell("the chip was told %u settings, and had %u already", n.told, n.known);
+        if (only.empty() && n.known < n.told / 3) {
+            tell("that is less than it should have");
+            wrong++;
+        }
+    }
     if (wrong)
         tell("all: %d not as expected", wrong);
     else

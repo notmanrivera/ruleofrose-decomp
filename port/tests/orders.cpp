@@ -39,7 +39,12 @@ int main(int argc, char **argv)
         }
     }
     const ChipSeen all = chip_seen();
-    tell("%u calls of the chip's library", all.calls);
+    const GlCounts n = gl_counts();
+    tell("%u calls of the chip's library; it was told %u settings, and had %u already", all.calls, n.told, n.known);
+    if (only.empty() && n.known < n.told) {
+        tell("orders: that is less than it should have");
+        return 1;
+    }
     tell(all.missing ? "orders: %u draws lacked something" : "orders: OK", all.missing);
     return all.missing != 0;
 }

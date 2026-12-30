@@ -188,6 +188,7 @@ struct GlCounts {
     unsigned drawing = 0, loading = 0, storing = 0;     // the processor's own, in gl_draw; gl_texture and gl_load; gl_store and gl_read
     unsigned waited = 0;                        // by the thread that draws, of those
     unsigned shown = 0;                         // by the window, for a picture to be finished
+    unsigned told = 0, known = 0;               // settings of the chip that were given, and that it had already
     unsigned late = 0, lates = 0;               // from the last order of a picture to its end, now and then
     unsigned memory = 0, memory_most = 0;       // KB taken, and all there is
     // Draws with an alpha test, and their pixels in tens: by what it keeps when it fails (AFAIL), and what was left of it (gl_less).
@@ -228,6 +229,8 @@ inline void gl_kind(GlCounts &c, const GlState &s, size_t corners, unsigned area
 }
 // The numbers as they are now, a word at a time: one thread writes them, any may read.
 GlCounts gl_counts();
+// On a PS Vita: the chip is told everything for each draw, known or not. For tests/card.cpp, which asks whether that is the same.
+inline bool g_chip_all_again;
 // Will anybody read them? They take a look at every corner that OpenGL draws. Off in a game on a PC without ROR_PULSE.
 inline std::atomic<bool> g_gl_looked_at{true};
 inline GlBounds gl_bounds(const GlVertex *v, size_t many)
