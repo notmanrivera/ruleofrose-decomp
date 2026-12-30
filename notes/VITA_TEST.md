@@ -201,3 +201,10 @@ says where it stopped.
 should say. Vita3K 0.2.1 says NO to the second: it forgets how to round, and to flush denormals, in any call of the system, although the register still says it. The test
 writes the register again after its own calls, so that it says something in Vita3K too; the game's program does not. If a console says NO there, `FloatMode` in
 `port/src/host/vu.cpp` has to hold across `malloc`, large `memcpy` and `errno`. The second line has the register as the system gives it to a thread.
+
+## The chain test
+
+A fourth package, **`rorchain.vpk`** (`cmake --build build/port-vita --target rorchain.vpk`), asks what it costs to copy what the game sends to be drawn, and with what:
+the walk from one piece to the next, the reading or the writing. It needs no disc, holds nothing of the game and draws nothing: the screen stays black for some
+ten seconds **(G)**, and it closes by itself. Send `ux0:data/ruleofrose/chain.txt`. Each line of it is one way over the same made-up chain, first with nobody else and then with two other
+threads that copy all the time. The last line should say `chain: OK`.

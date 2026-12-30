@@ -586,6 +586,24 @@ if(NOT WIN32)
     endif()
 endif()
 
+# `cmake --build DIR --target chain && DIR/chain`: what copying a chain costs, and with what (tests/chain.cpp). On a Vita the
+# target is rorchain.vpk, a package to install: it needs no disc.
+if(NOT WIN32)
+    add_executable(chain EXCLUDE_FROM_ALL tests/chain.cpp src/host/dma.cpp src/host/stage.cpp)
+    target_compile_features(chain PRIVATE cxx_std_17)
+    target_include_directories(chain PRIVATE ${ROR_ROOT}/include src src/host)
+    target_compile_definitions(chain PRIVATE TARGET_PC ROR_GUEST_MOVED ROR_GUEST_IN_PROGRAM)     # its memory is an array of the test's
+    target_compile_options(chain PRIVATE -Wall -Wextra -Wno-unused-parameter ${ROR_ARM_OPTIONS} ${ROR_FLOAT_OPTIONS} -O2 -fno-math-errno -fno-trapping-math)
+    target_link_libraries(chain PRIVATE Threads::Threads m)
+    if(VITA)
+        target_link_options(chain PRIVATE -Wl,--defsym=__sce_headroom=0x10000)    # as rorpc
+        target_link_libraries(chain PRIVATE -Wl,--whole-archive pthread -Wl,--no-whole-archive ScePower_stub)
+        vita_create_self(chain.bin chain)
+        vita_create_vpk(rorchain.vpk RORP00005 chain.bin VERSION 01.00 NAME "Rule of Rose (port): chain test"
+            FILE ${ROR_GEN}/icon0.png sce_sys/icon0.png)
+    endif()
+endif()
+
 # `cmake --build DIR --target sent && DIR/sent`: the pictures that the game sends by
 # reference, drawn as if each had been copied (tests/sent.cpp).
 if(NOT WIN32 AND NOT VITA AND NOT ROR_MOVED)
