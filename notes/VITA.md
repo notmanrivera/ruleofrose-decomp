@@ -255,6 +255,9 @@ because they are not yet free of undefined behaviour. What is long in the table 
 `--chain 2` to `5` run 0.80 million, 139 a piece: one short loop for the tags that need no look, and no list of where each piece comes from
 unless `--improve smooth` asks for it. All bring the same. `--chain try` lets the ways take turns with the game's own chains, and says how long each took:
 
+**On the console (2026-12-30), with the game, `--ahead on`, eight times 600 chains:** 0 took 1.54 to 1.81 us a piece, 1 took 1.46 to 1.70, **2, 3 and 4 took 0.94 to 1.11**
+(which of the three hardly matters) and 5 took 1.17 to 1.32: to ask for the place written to costs time. So 3 is the default. `rorchain` says the same, 8.09 ms against 5.57.
+
 `chain: the last 600, copied by turns; 0, as always: 1.520 us a piece, 98 KB a ms; 1, ...` (made-up numbers)
 
 `rorchain.vpk` has the same ways, and the parts of it apart. How much of the rest is the memory, only a console can say.

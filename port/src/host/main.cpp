@@ -91,7 +91,7 @@ static const char kUsage[] =
     "  --draw-threads N    how many threads draw the pixels (default: by the machine)\n"
     "  --ahead W           a processor with nothing to do does some of VU1's programs before\n"
     "                      their turn: off, on, or check (does them twice and compares)\n"
-    "  --chain N           how what the game sends to be drawn is copied: 0 (default) to 5,\n"
+    "  --chain N           how what the game sends to be drawn is copied: 0 to 5 (default 3),\n"
     "                      or try (by turns; the log says how long each took)\n"
     "  --sample[=THREADS]  the functions that take the most time, every minute: of the\n"
     "                      game, or of game,vu1,gs,films or all (PS Vita; elsewhere the\n"
