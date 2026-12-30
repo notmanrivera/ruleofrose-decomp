@@ -2208,6 +2208,8 @@ static uint64_t clut_source()
     uint32_t what[8] = {field(l.tex0, 51, 4) | (uint32_t)(l.from.hi - l.from.lo) << 8, field(l.tex0, 56, 5)};
     if (const uint16_t who = g_owner[l.from.lo]) {
         const Later &p = g_later[who];
+        if (p.from->film)       // its columns have a name each, not one for the place that they are put to
+            return 0;
         for (uint32_t b = l.from.lo; b < l.from.hi; b++)
             if (g_owner[b] != who)
                 return 0;
