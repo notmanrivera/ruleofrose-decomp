@@ -260,6 +260,7 @@ add_library(ror_runtime OBJECT
     src/host/ee.cpp
     src/host/enhance.cpp
     src/host/input.cpp
+    src/host/dma.cpp
     src/host/gif.cpp
     src/host/gs.cpp
     ${ROR_CARD}
@@ -312,7 +313,7 @@ if(ROR_ARM)
     # stack, one at a time, and a Cortex-A9 waits when it reads them back as one.
     set(ROR_FLOAT_OPTIONS "-frounding-math;-fno-tree-slp-vectorize")
 endif()
-set_source_files_properties(src/host/ee.cpp src/host/film.cpp src/host/gif.cpp src/host/gs.cpp src/host/mpeg2.cpp
+set_source_files_properties(src/host/dma.cpp src/host/ee.cpp src/host/film.cpp src/host/gif.cpp src/host/gs.cpp src/host/mpeg2.cpp
     src/host/vu.cpp src/host/vu1.cpp src/host/chalk.cpp src/host/smooth.cpp src/host/stage.cpp src/host/gsgl.cpp src/host/gsgl_queue.cpp
     src/host/gsgxm.cpp src/host/newtex.cpp PROPERTIES
     COMPILE_OPTIONS "${ROR_FLOAT_OPTIONS};-O2;-fno-math-errno;-fno-trapping-math")
@@ -515,7 +516,7 @@ if(NOT WIN32 AND NOT VITA)      # <windows.h> brings the compiler's SSE header a
 endif()
 foreach(ROR_TEST ${ROR_TESTS})
     add_executable(${ROR_TEST} EXCLUDE_FROM_ALL tests/arith.cpp tests/arith_ee.cpp tests/arith_vif.cpp tests/arith_film.cpp tests/arith_vu1.cpp tests/no_gl.cpp
-        src/host/vu.cpp src/host/vu1.cpp src/host/gs.cpp src/host/stage.cpp $<TARGET_OBJECTS:ror_ps2_math>)
+        src/host/dma.cpp src/host/vu.cpp src/host/vu1.cpp src/host/gs.cpp src/host/stage.cpp $<TARGET_OBJECTS:ror_ps2_math>)
     target_compile_features(${ROR_TEST} PRIVATE cxx_std_17)
     target_include_directories(${ROR_TEST} PRIVATE ${ROR_ROOT}/include src src/host)
     target_compile_definitions(${ROR_TEST} PRIVATE TARGET_PC ROR_VU_CHECK)
@@ -570,7 +571,7 @@ endif()
 # `cmake --build DIR --target ahead && DIR/ahead`: VU1's programs done before their turn by another processor
 # (tests/ahead.cpp). On a Vita the target is rorahead.vpk, a package to install: it needs no disc.
 if(NOT WIN32)
-    add_executable(ahead EXCLUDE_FROM_ALL tests/ahead.cpp tests/no_gl.cpp src/host/vu.cpp src/host/vu1.cpp src/host/gs.cpp src/host/stage.cpp)
+    add_executable(ahead EXCLUDE_FROM_ALL tests/ahead.cpp tests/no_gl.cpp src/host/dma.cpp src/host/vu.cpp src/host/vu1.cpp src/host/gs.cpp src/host/stage.cpp)
     target_compile_features(ahead PRIVATE cxx_std_17)
     target_include_directories(ahead PRIVATE ${ROR_ROOT}/include src src/host)
     target_compile_definitions(ahead PRIVATE TARGET_PC)
@@ -588,7 +589,7 @@ endif()
 # `cmake --build DIR --target sent && DIR/sent`: the pictures that the game sends by
 # reference, drawn as if each had been copied (tests/sent.cpp).
 if(NOT WIN32 AND NOT VITA AND NOT ROR_MOVED)
-    add_executable(sent EXCLUDE_FROM_ALL tests/sent.cpp src/host/smooth.cpp src/host/vu.cpp src/host/vu1.cpp src/host/gs.cpp src/host/stage.cpp)
+    add_executable(sent EXCLUDE_FROM_ALL tests/sent.cpp src/host/smooth.cpp src/host/dma.cpp src/host/vu.cpp src/host/vu1.cpp src/host/gs.cpp src/host/stage.cpp)
     target_compile_features(sent PRIVATE cxx_std_17)
     target_include_directories(sent PRIVATE ${ROR_ROOT}/include src src/host)
     target_compile_definitions(sent PRIVATE TARGET_PC)
@@ -634,7 +635,7 @@ if(NOT WIN32)
     endif()
     file(CONFIGURE OUTPUT ${ROR_GEN}/guest_test.ld CONTENT "${ROR_TEST_LD}")
     add_executable(guest EXCLUDE_FROM_ALL tests/guest.cpp tests/guest_gif.cpp tests/no_gl.cpp
-        src/host/guest_memory.cpp src/host/crash.cpp src/host/ee.cpp src/host/vu.cpp src/host/vu1.cpp src/host/gs.cpp src/host/stage.cpp src/host/sha1.cpp
+        src/host/guest_memory.cpp src/host/crash.cpp src/host/dma.cpp src/host/ee.cpp src/host/vu.cpp src/host/vu1.cpp src/host/gs.cpp src/host/stage.cpp src/host/sha1.cpp
         $<TARGET_OBJECTS:ror_ps2_math>)
     target_compile_features(guest PRIVATE cxx_std_17)
     target_include_directories(guest PRIVATE ${ROR_ROOT}/include src src/host)

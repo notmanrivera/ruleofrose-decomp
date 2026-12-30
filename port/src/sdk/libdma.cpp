@@ -1,4 +1,4 @@
-// libdma: the game sends GIF/VIF packets by DMA. gif.cpp takes a whole
+// libdma: the game sends GIF/VIF packets by DMA. dma.cpp takes a whole
 // transfer at once, inside sceDmaSend. sceDmaGetChan returns the channel's registers where the port has them,
 // so code that reads or writes them directly keeps working.
 #include "../host/runtime.h"
