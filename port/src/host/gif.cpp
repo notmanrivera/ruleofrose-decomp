@@ -1476,11 +1476,13 @@ static void vif1(Job &j)
 
 Job chain_job() { return g_vif_stage.take(); }
 
-void chain_send(int channel, Job &&job)
+// Without `refs` there is nothing to pair a frame by: --improve smooth, should it begin just now, waits for the next one.
+void chain_send(int channel, Job &&job, bool refs)
 {
     if (channel == 1) {
+        job.arg = refs ? &g_smooth : nullptr;
         job.run = [](Job &j) {
-            g_smooth.whole = g_smooth.on;
+            g_smooth.whole = g_smooth.on && j.arg;
             {
                 const Timed time(T_VIF);
                 vif1(j);

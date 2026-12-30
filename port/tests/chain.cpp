@@ -8,6 +8,7 @@
 #include "../src/host/runtime.h"
 
 #include "arith.h"
+#include "enhance.h"
 
 #include <stdarg.h>
 #include <stdio.h>
@@ -40,6 +41,8 @@ uint8_t ror_scratchpad[16], ror_ee_registers[16], ror_vu_memory[16], ror_gs_regi
 }
 static uint32_t *const g_memory = (uint32_t *)::ror_guest_ram;
 
+RorEnhance g_enhance;
+
 namespace ror {
 Options g_opt;
 std::atomic<bool> g_card_draws;
@@ -59,19 +62,19 @@ static void tell(const char *fmt, ...)
             fflush(to);
         }
 }
-static int g_told;
+static int g_told, g_turns_told;
 void log(const char *fmt, ...)
 {
-    char line[256];
+    char line[1024];
     va_list a;
     va_start(a, fmt);
     vsnprintf(line, sizeof line, fmt, a);
     va_end(a);
-    g_told++;
+    (strncmp(line, "chain: the last", 15) ? g_told : g_turns_told)++;
     tell("%s\n", line);
 }
 Job chain_job() { return Job(); }
-void chain_send(int, Job &&) {}
+void chain_send(int, Job &&, bool) {}
 }  // namespace ror
 using namespace ror;
 
@@ -94,7 +97,9 @@ struct Made {
     }
     void ref(uint32_t &from, uint32_t qwords)
     {
-        tag(3, qwords, address(from), 0x6C000000 | qwords << 16);
+        // i3d drops the top four bits, or has those of another view of the memory.
+        const uint32_t view = r.below(8), whole = address(from), at = view == 0 ? whole : (whole & 0x0FFFFFFF) | (view == 1 ? 0x20000000 : view == 2 ? 0x30000000 : 0);
+        tag(3, qwords, at, 0x6C000000 | qwords << 16);
         count(from, qwords);
         from += 4 * qwords;
     }
@@ -183,17 +188,17 @@ static inline void copy(uint32_t *to, const uint32_t *from, uint32_t words)
     if (words)
         memcpy(to, from, 16);
 }
-enum { AS_IT_IS, TAGS, READING, READING_AHEAD, WRITING, NEAR, PLAIN, COPY_AGAIN, WAYS };
-static const char *const kWay[WAYS] = {"as the port does it", "its tags alone", "tags, and a word of each line of the data", "the same, 8 lines asked for ahead: what who reads it in place would pay",
+enum { TAGS = CHAIN_WAYS, READING, READING_AHEAD, WRITING, NEAR, PLAIN, COPY_AGAIN, WAYS };
+static const char *const kWay[WAYS - CHAIN_WAYS] = {"its tags alone", "tags, and a word of each line of the data", "the same, 8 lines asked for ahead: what who reads it in place would pay",
     "the writing alone, from a place that is near", "all of it, but from and to places that are near", "one piece after the other, nothing asked for", "reading the copy later, 6 lines asked for ahead, as VIF1 does"};
-static bool brings_all(int way) { return way == AS_IT_IS || way == PLAIN; }
+static bool brings_all(int way) { return way < CHAIN_WAYS || way == PLAIN; }
 
 static void go(int way, Job &job, uint32_t words)
 {
-    if (way == AS_IT_IS) {
+    if (way < CHAIN_WAYS) {
         job.data.clear();
         job.packets.clear();
-        read_chain(job, 1, Made::address(0), true);
+        read_chain(job, 1, Made::address(0), true, way, way < 2);
         return;
     }
     job.data.resize(words);
@@ -336,7 +341,11 @@ int main(int argc, char **argv)
             all /= times;
             if (way == TAGS)
                 tags = all;
-            tell("%s  %.2f ms (least %.2f), %.2f us a piece: %s", right ? "ok   " : "WRONG", all, least, all * 1000 / made.pieces, kWay[way]);
+            tell("%s  %.2f ms (least %.2f), %.2f us a piece: ", right ? "ok   " : "WRONG", all, least, all * 1000 / made.pieces);
+            if (way < CHAIN_WAYS)
+                tell("--chain %d, %s", way, g_chain_ways[way].name);
+            else
+                tell("%s", kWay[way - CHAIN_WAYS]);
             if (way == READING || way == READING_AHEAD)
                 tell("; %.0f ns a line of the data", (all - tags) * 1e6 / made.data_lines);
             if (way == WRITING || way == COPY_AGAIN)
@@ -347,6 +356,14 @@ int main(int argc, char **argv)
         stop = true;
         for (std::thread &t : others)
             t.join();
+    }
+    // The turns of --chain try, as the port takes them, and what it says of them.
+    g_opt.chain = CHAIN_TRY;
+    for (int n = 0; n < 1200 && !g_turns_told; n++)
+        dma_chain(1, Made::address(0), true);
+    if (g_turns_told != 1) {
+        tell("WRONG  the turns: told %d times\n", g_turns_told);
+        wrong++;
     }
     wrong += g_told;
     tell(wrong ? "chain: %d wrong\n" : "chain: OK\n", wrong);

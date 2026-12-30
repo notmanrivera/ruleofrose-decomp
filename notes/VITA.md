@@ -250,7 +250,16 @@ port counts as its own. It works on a PC, too: `ROR_FUNCTIONS=FILE` names the li
 **A table from a package built today is one of code without optimisation**: on a Vita the game's own sources are compiled with `-O0` (`ROR_GAME_OPT` adds flags after it),
 because they are not yet free of undefined behaviour. What is long in the table is what is worth trying with `-O1` first, file by file.
 
-**What a chain costs.** `ROR_DMA_CHECK=1` in the environment (a PC; slow) says whether the game writes over what it has sent, and when: whether VIF1 could read a chain where it lies.
+**What copying a chain costs.** What the game sends to be drawn lies in thousands of pieces, and its own thread copies them (`dma.cpp`). For a made-up chain of 5717 pieces and 879 KB
+(`port/tests/chain.cpp`) the port ran 2.08 million ARM instructions, 363 a piece, counted under qemu. At one a clock that is 4.7 ms at 444 MHz, half of what a console took for as much.
+`--chain 2` to `5` run 0.80 million, 139 a piece: one short loop for the tags that need no look, and no list of where each piece comes from
+unless `--improve smooth` asks for it. All bring the same. `--chain try` lets the ways take turns with the game's own chains, and says how long each took:
+
+`chain: the last 600, copied by turns; 0, as always: 1.520 us a piece, 98 KB a ms; 1, ...` (made-up numbers)
+
+`rorchain.vpk` has the same ways, and the parts of it apart. How much of the rest is the memory, only a console can say.
+
+**Whether the game writes over a chain.** `ROR_DMA_CHECK=1` in the environment (a PC; slow) says whether the game writes over what it has sent, and when: whether VIF1 could read a chain where it lies.
 
 ## 4. Order of the work
 

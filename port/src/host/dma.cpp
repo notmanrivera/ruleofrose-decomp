@@ -1,15 +1,18 @@
 // The DMA: a chain as the game's library makes it, read where it lies in the game's memory. What it sends goes to VIF1 or to
 // the GIF (gif.cpp).
 #include "dma.h"
+#include "enhance.h"
 #include "gs.h"
 #include "runtime.h"
 #include "simd.h"
 #include "spent.h"
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include <algorithm>
+#include <string>
 #include <vector>
 
 namespace ror {
@@ -57,13 +60,18 @@ static bool sends_film(const uint32_t *end, size_t n, uint32_t qwords)
 
 static Pictures g_pictures;                 // of the game's thread
 
+// Where --chain points. The first is what all of them are measured against.
+const ChainWay g_chain_ways[CHAIN_WAYS] = {
+    {"as always", 0, true}, {"as always, but not asking for the place it goes to", 0, false}, {"quick, 8 lines ahead", 8, false}, {"quick, 16 lines ahead", 16, false},
+    {"quick, 24 lines ahead", 24, false}, {"quick, 16 lines ahead, and the place it goes to", 16, true}};
+
 // The pieces of a chain, one after the other. They lie all over the memory, some hundreds of bytes each, and a Cortex-A9
 // fetches nothing by itself: one at a time, nearly every line was waited for. So each is asked for when the walk comes
 // to it, and copied a few pieces later.
 class Pieces {
 public:
     // `room`: words that it will probably be.
-    Pieces(Words &data, size_t room) : m_data(data)
+    Pieces(Words &data, size_t room, const ChainWay &way) : m_data(data), m_to(way.to)
     {
         data.resize(std::max(room, data.capacity()));
     }
@@ -94,6 +102,8 @@ public:
         if (m_in - m_out > KEPT)
             copy_one();
     }
+    // Of the tags from `t` on, those that need no look: none here.
+    uint32_t run(const uint32_t *, int &, uint32_t &, std::vector<Packet> *) { return 0; }
     void finish()
     {
         settle();
@@ -111,13 +121,18 @@ private:
     void copy_one()
     {
         const Piece &p = m_piece[m_out++ % MOST];
+        m_to ? copy<true>(p) : copy<false>(p);
+    }
+    template <bool TO> static void copy(const Piece &p)
+    {
 #ifdef __ARM_NEON
         const uint32_t *from = p.from;
         uint32_t *to = p.to, left = p.words;                // whole quadwords
         for (; left >= LINE; left -= LINE, from += LINE, to += LINE) {
             if (left > FAR)
                 __builtin_prefetch(from + FAR);
-            __builtin_prefetch(to + FAR / 2, 1);            // the next pieces go there, too
+            if (TO)
+                __builtin_prefetch(to + FAR / 2, 1);        // the next pieces go there, too
             const uint32x4_t a = vld1q_u32(from), b = vld1q_u32(from + 4);
             vst1q_u32(to, a);
             vst1q_u32(to + 4, b);
@@ -139,9 +154,162 @@ private:
         return to;
     }
     Words &m_data;
+    const bool m_to;                        // the place is asked for, too
     size_t m_size = 0;
     Piece m_piece[MOST];
     unsigned m_in = 0, m_out = 0;
+};
+
+// The game's memory, or all of the program's data with it: where nearly every address of a chain is.
+static Block home()
+{
+    const uint32_t ram = PS2_RAM + guest_distance();
+#ifdef ROR_GUEST_IN_PROGRAM
+    for (const Block &b : g_own_blocks)
+        if (ram - b.first < b.size)
+            return b;
+#endif
+    return Block{ram, PS2_RAM_SIZE};
+}
+
+// The same with less to do for each piece (--chain 2 and more): a PS Vita takes as long over the instructions as over the memory.
+// Of the tags nearly all are `ref` or `cnt`, one after the other, and send no picture: run() goes through those in one short loop.
+// How far ahead it asks is counted in lines of the cache, not in pieces, for these have 48 bytes or 600; and each tag's own two
+// words are written in their turn, so the writing goes straight on.
+class Quick {
+public:
+    Quick(Words &data, size_t room, const ChainWay &way) : m_data(data), m_lines(way.lines), m_to(way.to)
+    {
+        data.resize(std::max(room, data.capacity()));
+    }
+    size_t size() const { return m_size; }
+    const uint32_t *end() const { return m_data.data() + m_size; }
+    void add(uint32_t a, uint32_t b)
+    {
+        uint32_t *const to = place(2);
+        to[0] = a;
+        to[1] = b;
+    }
+    void add(const uint32_t *from, uint32_t words)
+    {
+        uint32_t *const to = place(words);
+        ask(from, words);
+        copy<false>(to, from, words);
+    }
+    void meanwhile() {}
+    void finish() { m_data.resize(m_size); }
+    // From the tag at `t` on: how many words they take. `n` counts the tags, `count` the pieces; `refs`: where those by reference
+    // come from, or null if nobody asks. When it returns, all of them are copied.
+    uint32_t run(const uint32_t *t, int &n, uint32_t &count, std::vector<Packet> *refs)
+    {
+        return m_to ? go<true>(t, n, count, refs) : go<false>(t, n, count, refs);
+    }
+
+private:
+    enum { RING = 32, LINE = 8, FAR = 8 };                  // pieces that wait at most, more than any way's lines; words of a line; lines of one piece asked for at once
+    struct alignas(32) Piece { const uint32_t *from; uint32_t *to; uint32_t words, a, b, line; };
+    template <bool TO> uint32_t go(const uint32_t *const first, int &tags, uint32_t &count, std::vector<Packet> *refs)
+    {
+        // As guest() has it, for the places where an address nearly always is.
+        const Block ram = home();
+        const uint32_t ahead = m_lines;
+        const uint32_t low = ram.first & 0x0FFFFFFF, size = low < PS2_SCRATCHPAD_SIZE ? 0 : ram.size, views = 0xD | 1u << (ram.first >> 28);
+        const uint32_t *t = first;
+        uint32_t *const begin = m_data.data(), *const limit = begin + m_data.size(), *to = begin + m_size;
+        Piece piece[RING];
+        // Each piece counts for one line at least, so that there are never more of them than lines.
+        uint32_t line = 0, in = 0, out = 0, none = 0;
+        int n = tags;
+        for (; n < 1000000; n++) {
+            const uint32_t tag = t[0], address = t[1], a = t[2], b = t[3], qwc = tag & 0xFFFF, id = tag >> 28 & 7, words = 4 * qwc;
+            const uint32_t *from = t + 4, *next = from;
+            if (to + 2 + words > limit)
+                break;
+            if (id == 3) {
+                if ((!a && b == (0x50000000 | qwc)) || address & 15)
+                    break;                  // perhaps a picture, or something to tell
+                const uint32_t inside = (address & 0x0FFFFFFF) - low;
+                from = inside < size && views >> (address >> 28) & 1 ? (const uint32_t *)(uintptr_t)(ram.first + inside) : guest(address);
+                if (!from)
+                    break;
+                if (refs && qwc)
+                    refs->push_back(Packet{0, (uint32_t)(to + 2 - begin), qwc, address});
+            } else if (id == 1) {
+                next += words;
+            } else {
+                break;
+            }
+            __builtin_prefetch(next + LINE);
+            line += ask(from, words);
+            none += !words;
+            piece[in++ % RING] = Piece{from, to, words, a, b, line};
+            to += 2 + words;
+            t = next;
+            for (const Piece *p; line - (p = &piece[out % RING])->line >= ahead; out++)
+                put<TO>(*p);
+        }
+        for (; out != in; out++)
+            put<TO>(piece[out % RING]);
+        tags = n;
+        count += in - none;
+        m_size = (size_t)(to - begin);
+        return (uint32_t)(t - first);
+    }
+    // Its first lines; how many.
+    static uint32_t ask(const uint32_t *from, uint32_t words)
+    {
+        const uint32_t lines = std::min((words + LINE - 1) / LINE, (uint32_t)FAR);
+        switch (lines) {
+        case 8: __builtin_prefetch(from + 7 * LINE); __attribute__((fallthrough));
+        case 7: __builtin_prefetch(from + 6 * LINE); __attribute__((fallthrough));
+        case 6: __builtin_prefetch(from + 5 * LINE); __attribute__((fallthrough));
+        case 5: __builtin_prefetch(from + 4 * LINE); __attribute__((fallthrough));
+        case 4: __builtin_prefetch(from + 3 * LINE); __attribute__((fallthrough));
+        case 3: __builtin_prefetch(from + 2 * LINE); __attribute__((fallthrough));
+        case 2: __builtin_prefetch(from + LINE); __attribute__((fallthrough));
+        case 1: __builtin_prefetch(from); __builtin_prefetch(from + words - 1);     // it may begin in the middle of a line, and end in one more
+        }
+        return std::max(lines, 1u);
+    }
+    template <bool TO> static void put(const Piece &p)
+    {
+        p.to[0] = p.a;
+        p.to[1] = p.b;
+        copy<TO>(p.to + 2, p.from, p.words);
+    }
+    template <bool TO> static void copy(uint32_t *to, const uint32_t *from, uint32_t words)     // whole quadwords
+    {
+#if defined __ARM_NEON && defined __arm__
+        uint32_t lines = words / LINE;
+        const auto line = [&] {
+            if (TO)
+                __builtin_prefetch(to + 4 * LINE, 1);
+            __asm__("vld1.32 {d16-d19}, [%1]!\n\tvst1.32 {d16-d19}, [%0]!" : "+r"(to), "+r"(from) : : "d16", "d17", "d18", "d19", "memory");
+        };
+        for (; lines > FAR; lines--) {
+            __builtin_prefetch(from + LINE * FAR);
+            line();
+        }
+        for (; lines; lines--)
+            line();
+        if (words & 4)
+            vst1q_u32(to, vld1q_u32(from));
+#else
+        memcpy(to, from, 4 * (size_t)words);
+#endif
+    }
+    uint32_t *place(uint32_t words)
+    {
+        if (m_size + words > m_data.size())
+            m_data.resize(std::max(m_size + words, m_data.size() * 2));
+        uint32_t *const to = m_data.data() + m_size;
+        m_size += words;
+        return to;
+    }
+    Words &m_data;
+    const uint32_t m_lines;
+    const bool m_to;
+    size_t m_size = 0;
 };
 
 // With ROR_DMA_CHECK in the environment: what does the game write over, of a chain that it has sent, and when? The PS2
@@ -199,12 +367,25 @@ void dma_waited()
     g_check.look(0);
 }
 
+// The look at a picture, whose time is not the copy's.
+static uint32_t g_looked;                   // microseconds, with --chain try
+struct Looking {
+    const Spend time{SPENT_LOOK};
+    const uint32_t from = g_opt.chain == CHAIN_TRY ? spent_now() : 0;
+    ~Looking()
+    {
+        if (g_opt.chain == CHAIN_TRY)
+            g_looked += spent_now() - from;
+    }
+};
+
 // A source chain on VIF1's channel (1) or the GIF's (2), from its first tag: all that it sends, into `job`.
-void read_chain(Job &job, int channel, uint32_t tag, bool tte)
+// `refs`: also where the pieces by reference come from, which smooth.cpp alone asks.
+template <class Kind> static void read_chain(Job &job, int channel, uint32_t tag, bool tte, const ChainWay &way, bool refs)
 {
     // As large as the last one from the start: or it grows by doubling, and copies itself each time.
     static size_t usual[3];
-    Pieces pieces(job.data, usual[channel] + usual[channel] / 8 + 64);
+    Kind pieces(job.data, usual[channel] + usual[channel] / 8 + 64, way);
     uint32_t stack[2], count = 0;
     const bool check = channel == 1 && checking();
     if (check)
@@ -215,6 +396,11 @@ void read_chain(Job &job, int channel, uint32_t tag, bool tte)
         if (!t) {
             log("DMA %d: tag at %08X is not in memory", channel, tag);
             break;
+        }
+        if (tte && !check) {
+            const uint32_t words = pieces.run(t, n, count, refs ? &job.packets : nullptr);
+            tag += 4 * words;
+            t += words;
         }
         const uint32_t qwc = t[0] & 0xFFFF, id = t[0] >> 28 & 7, addr = t[1];
         // Data of ours that needs aligned(16) and does not ask for it: the
@@ -256,7 +442,7 @@ void read_chain(Job &job, int channel, uint32_t tag, bool tte)
             }
             // Its own tag has the end of what sends_image looks for: only then is it worth to have all before it.
             if (id == 3 && channel == 1 && tte && !t[2] && t[3] == (0x50000000 | qwc) && sends_image(pieces.end(), pieces.size(), qwc)) {
-                const Spend time(SPENT_LOOK);
+                const Looking time;
                 if (check)
                     g_check.add(from, p, 4 * qwc, 3);
                 bool made;
@@ -276,7 +462,7 @@ void read_chain(Job &job, int channel, uint32_t tag, bool tte)
             if (id == 3 && channel == 1 && tte && !t[2] && t[3] == (0x50000000 | qwc) && g_card_draws.load(std::memory_order_relaxed)) {
                 PictureRef column;
                 if (sends_film(pieces.end(), pieces.size(), qwc)) {
-                    const Spend time(SPENT_LOOK);
+                    const Looking time;
                     bool changed = false;
                     column = g_films_there.of(p, qwc, changed);
                     static bool said;
@@ -297,7 +483,7 @@ void read_chain(Job &job, int channel, uint32_t tag, bool tte)
                     continue;
                 }
             }
-            if (id == 3 || id == 4)
+            if (refs && (id == 3 || id == 4))
                 job.packets.push_back(Packet{0, (uint32_t)pieces.size(), qwc, from});
             pieces.add(p, 4 * qwc);
             if (check)
@@ -318,11 +504,63 @@ void read_chain(Job &job, int channel, uint32_t tag, bool tte)
     sent(SENT_PIECES, count);
 }
 
+void read_chain(Job &job, int channel, uint32_t tag, bool tte, int way, bool refs)
+{
+    const ChainWay &w = g_chain_ways[way];
+    if (w.lines)
+        read_chain<Quick>(job, channel, tag, tte, w, refs);
+    else
+        read_chain<Pieces>(job, channel, tag, tte, w, refs);
+}
+
+// --chain try: the ways take turns with the game's own chains, and now and then the log says how long each took.
+static struct {
+    enum { SMALL = 500, EVERY = 600 };      // pieces: a menu's says little; chains
+    struct { uint64_t us, pieces, words; } of[CHAIN_WAYS];
+    uint32_t turn, chains;
+    // Not always the same one for the same of the game's two buffers.
+    int next()
+    {
+        const int way = (int)((turn + turn / CHAIN_WAYS) % CHAIN_WAYS);
+        turn++;
+        return way;
+    }
+    void took(int way, uint32_t us, uint32_t pieces, size_t words)
+    {
+        if (pieces < SMALL)
+            return;
+        of[way].us += us;
+        of[way].pieces += pieces;
+        of[way].words += words;
+        if (++chains % EVERY)
+            return;
+        std::string line;
+        for (int k = 0; k < CHAIN_WAYS; k++) {
+            char part[128];
+            if (of[k].pieces && of[k].us)
+                snprintf(part, sizeof part, "; %d, %s: %.3f us a piece, %.0f KB a ms", k, g_chain_ways[k].name, (double)of[k].us / (double)of[k].pieces,
+                    (double)of[k].words * 4000 / 1024 / (double)of[k].us);
+            else
+                snprintf(part, sizeof part, "; %d, %s: too short to say", k, g_chain_ways[k].name);
+            line += part;
+            of[k] = {};
+        }
+        log("chain: the last %d, copied by turns%s", (int)EVERY, line.c_str());
+    }
+} g_turns;
+
 void dma_chain(int channel, uint32_t tag, bool tte)
 {
     Job job = chain_job();
-    read_chain(job, channel, tag, tte);
-    chain_send(channel, std::move(job));
+    const bool turns = channel == 1 && g_opt.chain == CHAIN_TRY;
+    const int way = turns ? g_turns.next() : channel == 1 ? g_opt.chain : 0;
+    const bool refs = way < 2 || g_enhance.smooth != 0.0f;
+    const uint32_t pieces = g_sent[SENT_PIECES], from = turns ? spent_now() : 0;
+    g_looked = 0;
+    read_chain(job, channel, tag, tte, way, refs);
+    if (turns)
+        g_turns.took(way, spent_now() - from - g_looked, g_sent[SENT_PIECES] - pieces, job.data.size());
+    chain_send(channel, std::move(job), refs);
 }
 
 }  // namespace ror

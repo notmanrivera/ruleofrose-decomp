@@ -3,6 +3,7 @@
 // copies the user's ELF there, opens a window with SDL3 and calls the
 // game's main, which runs as far as the C code goes; every function still
 // in assembly is a stub that logs its first call.
+#include "dma.h"
 #include "enhance.h"
 #include "runtime.h"
 #include "spent.h"
@@ -90,6 +91,8 @@ static const char kUsage[] =
     "  --draw-threads N    how many threads draw the pixels (default: by the machine)\n"
     "  --ahead W           a processor with nothing to do does some of VU1's programs before\n"
     "                      their turn: off, on, or check (does them twice and compares)\n"
+    "  --chain N           how what the game sends to be drawn is copied: 0 (default) to 5,\n"
+    "                      or try (by turns; the log says how long each took)\n"
     "  --sample[=THREADS]  the functions that take the most time, every minute: of the\n"
     "                      game, or of game,vu1,gs,films or all (PS Vita; elsewhere the\n"
     "                      game's alone, in a build with -DROR_CALLS=ON)\n"
@@ -295,6 +298,12 @@ static void parse_args(int argc, char **argv)
             if (v != "on" && v != "off" && v != "check")
                 g_arg_error = "--ahead: on, off or check";
             g_opt.ahead = v == "on" ? 1 : v == "check" ? 2 : 0;
+        } else if (a == "--chain") {
+            const std::string v = value("--chain");
+            const bool number = v.size() == 1 && v[0] >= '0' && v[0] < '0' + CHAIN_WAYS;
+            if (!number && v != "try")
+                g_arg_error = "--chain: 0 to " + std::to_string(CHAIN_WAYS - 1) + ", or try";
+            g_opt.chain = number ? v[0] - '0' : v == "try" ? CHAIN_TRY : 0;
         } else if (a == "--draw-threads") {
             g_opt.draw_threads = std::min(8, std::max(1, atoi(value("--draw-threads"))));
         } else if (a == "--sample") {

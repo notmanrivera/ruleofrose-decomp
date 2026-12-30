@@ -69,6 +69,7 @@ struct Options {
 #endif
     std::string sample;         // --sample: of which threads to say what functions take the time (sampler.cpp)
     int ahead = 0;              // --ahead: another processor does some of VU1's programs before their turn (gif.cpp); 2: and all are compared
+    int chain = 0;              // --chain: how what the game sends is copied (dma.h); -1: each way by turns
     int draw_threads = 0;       // --draw-threads: of the software GS; 0: by the machine
 #ifdef __vita__
     int touch_buttons = 1;      // --touch-buttons: TOUCH_FRONT, of the panels that give L2, R2, L3 and R3; the hands touch the other all the time

@@ -520,7 +520,9 @@ static void films(uint32_t seed, int frames)
             const uint32_t copied = g_sent[SENT_COPIED];
             const Seen a = show_film(false, frames, s, smooth, steady);
             const uint32_t half = g_sent[SENT_COPIED];
+            g_opt.chain = 1 + (int)(s + (uint32_t)kind) % (CHAIN_WAYS - 1);
             const Seen b = show_film(true, frames, s, smooth, steady);
+            g_opt.chain = 0;
             const bool halfway = kind < 3 || a.drawn.size() > once * 3 / 2;       // or it tries nothing
             once = (unsigned)a.drawn.size();
             const bool good = a.drawn == b.drawn && a.memory == b.memory && a.pictures == b.pictures && halfway;
@@ -571,7 +573,7 @@ static void sums()
 }
 
 // A chain of every kind of tag, with pieces of all sizes from all over: what is read of it, against a walk
-// that takes one piece after the other. Data and tags may lie one over the other; no picture is among them.
+// that takes one piece after the other; in each way (--chain). Data and tags may lie one over the other; no picture is among them.
 static void walks(uint32_t seed, int chains)
 {
     enum { WORDS = 1 << 18, PLACE = 1024 };     // each tag has a place of its own, with room for data and tags after it
@@ -641,22 +643,25 @@ static void walks(uint32_t seed, int chains)
                 want_refs.push_back(Ref{want.size(), p.words / 4, address(p.from)});
             want.insert(want.end(), memory + p.from, memory + p.from + p.words);
         }
-        job.data.clear();
-        job.packets.clear();
-        job.pictures.clear();
-        read_chain(job, r.below(2) ? 1 : 2, address(place[0]), tte);
         words += want.size();
         refs += want_refs.size();
-        bool same = job.data.size() == want.size() && std::equal(want.begin(), want.end(), job.data.data()) && job.packets.size() == want_refs.size() && job.pictures.empty();
-        for (size_t k = 0; same && k < want_refs.size(); k++) {
-            const Packet &p = job.packets[k];
-            same = p.at == want_refs[k].at && p.qwords == want_refs[k].qwords && p.from == want_refs[k].from && p.picture < 0;
+        for (int way = 0; way < CHAIN_WAYS; way++) {
+            job.data.clear();
+            job.packets.clear();
+            job.pictures.clear();
+            const bool said = r.below(3);
+            read_chain(job, r.below(2) ? 1 : 2, address(place[0]), tte, way, said);
+            bool same = job.data.size() == want.size() && std::equal(want.begin(), want.end(), job.data.data()) && job.packets.size() == (said ? want_refs.size() : 0) && job.pictures.empty();
+            for (size_t k = 0; same && k < job.packets.size(); k++) {
+                const Packet &p = job.packets[k];
+                same = p.at == want_refs[k].at && p.qwords == want_refs[k].qwords && p.from == want_refs[k].from && p.picture < 0;
+            }
+            wrong += !same;
         }
-        wrong += !same;
         if (c % 50 == 49)
             job = Job();                        // from nothing, too
     }
-    printf("%s  chains: %d of %d read otherwise (%zu tags, %zu words, %zu pieces by reference)\n", wrong ? "WRONG" : "ok   ", wrong, chains, tags, words, refs);
+    printf("%s  chains: %d of %d read otherwise, in %d ways each (%zu tags, %zu words, %zu pieces by reference)\n", wrong ? "WRONG" : "ok   ", wrong, chains * CHAIN_WAYS, CHAIN_WAYS, tags, words, refs);
     g_wrong += wrong != 0;
 }
 
@@ -752,7 +757,11 @@ int main(int argc, char **argv)
     films(seed, frames);
     for (const bool smooth : {false, true})
         for (uint32_t s = seed; s < seed + 4; s++) {
-            const Seen a = play(false, frames, s * 100, smooth), b = play(true, frames, s * 100, smooth);
+            g_opt.chain = 0;
+            const Seen a = play(false, frames, s * 100, smooth);
+            g_opt.chain = s % CHAIN_WAYS ? (int)(s % CHAIN_WAYS) : CHAIN_TRY;       // pictures are found among other pieces: in each way
+            const Seen b = play(true, frames, s * 100, smooth);
+            g_opt.chain = 0;
             size_t at = 0;
             while (at < std::min(a.drawn.size(), b.drawn.size()) && a.drawn[at] == b.drawn[at])
                 at++;
